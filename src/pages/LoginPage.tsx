@@ -1,9 +1,30 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export default function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("Accesso effettuato!");
+      navigate("/dashboard");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
@@ -20,10 +41,12 @@ export default function LoginPage() {
         </div>
         <h1 className="text-2xl font-bold mb-2">Accedi</h1>
         <p className="text-sm text-muted-foreground mb-6">Inserisci le tue credenziali per accedere.</p>
-        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-          <Input type="email" placeholder="Email" />
-          <Input type="password" placeholder="Password" />
-          <Button className="w-full active:scale-[0.97] transition-transform">Accedi</Button>
+        <form className="space-y-4" onSubmit={handleLogin}>
+          <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <Button className="w-full active:scale-[0.97] transition-transform" disabled={loading}>
+            {loading ? "Accesso..." : "Accedi"}
+          </Button>
         </form>
         <p className="text-sm text-muted-foreground mt-6 text-center">
           Non hai un account?{" "}
