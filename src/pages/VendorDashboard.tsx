@@ -13,7 +13,7 @@ import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
 } from "@/components/ui/dialog";
 import {
-  BarChart3, Package, Plus, LogOut, Home, Euro, TrendingUp, ShoppingCart, Trash2, Edit,
+  BarChart3, Package, Plus, LogOut, Home, Euro, TrendingUp, ShoppingCart, Trash2, Edit, Key,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
