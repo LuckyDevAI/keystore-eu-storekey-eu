@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import smartphoneMockup from "@/assets/smartphone-mockup.png";
+import desktopMockup from "@/assets/desktop-mockup.png";
 import {
   ShieldCheck,
   Percent,
