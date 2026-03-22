@@ -321,8 +321,9 @@ export default function Index() {
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
                   K10
                 </div>
-                <span className="font-semibold" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
+                <span className="font-semibold flex items-center gap-1.5" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
                   KeyStore<span className="text-primary">10</span>.eu
+                  <span className="text-sm" role="img" aria-label="Bandiera europea">🇪🇺</span>
                 </span>
               </div>
               <p className="text-sm text-muted-foreground max-w-xs">
