@@ -187,6 +187,14 @@ export default function VendorDashboard() {
             <Link to="/">
               <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>
             </Link>
+            <Link to="/dashboard/licenses">
+              <Button variant="ghost" size="sm" className="text-xs">
+                <Key className="mr-1 h-3.5 w-3.5" /> Licenze vendute
+              </Button>
+            </Link>
+            <Link to="/my-licenses">
+              <Button variant="ghost" size="sm" className="text-xs">Le mie licenze</Button>
+            </Link>
             <Button variant="ghost" size="icon" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
             </Button>
