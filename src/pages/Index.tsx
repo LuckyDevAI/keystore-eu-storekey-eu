@@ -69,7 +69,7 @@ const features = [
   },
   {
     icon: Smartphone,
-    title: "Tutti gli smartphone",
+    title: "Tutti gli smartphone e Desktop PC e Mac",
     desc: "Android, iOS e oltre. Un unico store per tutti i dispositivi.",
   },
   {
