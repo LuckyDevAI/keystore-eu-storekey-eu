@@ -1,0 +1,602 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+} from "@/components/ui/select";
+import {
+  BarChart3, Users, Package, LogOut, Home, ShieldCheck, CheckCircle, XCircle,
+  TrendingUp, Euro, ShoppingCart, Eye,
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  PieChart, Pie, Cell,
+} from "recharts";
+
+type Profile = {
+  id: string;
+  user_id: string;
+  display_name: string | null;
+  avatar_url: string | null;
+  created_at: string;
+};
+
+type UserRole = {
+  user_id: string;
+  role: string;
+};
+
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  price: number;
+  status: string;
+  platform: string[] | null;
+  vendor_id: string;
+  download_count: number | null;
+  created_at: string;
+};
+
+const ROLE_LABELS: Record<string, string> = {
+  admin: "Admin",
+  manager: "Manager",
+  vendor: "Venditore",
+  user: "Utente",
+};
+
+const ROLE_COLORS: Record<string, string> = {
+  admin: "bg-red-100 text-red-800 border-red-200",
+  manager: "bg-amber-100 text-amber-800 border-amber-200",
+  vendor: "bg-blue-100 text-blue-800 border-blue-200",
+  user: "bg-gray-100 text-gray-800 border-gray-200",
+};
+
+const PIE_COLORS = ["hsl(220, 80%, 36%)", "hsl(48, 100%, 50%)", "hsl(152, 55%, 40%)", "hsl(0, 72%, 51%)"];
+
+const mockMonthlyData = [
+  { month: "Gen", vendite: 145, utenti: 23 },
+  { month: "Feb", vendite: 210, utenti: 31 },
+  { month: "Mar", vendite: 178, utenti: 18 },
+  { month: "Apr", vendite: 295, utenti: 42 },
+  { month: "Mag", vendite: 340, utenti: 38 },
+  { month: "Giu", vendite: 312, utenti: 29 },
+];
+
+export default function AdminDashboard() {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [userRoles, setUserRoles] = useState<UserRole[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      checkAdminAccess();
+    }
+  }, [user]);
+
+  const checkAdminAccess = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", user.id);
+
+    const roles = data?.map((r) => r.role) || [];
+    const hasAccess = roles.includes("admin") || roles.includes("manager");
+    setIsAdmin(roles.includes("admin"));
+
+    if (!hasAccess) {
+      toast.error("Accesso non autorizzato");
+      navigate("/dashboard");
+      return;
+    }
+
+    fetchAll();
+  };
+
+  const fetchAll = async () => {
+    const [profilesRes, rolesRes, productsRes] = await Promise.all([
+      supabase.from("profiles").select("*").order("created_at", { ascending: false }),
+      supabase.from("user_roles").select("*"),
+      supabase.from("products").select("*").order("created_at", { ascending: false }),
+    ]);
+
+    setProfiles(profilesRes.data || []);
+    setUserRoles(rolesRes.data || []);
+    setProducts(productsRes.data || []);
+    setLoading(false);
+  };
+
+  const getUserRoles = (userId: string) => {
+    return userRoles.filter((r) => r.user_id === userId).map((r) => r.role);
+  };
+
+  const handleApprove = async (productId: string) => {
+    const { error } = await supabase.from("products").update({ status: "published" }).eq("id", productId);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Prodotto approvato e pubblicato!");
+      fetchAll();
+      setSelectedProduct(null);
+    }
+  };
+
+  const handleReject = async (productId: string) => {
+    const { error } = await supabase.from("products").update({ status: "rejected" }).eq("id", productId);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Prodotto rifiutato");
+      fetchAll();
+      setSelectedProduct(null);
+    }
+  };
+
+  const handleRoleChange = async (userId: string, newRole: string) => {
+    if (!isAdmin) {
+      toast.error("Solo gli admin possono cambiare i ruoli");
+      return;
+    }
+
+    // Delete existing roles and insert new one
+    const { error: deleteErr } = await supabase.from("user_roles").delete().eq("user_id", userId);
+    if (deleteErr) {
+      toast.error(deleteErr.message);
+      return;
+    }
+
+    const { error: insertErr } = await supabase.from("user_roles").insert({
+      user_id: userId,
+      role: newRole as any,
+    });
+    if (insertErr) {
+      toast.error(insertErr.message);
+    } else {
+      toast.success(`Ruolo aggiornato a ${ROLE_LABELS[newRole]}`);
+      fetchAll();
+    }
+  };
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/");
+  };
+
+  const pendingProducts = products.filter((p) => p.status === "draft");
+  const publishedProducts = products.filter((p) => p.status === "published");
+  const totalDownloads = products.reduce((sum, p) => sum + (p.download_count || 0), 0);
+
+  const categoryData = [
+    { name: "App", value: products.filter((p) => p.category === "app").length },
+    { name: "Giochi", value: products.filter((p) => p.category === "game").length },
+    { name: "Licenze", value: products.filter((p) => p.category === "license").length },
+    { name: "Abbonamenti", value: products.filter((p) => p.category === "subscription").length },
+  ].filter((d) => d.value > 0);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Top bar */}
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+          <div className="flex items-center gap-4">
+            <Link to="/" className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
+                K10
+              </div>
+              <span className="font-semibold hidden sm:inline" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
+                KeyStore<span className="text-primary">10</span>
+              </span>
+            </Link>
+            <Badge className="text-xs bg-red-100 text-red-800 border-red-200 hover:bg-red-100">
+              <ShieldCheck className="mr-1 h-3 w-3" />
+              {isAdmin ? "Admin" : "Manager"}
+            </Badge>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground hidden sm:inline">{user?.email}</span>
+            <Link to="/">
+              <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>
+            </Link>
+            <Link to="/dashboard">
+              <Button variant="ghost" size="sm" className="text-xs">Dashboard Venditore</Button>
+            </Link>
+            <Button variant="ghost" size="icon" onClick={handleLogout}>
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        <div className="mb-8">
+          <h1 className="text-2xl font-bold">Dashboard {isAdmin ? "Admin" : "Manager"}</h1>
+          <p className="text-sm text-muted-foreground mt-1">Gestione utenti, approvazione prodotti e statistiche globali.</p>
+        </div>
+
+        <Tabs defaultValue="overview">
+          <TabsList>
+            <TabsTrigger value="overview"><BarChart3 className="mr-1.5 h-3.5 w-3.5" />Panoramica</TabsTrigger>
+            <TabsTrigger value="approval"><Package className="mr-1.5 h-3.5 w-3.5" />Approvazione ({pendingProducts.length})</TabsTrigger>
+            {isAdmin && (
+              <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
+            )}
+          </TabsList>
+
+          {/* OVERVIEW */}
+          <TabsContent value="overview" className="mt-6">
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Utenti totali</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums flex items-center gap-2">
+                    <Users className="h-5 w-5 text-muted-foreground" />
+                    {profiles.length}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <TrendingUp className="h-3 w-3 text-green-600" /> Registrati
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Prodotti totali</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums flex items-center gap-2">
+                    <Package className="h-5 w-5 text-muted-foreground" />
+                    {products.length}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">{publishedProducts.length} pubblicati, {pendingProducts.length} in attesa</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Download totali</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums">{totalDownloads.toLocaleString()}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <TrendingUp className="h-3 w-3 text-green-600" /> Su tutte le piattaforme
+                  </p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Commissioni (EUR)</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums flex items-center gap-1">
+                    <Euro className="h-5 w-5" />0.00
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1">
+                    <ShoppingCart className="h-3 w-3" /> 10% su ogni vendita
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+
+            <div className="grid lg:grid-cols-3 gap-6">
+              <Card className="lg:col-span-2">
+                <CardHeader>
+                  <CardTitle className="text-lg">Attività mensile</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="h-[280px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={mockMonthlyData}>
+                        <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                        <XAxis dataKey="month" className="text-xs" />
+                        <YAxis className="text-xs" />
+                        <Tooltip />
+                        <Bar dataKey="vendite" fill="hsl(220, 80%, 36%)" radius={[4, 4, 0, 0]} name="Vendite" />
+                        <Bar dataKey="utenti" fill="hsl(48, 100%, 50%)" radius={[4, 4, 0, 0]} name="Nuovi utenti" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-lg">Categorie prodotti</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  {categoryData.length > 0 ? (
+                    <div className="h-[240px] flex items-center justify-center">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <PieChart>
+                          <Pie
+                            data={categoryData}
+                            cx="50%"
+                            cy="50%"
+                            innerRadius={50}
+                            outerRadius={80}
+                            paddingAngle={4}
+                            dataKey="value"
+                            label={({ name, value }) => `${name}: ${value}`}
+                          >
+                            {categoryData.map((_, i) => (
+                              <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                            ))}
+                          </Pie>
+                          <Tooltip />
+                        </PieChart>
+                      </ResponsiveContainer>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground text-center py-12">Nessun prodotto ancora</p>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          {/* APPROVAL */}
+          <TabsContent value="approval" className="mt-6">
+            {pendingProducts.length === 0 ? (
+              <Card className="text-center py-16">
+                <CardContent>
+                  <CheckCircle className="h-12 w-12 mx-auto text-green-500 mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">Tutto approvato!</h3>
+                  <p className="text-sm text-muted-foreground">Non ci sono prodotti in attesa di approvazione.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Prodotto</TableHead>
+                      <TableHead>Categoria</TableHead>
+                      <TableHead>Prezzo</TableHead>
+                      <TableHead>Piattaforme</TableHead>
+                      <TableHead>Data</TableHead>
+                      <TableHead className="text-right">Azioni</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {pendingProducts.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell>
+                          <div>
+                            <p className="font-medium">{p.name}</p>
+                            <p className="text-xs text-muted-foreground truncate max-w-[200px]">{p.description}</p>
+                          </div>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs">{p.category}</Badge>
+                        </TableCell>
+                        <TableCell className="tabular-nums">€{p.price.toFixed(2)}</TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            {p.platform?.map((pl) => (
+                              <span key={pl} className="text-[10px] px-1.5 py-0.5 rounded bg-muted">{pl}</span>
+                            ))}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {new Date(p.created_at).toLocaleDateString("it-IT")}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => setSelectedProduct(p)}>
+                              <Eye className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button size="icon" className="h-8 w-8 bg-green-600 hover:bg-green-700" onClick={() => handleApprove(p.id)}>
+                              <CheckCircle className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button variant="destructive" size="icon" className="h-8 w-8" onClick={() => handleReject(p.id)}>
+                              <XCircle className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Card>
+            )}
+
+            {/* All products overview */}
+            <h3 className="text-lg font-semibold mt-10 mb-4">Tutti i prodotti</h3>
+            <Card>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Prodotto</TableHead>
+                    <TableHead>Categoria</TableHead>
+                    <TableHead>Prezzo</TableHead>
+                    <TableHead>Stato</TableHead>
+                    <TableHead>Download</TableHead>
+                    <TableHead className="text-right">Azioni</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {products.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                        Nessun prodotto nel sistema
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    products.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell className="font-medium">{p.name}</TableCell>
+                        <TableCell><Badge variant="outline" className="text-xs">{p.category}</Badge></TableCell>
+                        <TableCell className="tabular-nums">€{p.price.toFixed(2)}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={p.status === "published" ? "default" : p.status === "rejected" ? "destructive" : "secondary"}
+                            className="text-xs"
+                          >
+                            {p.status === "published" ? "Pubblicato" : p.status === "rejected" ? "Rifiutato" : "Bozza"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="tabular-nums">{p.download_count || 0}</TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            {p.status !== "published" && (
+                              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleApprove(p.id)}>
+                                Approva
+                              </Button>
+                            )}
+                            {p.status === "published" && (
+                              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleReject(p.id)}>
+                                Sospendi
+                              </Button>
+                            )}
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </Card>
+          </TabsContent>
+
+          {/* USERS (admin only) */}
+          {isAdmin && (
+            <TabsContent value="users" className="mt-6">
+              <Card>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Utente</TableHead>
+                      <TableHead>Ruolo</TableHead>
+                      <TableHead>Data registrazione</TableHead>
+                      <TableHead className="text-right">Cambia ruolo</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {profiles.map((p) => {
+                      const roles = getUserRoles(p.user_id);
+                      const currentRole = roles[0] || "user";
+                      return (
+                        <TableRow key={p.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-3">
+                              <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center text-sm font-semibold text-primary">
+                                {(p.display_name || "?")[0].toUpperCase()}
+                              </div>
+                              <div>
+                                <p className="font-medium">{p.display_name || "Senza nome"}</p>
+                                <p className="text-xs text-muted-foreground">{p.user_id.slice(0, 8)}...</p>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex gap-1">
+                              {roles.map((r) => (
+                                <span key={r} className={`text-xs px-2 py-0.5 rounded-full border ${ROLE_COLORS[r] || ROLE_COLORS.user}`}>
+                                  {ROLE_LABELS[r] || r}
+                                </span>
+                              ))}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">
+                            {new Date(p.created_at).toLocaleDateString("it-IT")}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Select
+                              value={currentRole}
+                              onValueChange={(val) => handleRoleChange(p.user_id, val)}
+                            >
+                              <SelectTrigger className="w-[140px] h-8 text-xs ml-auto">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="admin">Admin</SelectItem>
+                                <SelectItem value="manager">Manager</SelectItem>
+                                <SelectItem value="vendor">Venditore</SelectItem>
+                                <SelectItem value="user">Utente</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </Card>
+            </TabsContent>
+          )}
+        </Tabs>
+      </main>
+
+      {/* Product detail dialog */}
+      <Dialog open={!!selectedProduct} onOpenChange={(o) => !o && setSelectedProduct(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{selectedProduct?.name}</DialogTitle>
+          </DialogHeader>
+          {selectedProduct && (
+            <div className="space-y-4 mt-2">
+              <div>
+                <p className="text-sm font-medium text-muted-foreground">Descrizione</p>
+                <p className="text-sm mt-1">{selectedProduct.description || "Nessuna descrizione"}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Categoria</p>
+                  <p className="text-sm mt-1">{selectedProduct.category}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Prezzo</p>
+                  <p className="text-sm mt-1 tabular-nums">€{selectedProduct.price.toFixed(2)}</p>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Piattaforme</p>
+                  <div className="flex gap-1 mt-1">
+                    {selectedProduct.platform?.map((pl) => (
+                      <span key={pl} className="text-xs px-1.5 py-0.5 rounded bg-muted">{pl}</span>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-muted-foreground">Data</p>
+                  <p className="text-sm mt-1">{new Date(selectedProduct.created_at).toLocaleDateString("it-IT")}</p>
+                </div>
+              </div>
+              <div className="flex gap-3 pt-4">
+                <Button className="flex-1 bg-green-600 hover:bg-green-700" onClick={() => handleApprove(selectedProduct.id)}>
+                  <CheckCircle className="mr-2 h-4 w-4" /> Approva
+                </Button>
+                <Button variant="destructive" className="flex-1" onClick={() => handleReject(selectedProduct.id)}>
+                  <XCircle className="mr-2 h-4 w-4" /> Rifiuta
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
