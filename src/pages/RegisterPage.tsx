@@ -1,9 +1,38 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export default function RegisterPage() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { display_name: name },
+        emailRedirectTo: window.location.origin,
+      },
+    });
+    setLoading(false);
+    if (error) {
+      toast.error(error.message);
+    } else {
+      toast.success("Account creato! Controlla la tua email per confermare.");
+      navigate("/login");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
@@ -20,11 +49,13 @@ export default function RegisterPage() {
         </div>
         <h1 className="text-2xl font-bold mb-2">Crea il tuo account</h1>
         <p className="text-sm text-muted-foreground mb-6">Inizia a vendere o acquistare su KeyStore10.</p>
-        <form className="space-y-4" onSubmit={(e) => e.preventDefault()}>
-          <Input placeholder="Nome completo" />
-          <Input type="email" placeholder="Email" />
-          <Input type="password" placeholder="Password" />
-          <Button className="w-full active:scale-[0.97] transition-transform">Crea account</Button>
+        <form className="space-y-4" onSubmit={handleRegister}>
+          <Input placeholder="Nome completo" value={name} onChange={(e) => setName(e.target.value)} required />
+          <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <Input type="password" placeholder="Password (min. 6 caratteri)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
+          <Button className="w-full active:scale-[0.97] transition-transform" disabled={loading}>
+            {loading ? "Creazione..." : "Crea account"}
+          </Button>
         </form>
         <p className="text-sm text-muted-foreground mt-6 text-center">
           Hai già un account?{" "}

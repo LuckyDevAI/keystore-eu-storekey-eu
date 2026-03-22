@@ -1,0 +1,400 @@
+import { useState, useEffect } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+} from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+  BarChart3, Package, Plus, LogOut, Home, Euro, TrendingUp, ShoppingCart, Trash2, Edit,
+} from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { toast } from "sonner";
+import {
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+} from "recharts";
+
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  price: number;
+  platform: string[] | null;
+  status: string;
+  download_count: number | null;
+  rating: number | null;
+  created_at: string;
+};
+
+const CATEGORIES = [
+  { value: "app", label: "App Mobile" },
+  { value: "game", label: "Gioco" },
+  { value: "license", label: "Licenza Software" },
+  { value: "subscription", label: "Abbonamento" },
+];
+
+const mockChartData = [
+  { month: "Gen", vendite: 12 },
+  { month: "Feb", vendite: 19 },
+  { month: "Mar", vendite: 8 },
+  { month: "Apr", vendite: 25 },
+  { month: "Mag", vendite: 32 },
+  { month: "Giu", vendite: 28 },
+];
+
+export default function VendorDashboard() {
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+
+  // Form state
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [category, setCategory] = useState("app");
+  const [price, setPrice] = useState("");
+  const [platforms, setPlatforms] = useState<string[]>(["android", "ios"]);
+
+  useEffect(() => {
+    fetchProducts();
+  }, [user]);
+
+  const fetchProducts = async () => {
+    if (!user) return;
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("vendor_id", user.id)
+      .order("created_at", { ascending: false });
+    if (error) {
+      toast.error("Errore nel caricamento prodotti");
+    } else {
+      setProducts(data || []);
+    }
+    setLoading(false);
+  };
+
+  const resetForm = () => {
+    setName("");
+    setDescription("");
+    setCategory("app");
+    setPrice("");
+    setPlatforms(["android", "ios"]);
+    setEditingProduct(null);
+  };
+
+  const openEdit = (p: Product) => {
+    setEditingProduct(p);
+    setName(p.name);
+    setDescription(p.description || "");
+    setCategory(p.category);
+    setPrice(String(p.price));
+    setPlatforms(p.platform || ["android", "ios"]);
+    setDialogOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user) return;
+
+    const productData = {
+      name,
+      description,
+      category,
+      price: parseFloat(price) || 0,
+      platform: platforms,
+      vendor_id: user.id,
+    };
+
+    if (editingProduct) {
+      const { error } = await supabase
+        .from("products")
+        .update(productData)
+        .eq("id", editingProduct.id);
+      if (error) toast.error(error.message);
+      else toast.success("Prodotto aggiornato!");
+    } else {
+      const { error } = await supabase.from("products").insert(productData);
+      if (error) toast.error(error.message);
+      else toast.success("Prodotto creato!");
+    }
+
+    setDialogOpen(false);
+    resetForm();
+    fetchProducts();
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("products").delete().eq("id", id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success("Prodotto eliminato");
+      fetchProducts();
+    }
+  };
+
+  const handlePublish = async (id: string, currentStatus: string) => {
+    const newStatus = currentStatus === "published" ? "draft" : "published";
+    const { error } = await supabase.from("products").update({ status: newStatus }).eq("id", id);
+    if (error) toast.error(error.message);
+    else {
+      toast.success(newStatus === "published" ? "Pubblicato!" : "Rimesso in bozza");
+      fetchProducts();
+    }
+  };
+
+  const totalDownloads = products.reduce((sum, p) => sum + (p.download_count || 0), 0);
+  const totalRevenue = products.length * 47.5; // placeholder
+  const publishedCount = products.filter((p) => p.status === "published").length;
+
+  const handleLogout = async () => {
+    await signOut();
+    navigate("/");
+  };
+
+  const togglePlatform = (p: string) => {
+    setPlatforms((prev) => prev.includes(p) ? prev.filter((x) => x !== p) : [...prev, p]);
+  };
+
+  return (
+    <div className="min-h-screen bg-background">
+      {/* Top bar */}
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+          <div className="flex items-center gap-4">
+            <Link to="/" className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
+                K10
+              </div>
+              <span className="font-semibold hidden sm:inline" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
+                KeyStore<span className="text-primary">10</span>
+              </span>
+            </Link>
+            <Badge variant="secondary" className="text-xs">Venditore</Badge>
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-muted-foreground hidden sm:inline">{user?.email}</span>
+            <Link to="/">
+              <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>
+            </Link>
+            <Button variant="ghost" size="icon" onClick={handleLogout}>
+              <LogOut className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl font-bold">Dashboard Venditore</h1>
+            <p className="text-sm text-muted-foreground mt-1">Gestisci i tuoi prodotti e monitora le vendite.</p>
+          </div>
+          <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); if (!o) resetForm(); }}>
+            <DialogTrigger asChild>
+              <Button className="active:scale-[0.97] transition-transform">
+                <Plus className="mr-2 h-4 w-4" /> Nuovo prodotto
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle>{editingProduct ? "Modifica prodotto" : "Nuovo prodotto"}</DialogTitle>
+              </DialogHeader>
+              <form className="space-y-4 mt-4" onSubmit={handleSave}>
+                <Input placeholder="Nome prodotto" value={name} onChange={(e) => setName(e.target.value)} required />
+                <textarea
+                  placeholder="Descrizione"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[80px]"
+                />
+                <select
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
+                  className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+                >
+                  {CATEGORIES.map((c) => (
+                    <option key={c.value} value={c.value}>{c.label}</option>
+                  ))}
+                </select>
+                <Input type="number" step="0.01" placeholder="Prezzo (EUR)" value={price} onChange={(e) => setPrice(e.target.value)} required />
+                <div>
+                  <p className="text-sm font-medium mb-2">Piattaforme</p>
+                  <div className="flex flex-wrap gap-2">
+                    {["android", "ios", "windows", "macos"].map((p) => (
+                      <button
+                        key={p}
+                        type="button"
+                        onClick={() => togglePlatform(p)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium border transition-colors ${
+                          platforms.includes(p)
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-background text-muted-foreground border-border hover:border-primary/50"
+                        }`}
+                      >
+                        {p}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <Button type="submit" className="w-full">
+                  {editingProduct ? "Salva modifiche" : "Crea prodotto"}
+                </Button>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        <Tabs defaultValue="overview">
+          <TabsList>
+            <TabsTrigger value="overview"><BarChart3 className="mr-1.5 h-3.5 w-3.5" />Panoramica</TabsTrigger>
+            <TabsTrigger value="products"><Package className="mr-1.5 h-3.5 w-3.5" />Prodotti</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="mt-6">
+            {/* Stats cards */}
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Prodotti</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums">{products.length}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">{publishedCount} pubblicati</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Download totali</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums">{totalDownloads}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground flex items-center gap-1"><TrendingUp className="h-3 w-3 text-green-600" /> +12% questo mese</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Ricavi (EUR)</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums flex items-center gap-1"><Euro className="h-5 w-5" />{totalRevenue.toFixed(2)}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">Commissione 10%</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Ordini</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums flex items-center gap-1"><ShoppingCart className="h-5 w-5" />0</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">Questo mese</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Chart */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg">Vendite mensili</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[280px]">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={mockChartData}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis dataKey="month" className="text-xs" />
+                      <YAxis className="text-xs" />
+                      <Tooltip />
+                      <Bar dataKey="vendite" fill="hsl(220, 80%, 36%)" radius={[4, 4, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="products" className="mt-6">
+            {loading ? (
+              <div className="text-center py-12 text-muted-foreground">Caricamento...</div>
+            ) : products.length === 0 ? (
+              <Card className="text-center py-16">
+                <CardContent>
+                  <Package className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">Nessun prodotto</h3>
+                  <p className="text-sm text-muted-foreground mb-6">Crea il tuo primo prodotto per iniziare a vendere.</p>
+                  <Button onClick={() => setDialogOpen(true)}>
+                    <Plus className="mr-2 h-4 w-4" /> Crea prodotto
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Nome</TableHead>
+                      <TableHead>Categoria</TableHead>
+                      <TableHead>Prezzo</TableHead>
+                      <TableHead>Stato</TableHead>
+                      <TableHead>Piattaforme</TableHead>
+                      <TableHead className="text-right">Azioni</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {products.map((p) => (
+                      <TableRow key={p.id}>
+                        <TableCell className="font-medium">{p.name}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs">
+                            {CATEGORIES.find((c) => c.value === p.category)?.label || p.category}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="tabular-nums">€{p.price.toFixed(2)}</TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={p.status === "published" ? "default" : "secondary"}
+                            className="text-xs cursor-pointer"
+                            onClick={() => handlePublish(p.id, p.status)}
+                          >
+                            {p.status === "published" ? "Pubblicato" : "Bozza"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex gap-1">
+                            {p.platform?.map((pl) => (
+                              <span key={pl} className="text-[10px] px-1.5 py-0.5 rounded bg-muted">{pl}</span>
+                            ))}
+                          </div>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex justify-end gap-1">
+                            <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => openEdit(p)}>
+                              <Edit className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive" onClick={() => handleDelete(p.id)}>
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </Card>
+            )}
+          </TabsContent>
+        </Tabs>
+      </main>
+    </div>
+  );
+}
