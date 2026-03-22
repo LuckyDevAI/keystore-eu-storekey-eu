@@ -154,7 +154,7 @@ export default function Index() {
 
               <RevealSection className="mt-6" delay={150}>
                 <p className="text-lg md:text-xl text-muted-foreground leading-relaxed text-pretty max-w-lg">
-                  Pubblica e vendi app, licenze software e abbonamenti per tutti gli smartphone.
+                  Pubblica e vendi app, licenze software e abbonamenti per tutti gli smartphone e Desktop PC e Mac.
                   Tieni il 90% dei tuoi guadagni.
                 </p>
               </RevealSection>
