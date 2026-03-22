@@ -14,6 +14,122 @@ export type Database = {
   }
   public: {
     Tables: {
+      license_activity: {
+        Row: {
+          action: string
+          created_at: string
+          device_id: string | null
+          id: string
+          license_id: string
+          notes: string | null
+          performed_by: string
+        }
+        Insert: {
+          action: string
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          license_id: string
+          notes?: string | null
+          performed_by: string
+        }
+        Update: {
+          action?: string
+          created_at?: string
+          device_id?: string | null
+          id?: string
+          license_id?: string
+          notes?: string | null
+          performed_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "license_activity_license_id_fkey"
+            columns: ["license_id"]
+            isOneToOne: false
+            referencedRelation: "licenses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      licenses: {
+        Row: {
+          activated_at: string | null
+          buyer_id: string
+          created_at: string
+          current_activations: number | null
+          device_ids: string[] | null
+          expires_at: string | null
+          id: string
+          license_key: string
+          license_type: string
+          max_activations: number | null
+          notes: string | null
+          order_id: string | null
+          product_id: string
+          reactivated_at: string | null
+          status: string
+          suspended_at: string | null
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          buyer_id: string
+          created_at?: string
+          current_activations?: number | null
+          device_ids?: string[] | null
+          expires_at?: string | null
+          id?: string
+          license_key?: string
+          license_type?: string
+          max_activations?: number | null
+          notes?: string | null
+          order_id?: string | null
+          product_id: string
+          reactivated_at?: string | null
+          status?: string
+          suspended_at?: string | null
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          buyer_id?: string
+          created_at?: string
+          current_activations?: number | null
+          device_ids?: string[] | null
+          expires_at?: string | null
+          id?: string
+          license_key?: string
+          license_type?: string
+          max_activations?: number | null
+          notes?: string | null
+          order_id?: string | null
+          product_id?: string
+          reactivated_at?: string | null
+          status?: string
+          suspended_at?: string | null
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "licenses_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "licenses_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           amount: number
