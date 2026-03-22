@@ -51,7 +51,7 @@ function RevealSection({ children, className = "", delay = 0 }: { children: Reac
 }
 
 const stats = [
-  { value: "10%", label: "Commissione", sub: "vs 30% degli altri" },
+  { value: "10%", label: "Commissione", sub: "-30% dei competitor" },
   { value: "27", label: "Paesi EU", sub: "Mercato europeo" },
   { value: "0€", label: "Costi fissi", sub: "Per iniziare" },
 ];
