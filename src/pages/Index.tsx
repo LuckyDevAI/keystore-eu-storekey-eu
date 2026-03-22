@@ -1,6 +1,8 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import smartphoneMockup from "@/assets/smartphone-mockup.png";
+import desktopMockup from "@/assets/desktop-mockup.png";
 import {
   ShieldCheck,
   Percent,
@@ -136,50 +138,71 @@ export default function Index() {
         </div>
 
         <div className="relative mx-auto max-w-6xl">
-          <RevealSection className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-8">
-              <Globe className="h-3.5 w-3.5" />
-              Conforme al Digital Markets Act EU
-            </div>
-            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tight leading-[1.05] text-balance">
-              Lo store europeo con solo il{" "}
-              <span className="text-primary">10%</span> di commissione
-            </h1>
-          </RevealSection>
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            {/* Left — text */}
+            <div>
+              <RevealSection>
+                <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-sm text-primary mb-8">
+                  <Globe className="h-3.5 w-3.5" />
+                  Conforme al Digital Markets Act EU
+                </div>
+                <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-balance">
+                  Lo store europeo con solo il{" "}
+                  <span className="text-primary">10%</span> di commissione
+                </h1>
+              </RevealSection>
 
-          <RevealSection className="max-w-2xl mt-6" delay={150}>
-            <p className="text-lg md:text-xl text-muted-foreground leading-relaxed text-pretty">
-              Pubblica e vendi app, licenze software e abbonamenti per tutti gli smartphone.
-              Tieni il 90% dei guadagni — il 30% in meno rispetto ad Apple e Google.
-            </p>
-          </RevealSection>
-
-          <RevealSection className="flex flex-wrap gap-4 mt-10" delay={300}>
-            <Link to="/register">
-              <Button size="lg" className="h-13 px-8 text-base active:scale-[0.97] transition-transform shadow-lg shadow-primary/20">
-                Apri il tuo store
-                <ArrowRight className="ml-1 h-4 w-4" />
-              </Button>
-            </Link>
-            <Link to="/store">
-              <Button variant="outline" size="lg" className="h-13 px-8 text-base active:scale-[0.97] transition-transform">
-                Esplora lo store
-              </Button>
-            </Link>
-          </RevealSection>
-
-          {/* Stats */}
-          <RevealSection className="mt-20 grid grid-cols-3 gap-6 max-w-xl" delay={450}>
-            {stats.map((s) => (
-              <div key={s.label} className="text-center md:text-left">
-                <p className="text-3xl md:text-4xl font-bold tracking-tight text-primary tabular-nums">
-                  {s.value}
+              <RevealSection className="mt-6" delay={150}>
+                <p className="text-lg md:text-xl text-muted-foreground leading-relaxed text-pretty max-w-lg">
+                  Pubblica e vendi app, licenze software e abbonamenti per tutti gli smartphone.
+                  Tieni il 90% dei guadagni — il 30% in meno rispetto ad Apple e Google.
                 </p>
-                <p className="text-sm font-medium mt-1">{s.label}</p>
-                <p className="text-xs text-muted-foreground">{s.sub}</p>
-              </div>
-            ))}
-          </RevealSection>
+              </RevealSection>
+
+              <RevealSection className="flex flex-wrap gap-4 mt-10" delay={300}>
+                <Link to="/register">
+                  <Button size="lg" className="h-13 px-8 text-base active:scale-[0.97] transition-transform shadow-lg shadow-primary/20">
+                    Apri il tuo store
+                    <ArrowRight className="ml-1 h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link to="/store">
+                  <Button variant="outline" size="lg" className="h-13 px-8 text-base active:scale-[0.97] transition-transform">
+                    Esplora lo store
+                  </Button>
+                </Link>
+              </RevealSection>
+
+              {/* Stats */}
+              <RevealSection className="mt-16 grid grid-cols-3 gap-6 max-w-xl" delay={450}>
+                {stats.map((s) => (
+                  <div key={s.label} className="text-center md:text-left">
+                    <p className="text-3xl md:text-4xl font-bold tracking-tight text-primary tabular-nums">
+                      {s.value}
+                    </p>
+                    <p className="text-sm font-medium mt-1">{s.label}</p>
+                    <p className="text-xs text-muted-foreground">{s.sub}</p>
+                  </div>
+                ))}
+              </RevealSection>
+            </div>
+
+            {/* Right — device mockups */}
+            <RevealSection className="relative hidden lg:flex items-end justify-center" delay={400}>
+              <img
+                src={desktopMockup}
+                alt="KeyStore10 dashboard su desktop"
+                className="w-full max-w-md drop-shadow-2xl"
+                loading="lazy"
+              />
+              <img
+                src={smartphoneMockup}
+                alt="KeyStore10 app su smartphone"
+                className="absolute -bottom-6 -left-4 w-36 drop-shadow-xl"
+                loading="lazy"
+              />
+            </RevealSection>
+          </div>
         </div>
       </section>
 
