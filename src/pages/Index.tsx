@@ -298,7 +298,7 @@ export default function Index() {
                     <p className="text-primary-foreground/70">dei guadagni tuoi</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">24h</p>
+                    <p className="text-2xl font-bold">24h/7gg</p>
                     <p className="text-primary-foreground/70">review delle app</p>
                   </div>
                   <div>
