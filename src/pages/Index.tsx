@@ -301,8 +301,8 @@ export default function Index() {
                     <p className="text-primary-foreground/70">review delle app</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold">7gg</p>
-                    <p className="text-primary-foreground/70">per i pagamenti</p>
+                    <p className="text-2xl font-bold">24/365</p>
+                    <p className="text-primary-foreground/70">guadagna sempre</p>
                   </div>
                 </div>
               </div>
