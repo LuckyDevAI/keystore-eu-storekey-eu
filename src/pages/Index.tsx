@@ -120,7 +120,7 @@ export default function Index() {
             </Link>
             <Link to="/register">
               <Button size="sm" className="active:scale-[0.97] transition-transform">
-                Inizia gratis
+                Start for free
               </Button>
             </Link>
           </div>
