@@ -1,34 +1,27 @@
 import { Link } from "react-router-dom";
-import logoK10 from "@/assets/logo-k10.png";
+import logoHorizontal from "@/assets/logo-horizontal.png";
+import logoRound from "@/assets/logo-round.png";
 
 interface LogoProps {
+  variant?: "horizontal" | "round";
   size?: "sm" | "md" | "lg";
-  showText?: boolean;
   linkTo?: string;
   className?: string;
 }
 
-export default function Logo({ size = "md", showText = true, linkTo = "/", className = "" }: LogoProps) {
-  const iconSizes = {
-    sm: "h-7 w-7",
-    md: "h-8 w-8",
-    lg: "h-10 w-10",
+export default function Logo({ variant = "horizontal", size = "md", linkTo = "/", className = "" }: LogoProps) {
+  const sizes = {
+    horizontal: { sm: "h-8", md: "h-10", lg: "h-14" },
+    round: { sm: "h-8 w-8", md: "h-10 w-10", lg: "h-14 w-14" },
   };
 
-  const textSizes = {
-    sm: "text-sm",
-    md: "text-base",
-    lg: "text-lg",
-  };
+  const src = variant === "horizontal" ? logoHorizontal : logoRound;
+  const sizeClass = sizes[variant][size];
+  const roundedClass = variant === "round" ? "rounded-full" : "";
 
   const content = (
-    <div className={`flex items-center gap-2 ${className}`}>
-      <img src={logoK10} alt="KeyStore10" className={`${iconSizes[size]} rounded-lg object-contain`} />
-      {showText && (
-        <span className={`font-semibold ${textSizes[size]}`} style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-          KeyStore<span className="text-primary">10</span>
-        </span>
-      )}
+    <div className={`flex items-center ${className}`}>
+      <img src={src} alt="StoreKey.eu" className={`${sizeClass} ${roundedClass} object-contain`} />
     </div>
   );
 
