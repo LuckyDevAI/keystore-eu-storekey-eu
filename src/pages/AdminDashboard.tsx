@@ -49,6 +49,30 @@ type Product = {
   vendor_id: string;
   download_count: number | null;
   created_at: string;
+  file_scan_status?: string | null;
+};
+
+type MalwareScan = {
+  id: string;
+  file_name: string;
+  file_size: number;
+  file_hash: string | null;
+  product_id: string | null;
+  uploaded_by: string;
+  scan_status: string;
+  is_malware: boolean;
+  threat_name: string | null;
+  created_at: string;
+  completed_at: string | null;
+};
+
+type BlockedAccount = {
+  id: string;
+  user_id: string;
+  reason: string;
+  blocked_at: string;
+  blocked_by: string;
+  is_active: boolean;
 };
 
 const ROLE_LABELS: Record<string, string> = {
