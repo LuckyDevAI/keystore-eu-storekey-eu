@@ -105,13 +105,7 @@ export default function Index() {
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-              K10
-            </div>
-            <span className="text-lg font-semibold tracking-tight flex items-center gap-1.5" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-              KeyStore<span className="text-primary">10</span>.eu
-              <span className="text-base" role="img" aria-label="Bandiera europea">🇪🇺</span>
-            </span>
+            <img src={logoHorizontal} alt="StoreKey.eu" className="h-9" />
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
