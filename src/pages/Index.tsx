@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
-import logoHorizontal from "@/assets/logo-horizontal.png";
-import logoRound from "@/assets/logo-round.png";
+import Logo from "@/components/Logo";
+import LanguageSelector from "@/components/LanguageSelector";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
