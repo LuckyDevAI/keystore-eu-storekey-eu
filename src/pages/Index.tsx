@@ -263,49 +263,6 @@ export default function Index() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-border/60 px-6 py-12">
-        <div className="mx-auto max-w-6xl">
-          <div className="flex flex-col md:flex-row justify-between gap-8">
-            <div>
-              <Logo variant="round" linkTo="/" className="mb-3" />
-              <p className="text-sm text-muted-foreground max-w-xs">{t("footer.desc")}</p>
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm">
-              <div>
-                <p className="font-semibold mb-3">{t("footer.store")}</p>
-                <ul className="space-y-2 text-muted-foreground">
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.apps")}</a></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.games")}</a></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.licenses")}</a></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.subscriptions")}</a></li>
-                </ul>
-              </div>
-              <div>
-                <p className="font-semibold mb-3">{t("footer.vendors")}</p>
-                <ul className="space-y-2 text-muted-foreground">
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.dashboardLink")}</a></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.docs")}</a></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.support")}</a></li>
-                </ul>
-              </div>
-              <div>
-                <p className="font-semibold mb-3">{t("footer.legal")}</p>
-                <ul className="space-y-2 text-muted-foreground">
-                  <li><Link to="/pagamenti-sicuri" className="hover:text-foreground transition-colors">Pagamenti Sicuri</Link></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.privacy")}</a></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.terms")}</a></li>
-                  <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.cookies")}</a></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-          <div className="mt-10 pt-6 border-t border-border/60 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
-            <p>{t("footer.rights")}</p>
-            <p>{t("footer.dma")}</p>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

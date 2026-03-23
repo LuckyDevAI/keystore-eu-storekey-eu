@@ -29,19 +29,21 @@ const App = () => (
       <AuthProvider>
         <LanguageProvider>
           <BrowserRouter>
-            <Routes>
-              <Route path="/" element={<Index />} />
-              <Route path="/store" element={<StorePage />} />
-              <Route path="/pagamenti-sicuri" element={<SecurePaymentsPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/dashboard" element={<ProtectedRoute><VendorDashboard /></ProtectedRoute>} />
-              <Route path="/dashboard/licenses" element={<ProtectedRoute><VendorLicensesPage /></ProtectedRoute>} />
-              <Route path="/my-licenses" element={<ProtectedRoute><MyLicensesPage /></ProtectedRoute>} />
-              <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccessPage /></ProtectedRoute>} />
-              <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
+            <Layout>
+              <Routes>
+                <Route path="/" element={<Index />} />
+                <Route path="/store" element={<StorePage />} />
+                <Route path="/pagamenti-sicuri" element={<SecurePaymentsPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/dashboard" element={<ProtectedRoute><VendorDashboard /></ProtectedRoute>} />
+                <Route path="/dashboard/licenses" element={<ProtectedRoute><VendorLicensesPage /></ProtectedRoute>} />
+                <Route path="/my-licenses" element={<ProtectedRoute><MyLicensesPage /></ProtectedRoute>} />
+                <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccessPage /></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Layout>
           </BrowserRouter>
         </LanguageProvider>
       </AuthProvider>
