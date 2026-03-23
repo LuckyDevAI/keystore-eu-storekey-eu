@@ -286,6 +286,45 @@ export default function VendorDashboard() {
             </div>
           </div>
         )}
+
+        {/* Stripe Connect Onboarding Banner */}
+        {!stripeStatus.loading && !stripeStatus.onboarding_complete && (
+          <Card className="mb-6 border-primary/30 bg-primary/5">
+            <CardContent className="flex items-center justify-between py-4">
+              <div className="flex items-center gap-3">
+                <CreditCard className="h-5 w-5 text-primary shrink-0" />
+                <div>
+                  <p className="font-semibold text-sm">
+                    {stripeStatus.has_account ? "Completa la verifica Stripe" : "Collega il tuo account Stripe"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {stripeStatus.has_account
+                      ? "Completa il processo di verifica per iniziare a ricevere pagamenti."
+                      : "Collega Stripe Connect per ricevere i pagamenti delle tue vendite direttamente sul tuo conto."}
+                  </p>
+                </div>
+              </div>
+              <Button size="sm" onClick={handleStripeOnboarding} disabled={stripeOnboarding}>
+                {stripeOnboarding ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                    {stripeStatus.has_account ? "Completa" : "Collega Stripe"}
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stripeStatus.onboarding_complete && (
+          <div className="mb-6 p-3 rounded-lg border border-primary/20 bg-primary/5 flex items-center gap-2 text-sm">
+            <CheckCircle className="h-4 w-4 text-primary shrink-0" />
+            <span className="text-muted-foreground">Stripe Connect attivo — I pagamenti vengono accreditati sul tuo conto.</span>
+          </div>
+        )}
+
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold">Dashboard Venditore</h1>
