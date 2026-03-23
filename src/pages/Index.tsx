@@ -120,7 +120,7 @@ export default function Index() {
                 </div>
                 <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.05] text-balance">
                   {t("hero.title1")}
-                  <span className="text-primary">10%</span>{t("hero.title2")}
+                  <span className="text-primary">low cost</span>{t("hero.title2")}
                 </h1>
               </RevealSection>
 
