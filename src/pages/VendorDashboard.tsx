@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   BarChart3, Package, Plus, LogOut, Home, Euro, TrendingUp, ShoppingCart, Trash2, Edit, Key,
-  Upload, ShieldAlert, ShieldCheck, Loader2, AlertTriangle,
+  Upload, ShieldAlert, ShieldCheck, Loader2, AlertTriangle, ExternalLink, CheckCircle, CreditCard,
 } from "lucide-react";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { Progress } from "@/components/ui/progress";
@@ -60,6 +60,12 @@ export default function VendorDashboard() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [stripeStatus, setStripeStatus] = useState<{
+    has_account: boolean;
+    onboarding_complete: boolean;
+    loading: boolean;
+  }>({ has_account: false, onboarding_complete: false, loading: true });
+  const [stripeOnboarding, setStripeOnboarding] = useState(false);
 
   // Form state
   const [name, setName] = useState("");
@@ -74,7 +80,41 @@ export default function VendorDashboard() {
   useEffect(() => {
     checkBlockStatus();
     fetchProducts();
+    checkStripeStatus();
   }, [user]);
+
+  const checkStripeStatus = async () => {
+    if (!user) return;
+    try {
+      const { data: statusData } = await supabase.functions.invoke("vendor-onboarding?action=status");
+      if (statusData) {
+        setStripeStatus({
+          has_account: statusData.has_account ?? false,
+          onboarding_complete: statusData.onboarding_complete ?? false,
+          loading: false,
+        });
+      }
+    } catch {
+      setStripeStatus(prev => ({ ...prev, loading: false }));
+    }
+  };
+
+  const handleStripeOnboarding = async () => {
+    setStripeOnboarding(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("vendor-onboarding");
+      if (error) throw error;
+      if (data?.onboarding_url) {
+        window.open(data.onboarding_url, "_blank");
+      } else {
+        toast.error("Errore nell'avvio dell'onboarding Stripe");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Errore Stripe");
+    } finally {
+      setStripeOnboarding(false);
+    }
+  };
 
   const checkBlockStatus = async () => {
     if (!user) return;
@@ -241,6 +281,45 @@ export default function VendorDashboard() {
             </div>
           </div>
         )}
+
+        {/* Stripe Connect Onboarding Banner */}
+        {!stripeStatus.loading && !stripeStatus.onboarding_complete && (
+          <Card className="mb-6 border-primary/30 bg-primary/5">
+            <CardContent className="flex items-center justify-between py-4">
+              <div className="flex items-center gap-3">
+                <CreditCard className="h-5 w-5 text-primary shrink-0" />
+                <div>
+                  <p className="font-semibold text-sm">
+                    {stripeStatus.has_account ? "Completa la verifica Stripe" : "Collega il tuo account Stripe"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {stripeStatus.has_account
+                      ? "Completa il processo di verifica per iniziare a ricevere pagamenti."
+                      : "Collega Stripe Connect per ricevere i pagamenti delle tue vendite direttamente sul tuo conto."}
+                  </p>
+                </div>
+              </div>
+              <Button size="sm" onClick={handleStripeOnboarding} disabled={stripeOnboarding}>
+                {stripeOnboarding ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <>
+                    <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                    {stripeStatus.has_account ? "Completa" : "Collega Stripe"}
+                  </>
+                )}
+              </Button>
+            </CardContent>
+          </Card>
+        )}
+
+        {stripeStatus.onboarding_complete && (
+          <div className="mb-6 p-3 rounded-lg border border-primary/20 bg-primary/5 flex items-center gap-2 text-sm">
+            <CheckCircle className="h-4 w-4 text-primary shrink-0" />
+            <span className="text-muted-foreground">Stripe Connect attivo — I pagamenti vengono accreditati sul tuo conto.</span>
+          </div>
+        )}
+
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold">Dashboard Venditore</h1>
