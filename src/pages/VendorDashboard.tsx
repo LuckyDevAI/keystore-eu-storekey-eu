@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   BarChart3, Package, Plus, LogOut, Home, Euro, TrendingUp, ShoppingCart, Trash2, Edit, Key,
-  Upload, ShieldAlert, ShieldCheck, Loader2, AlertTriangle,
+  Upload, ShieldAlert, ShieldCheck, Loader2, AlertTriangle, ExternalLink, CheckCircle, CreditCard,
 } from "lucide-react";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { Progress } from "@/components/ui/progress";
