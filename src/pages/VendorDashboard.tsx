@@ -241,6 +241,7 @@ export default function VendorDashboard() {
             </div>
           </div>
         )}
+        <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold">Dashboard Venditore</h1>
             <p className="text-sm text-muted-foreground mt-1">Gestisci i tuoi prodotti e monitora le vendite.</p>
