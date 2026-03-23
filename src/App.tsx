@@ -14,6 +14,7 @@ import VendorDashboard from "./pages/VendorDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import MyLicensesPage from "./pages/MyLicensesPage";
 import VendorLicensesPage from "./pages/VendorLicensesPage";
+import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +35,7 @@ const App = () => (
               <Route path="/dashboard" element={<ProtectedRoute><VendorDashboard /></ProtectedRoute>} />
               <Route path="/dashboard/licenses" element={<ProtectedRoute><VendorLicensesPage /></ProtectedRoute>} />
               <Route path="/my-licenses" element={<ProtectedRoute><MyLicensesPage /></ProtectedRoute>} />
+              <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccessPage /></ProtectedRoute>} />
               <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
               <Route path="*" element={<NotFound />} />
             </Routes>

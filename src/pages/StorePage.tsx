@@ -1,20 +1,276 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import {
+  Search, ShoppingCart, Star, Download, Loader2,
+  CreditCard, Smartphone, Shield, Package,
+} from "lucide-react";
+import { toast } from "sonner";
+
+type Product = {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string;
+  price: number;
+  currency: string;
+  platform: string[] | null;
+  rating: number | null;
+  download_count: number | null;
+  icon_url: string | null;
+  vendor_id: string;
+};
+
+const CATEGORY_LABELS: Record<string, string> = {
+  app: "App",
+  game: "Gioco",
+  license: "Licenza",
+  subscription: "Abbonamento",
+};
 
 export default function StorePage() {
+  const { user } = useAuth();
+  const [products, setProducts] = useState<Product[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [checkingOut, setCheckingOut] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetchProducts();
+  }, []);
+
+  const fetchProducts = async () => {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .eq("status", "published")
+      .order("created_at", { ascending: false });
+
+    if (!error) setProducts(data || []);
+    setLoading(false);
+  };
+
+  const handleCheckout = async (product: Product) => {
+    if (!user) {
+      toast.error("Devi effettuare il login per acquistare");
+      return;
+    }
+
+    setCheckingOut(product.id);
+    try {
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { product_id: product.id },
+      });
+
+      if (error) throw error;
+      if (data?.checkout_url) {
+        window.location.href = data.checkout_url;
+      } else {
+        throw new Error("URL checkout non disponibile");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Errore durante il checkout");
+    } finally {
+      setCheckingOut(null);
+    }
+  };
+
+  const filtered = products.filter((p) => {
+    const matchSearch =
+      !search ||
+      p.name.toLowerCase().includes(search.toLowerCase()) ||
+      p.description?.toLowerCase().includes(search.toLowerCase());
+    const matchCategory = !selectedCategory || p.category === selectedCategory;
+    return matchSearch && matchCategory;
+  });
+
+  const categories = ["app", "game", "license", "subscription"];
+
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-6">
-      <div className="text-center">
-        <h1 className="text-3xl font-bold mb-4">Store — Prossimamente</h1>
-        <p className="text-muted-foreground mb-6">Il catalogo app e prodotti sarà disponibile a breve.</p>
-        <Link to="/">
-          <Button variant="outline">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Torna alla home
-          </Button>
-        </Link>
-      </div>
+    <div className="min-h-screen bg-background">
+      {/* Header */}
+      <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
+        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+          <Link to="/" className="flex items-center gap-2">
+            <div
+              className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs"
+              style={{ fontFamily: "'Space Grotesk', system-ui" }}
+            >
+              K10
+            </div>
+            <span className="font-semibold" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
+              KeyStore<span className="text-primary">10</span>
+            </span>
+          </Link>
+          <div className="flex items-center gap-3">
+            {user ? (
+              <>
+                <Link to="/my-licenses">
+                  <Button variant="ghost" size="sm" className="text-xs">Le mie licenze</Button>
+                </Link>
+                <Link to="/dashboard">
+                  <Button variant="ghost" size="sm" className="text-xs">Dashboard</Button>
+                </Link>
+              </>
+            ) : (
+              <Link to="/login">
+                <Button variant="outline" size="sm">Accedi</Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-6 py-8">
+        {/* Hero */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold mb-2">Store</h1>
+          <p className="text-muted-foreground">
+            Scopri app, giochi, licenze software e abbonamenti. Commissioni solo 10%.
+          </p>
+        </div>
+
+        {/* Payment methods banner */}
+        <div className="mb-6 p-4 rounded-lg border border-border bg-muted/30 flex flex-wrap items-center gap-4 text-sm">
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Shield className="h-4 w-4 text-primary" />
+            <span>3D Secure 2.0</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <CreditCard className="h-4 w-4" />
+            <span>Carta di credito</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-muted-foreground">
+            <Smartphone className="h-4 w-4" />
+            <span>Apple Pay / Google Pay</span>
+          </div>
+        </div>
+
+        {/* Search & Filters */}
+        <div className="flex flex-col sm:flex-row gap-3 mb-6">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Cerca prodotti..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <div className="flex gap-2 flex-wrap">
+            <Button
+              variant={selectedCategory === null ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedCategory(null)}
+            >
+              Tutti
+            </Button>
+            {categories.map((c) => (
+              <Button
+                key={c}
+                variant={selectedCategory === c ? "default" : "outline"}
+                size="sm"
+                onClick={() => setSelectedCategory(c)}
+              >
+                {CATEGORY_LABELS[c]}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {/* Products Grid */}
+        {loading ? (
+          <div className="text-center py-20 text-muted-foreground">
+            <Loader2 className="h-6 w-6 animate-spin mx-auto mb-2" />
+            Caricamento...
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-20">
+            <Package className="h-12 w-12 mx-auto text-muted-foreground/40 mb-4" />
+            <h3 className="text-lg font-semibold mb-2">Nessun prodotto trovato</h3>
+            <p className="text-muted-foreground text-sm">Prova a modificare i filtri di ricerca.</p>
+          </div>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {filtered.map((product) => (
+              <Card key={product.id} className="flex flex-col hover:shadow-md transition-shadow">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-3">
+                      {product.icon_url ? (
+                        <img
+                          src={product.icon_url}
+                          alt={product.name}
+                          className="h-10 w-10 rounded-lg object-cover"
+                        />
+                      ) : (
+                        <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                          <Package className="h-5 w-5 text-primary" />
+                        </div>
+                      )}
+                      <div>
+                        <CardTitle className="text-sm leading-tight">{product.name}</CardTitle>
+                        <Badge variant="secondary" className="text-[10px] mt-1">
+                          {CATEGORY_LABELS[product.category] || product.category}
+                        </Badge>
+                      </div>
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="flex-1 pb-3">
+                  <p className="text-xs text-muted-foreground line-clamp-2">
+                    {product.description || "Nessuna descrizione disponibile."}
+                  </p>
+                  <div className="flex items-center gap-3 mt-3 text-xs text-muted-foreground">
+                    {product.rating ? (
+                      <span className="flex items-center gap-0.5">
+                        <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+                        {product.rating}
+                      </span>
+                    ) : null}
+                    {product.download_count ? (
+                      <span className="flex items-center gap-0.5">
+                        <Download className="h-3 w-3" />
+                        {product.download_count}
+                      </span>
+                    ) : null}
+                    {product.platform?.map((p) => (
+                      <Badge key={p} variant="outline" className="text-[10px] px-1.5 py-0">
+                        {p}
+                      </Badge>
+                    ))}
+                  </div>
+                </CardContent>
+                <CardFooter className="pt-0 flex items-center justify-between">
+                  <span className="text-lg font-bold">
+                    €{product.price.toFixed(2)}
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={() => handleCheckout(product)}
+                    disabled={checkingOut === product.id}
+                  >
+                    {checkingOut === product.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <>
+                        <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
+                        Acquista
+                      </>
+                    )}
+                  </Button>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
+      </main>
     </div>
   );
 }

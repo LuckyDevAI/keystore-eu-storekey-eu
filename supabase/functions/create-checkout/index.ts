@@ -1,0 +1,163 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+};
+
+serve(async (req) => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const supabaseClient = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_ANON_KEY") ?? ""
+    );
+
+    // Verify user auth
+    const authHeader = req.headers.get("Authorization")!;
+    const token = authHeader.replace("Bearer ", "");
+    const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Non autenticato" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const { product_id } = await req.json();
+    if (!product_id) {
+      return new Response(JSON.stringify({ error: "product_id obbligatorio" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Use service role to read product and vendor info
+    const supabaseAdmin = createClient(
+      Deno.env.get("SUPABASE_URL") ?? "",
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
+    );
+
+    // Get product
+    const { data: product, error: prodError } = await supabaseAdmin
+      .from("products")
+      .select("*")
+      .eq("id", product_id)
+      .eq("status", "published")
+      .single();
+
+    if (prodError || !product) {
+      return new Response(JSON.stringify({ error: "Prodotto non disponibile" }), {
+        status: 404,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Get vendor profile for Stripe Connect
+    const { data: vendorProfile } = await supabaseAdmin
+      .from("profiles")
+      .select("stripe_account_id, stripe_onboarding_complete, commission_rate")
+      .eq("user_id", product.vendor_id)
+      .single();
+
+    const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+    if (!stripeKey) {
+      throw new Error("STRIPE_SECRET_KEY non configurata");
+    }
+
+    const stripe = new Stripe(stripeKey, {
+      apiVersion: "2023-10-16",
+      httpClient: Stripe.createFetchHttpClient(),
+    });
+
+    const amountCents = Math.round(product.price * 100);
+    const commissionRate = vendorProfile?.commission_rate ?? 0.10;
+    const platformFee = Math.round(amountCents * commissionRate);
+
+    // Build checkout session config
+    const sessionConfig: Stripe.Checkout.SessionCreateParams = {
+      mode: "payment",
+      customer_email: user.email,
+      payment_method_types: ["card"],
+      payment_method_options: {
+        card: {
+          request_three_d_secure: "automatic",
+        },
+      },
+      line_items: [
+        {
+          price_data: {
+            currency: product.currency || "eur",
+            product_data: {
+              name: product.name,
+              description: product.description || undefined,
+              metadata: { product_id: product.id },
+            },
+            unit_amount: amountCents,
+          },
+          quantity: 1,
+        },
+      ],
+      success_url: `${req.headers.get("origin")}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${req.headers.get("origin")}/store`,
+      metadata: {
+        product_id: product.id,
+        vendor_id: product.vendor_id,
+        buyer_id: user.id,
+      },
+    };
+
+    // If vendor has Stripe Connect, use application_fee
+    if (vendorProfile?.stripe_account_id && vendorProfile?.stripe_onboarding_complete) {
+      sessionConfig.payment_intent_data = {
+        application_fee_amount: platformFee,
+        transfer_data: {
+          destination: vendorProfile.stripe_account_id,
+        },
+        metadata: {
+          product_id: product.id,
+          vendor_id: product.vendor_id,
+          buyer_id: user.id,
+          platform_fee_cents: platformFee.toString(),
+        },
+      };
+    }
+
+    const session = await stripe.checkout.sessions.create(sessionConfig);
+
+    // Pre-create order as pending
+    await supabaseAdmin.from("orders").insert({
+      stripe_session_id: session.id,
+      stripe_payment_intent_id: (session.payment_intent as string) || null,
+      product_id: product.id,
+      vendor_id: product.vendor_id,
+      buyer_id: user.id,
+      amount: product.price,
+      commission: product.price * commissionRate,
+      status: "pending",
+    });
+
+    return new Response(
+      JSON.stringify({ session_id: session.id, checkout_url: session.url }),
+      {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
+  } catch (error) {
+    console.error("Checkout error:", error);
+    return new Response(
+      JSON.stringify({ error: error.message }),
+      {
+        status: 500,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      }
+    );
+  }
+});
