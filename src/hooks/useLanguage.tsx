@@ -239,7 +239,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "vendor.reviewLabel": "App-Review",
     "vendor.always": "24/365",
     "vendor.alwaysLabel": "immer verdienen",
-    "footer.desc": "Der alternative europäische Store mit nur 10% Provision.",
+    "footer.desc": "Der alternative europäische Low-Cost-Store.",
     "footer.store": "Store",
     "footer.apps": "Apps",
     "footer.games": "Spiele",
