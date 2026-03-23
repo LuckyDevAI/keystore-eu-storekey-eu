@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -97,17 +98,7 @@ export default function StorePage() {
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <div
-              className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs"
-              style={{ fontFamily: "'Space Grotesk', system-ui" }}
-            >
-              K10
-            </div>
-            <span className="font-semibold" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-              KeyStore<span className="text-primary">10</span>
-            </span>
-          </Link>
+          <Logo />
           <div className="flex items-center gap-3">
             {user ? (
               <>

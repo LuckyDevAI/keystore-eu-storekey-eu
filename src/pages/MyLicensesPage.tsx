@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -225,14 +226,7 @@ export default function MyLicensesPage() {
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-4">
-            <Link to="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-                K10
-              </div>
-              <span className="font-semibold hidden sm:inline" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-                KeyStore<span className="text-primary">10</span>
-              </span>
-            </Link>
+            <Logo />
             <Badge variant="secondary" className="text-xs">
               <Key className="mr-1 h-3 w-3" /> Le mie licenze
             </Badge>
