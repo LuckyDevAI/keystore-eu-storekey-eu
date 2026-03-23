@@ -295,6 +295,7 @@ export default function Index() {
               <div>
                 <p className="font-semibold mb-3">{t("footer.legal")}</p>
                 <ul className="space-y-2 text-muted-foreground">
+                  <li><Link to="/pagamenti-sicuri" className="hover:text-foreground transition-colors">Pagamenti Sicuri</Link></li>
                   <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.privacy")}</a></li>
                   <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.terms")}</a></li>
                   <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.cookies")}</a></li>
