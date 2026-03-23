@@ -265,7 +265,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "hero.badge": "Conforme au Digital Markets Act de l'UE",
     "hero.title1": "Le store européen ",
     "hero.title2": "",
-    "hero.desc": "Publiez et vendez des apps, licences logicielles et abonnements pour tous les smartphones et Desktop PC et Mac. Les commissions les plus basses du marché européen.",
+    "hero.desc": "Publiez et vendez des apps, jeux, licences logicielles et abonnements pour tous les smartphones et Desktop PC et Mac. Les commissions les plus basses du marché européen.",
     "hero.cta1": "Ouvrez votre store",
     "hero.cta2": "Explorer le store",
     "stats.commission": "Commission",
