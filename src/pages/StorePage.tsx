@@ -132,7 +132,7 @@ export default function StorePage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Store</h1>
           <p className="text-muted-foreground">
-            Scopri app, giochi, licenze software e abbonamenti. Commissioni solo 10%.
+            Scopri app, giochi, licenze software e abbonamenti. Commissioni solo 9%.
           </p>
         </div>
 
