@@ -231,7 +231,16 @@ export default function VendorDashboard() {
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-8">
-        <div className="flex items-center justify-between mb-8">
+        {/* Blocked account warning */}
+        {isBlocked && (
+          <div className="mb-6 p-4 rounded-lg border border-destructive bg-destructive/10 flex items-center gap-3">
+            <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
+            <div>
+              <p className="font-semibold text-destructive">Account bloccato</p>
+              <p className="text-sm text-destructive/80">Il tuo account è stato bloccato per violazione delle policy di sicurezza. Contatta il supporto.</p>
+            </div>
+          </div>
+        )}
           <div>
             <h1 className="text-2xl font-bold">Dashboard Venditore</h1>
             <p className="text-sm text-muted-foreground mt-1">Gestisci i tuoi prodotti e monitora le vendite.</p>
