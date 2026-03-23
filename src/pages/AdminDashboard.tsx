@@ -597,6 +597,161 @@ export default function AdminDashboard() {
               </Card>
             </TabsContent>
           )}
+
+          {/* SECURITY */}
+          <TabsContent value="security" className="mt-6">
+            <div className="grid sm:grid-cols-3 gap-4 mb-8">
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Scansioni totali</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums">{malwareScans.length}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">{malwareScans.filter(s => s.scan_status === "completed").length} completate</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Malware rilevati</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums text-destructive flex items-center gap-2">
+                    <ShieldAlert className="h-5 w-5" />
+                    {malwareDetections.length}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">File infetti bloccati</p>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardDescription>Account bloccati</CardDescription>
+                  <CardTitle className="text-3xl tabular-nums text-destructive flex items-center gap-2">
+                    <Ban className="h-5 w-5" />
+                    {activeBlocks.length}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <p className="text-xs text-muted-foreground">Attualmente bloccati</p>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Blocked accounts */}
+            <h3 className="text-lg font-semibold mb-4">Account bloccati</h3>
+            {activeBlocks.length === 0 ? (
+              <Card className="text-center py-12 mb-8">
+                <CardContent>
+                  <ShieldCheck className="h-10 w-10 mx-auto text-green-500 mb-3" />
+                  <p className="text-sm text-muted-foreground">Nessun account bloccato</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card className="mb-8">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Utente</TableHead>
+                      <TableHead>Motivo</TableHead>
+                      <TableHead>Data blocco</TableHead>
+                      <TableHead>Bloccato da</TableHead>
+                      <TableHead className="text-right">Azioni</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {activeBlocks.map((b) => {
+                      const profile = profiles.find(p => p.user_id === b.user_id);
+                      return (
+                        <TableRow key={b.id}>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <div className="h-8 w-8 rounded-full bg-destructive/10 flex items-center justify-center text-sm font-semibold text-destructive">
+                                {(profile?.display_name || "?")[0].toUpperCase()}
+                              </div>
+                              <div>
+                                <p className="font-medium text-sm">{profile?.display_name || "Sconosciuto"}</p>
+                                <p className="text-xs text-muted-foreground">{b.user_id.slice(0, 8)}...</p>
+                              </div>
+                            </div>
+                          </TableCell>
+                          <TableCell className="max-w-[300px]">
+                            <p className="text-sm truncate">{b.reason}</p>
+                          </TableCell>
+                          <TableCell className="text-sm text-muted-foreground">
+                            {new Date(b.blocked_at).toLocaleString("it-IT")}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs">{b.blocked_by}</Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {isAdmin && (
+                              <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => handleUnblock(b.id, b.user_id)}>
+                                <Unlock className="mr-1 h-3 w-3" /> Sblocca
+                              </Button>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              </Card>
+            )}
+
+            {/* Recent scans */}
+            <h3 className="text-lg font-semibold mb-4">Scansioni recenti</h3>
+            <Card>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>File</TableHead>
+                    <TableHead>Dimensione</TableHead>
+                    <TableHead>Stato</TableHead>
+                    <TableHead>Risultato</TableHead>
+                    <TableHead>Data</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {malwareScans.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                        Nessuna scansione effettuata
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    malwareScans.slice(0, 50).map((s) => (
+                      <TableRow key={s.id}>
+                        <TableCell className="font-medium text-sm">{s.file_name}</TableCell>
+                        <TableCell className="text-sm tabular-nums">{(s.file_size / 1024 / 1024).toFixed(2)} MB</TableCell>
+                        <TableCell>
+                          <Badge variant={s.scan_status === "completed" ? "default" : "secondary"} className="text-xs">
+                            {s.scan_status}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {s.is_malware ? (
+                            <div className="flex items-center gap-1 text-destructive">
+                              <ShieldAlert className="h-3.5 w-3.5" />
+                              <span className="text-xs font-semibold">{s.threat_name || "Malware"}</span>
+                            </div>
+                          ) : s.scan_status === "completed" ? (
+                            <div className="flex items-center gap-1 text-green-600">
+                              <ShieldCheck className="h-3.5 w-3.5" />
+                              <span className="text-xs">Pulito</span>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">In attesa</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {new Date(s.created_at).toLocaleString("it-IT")}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </Card>
+          </TabsContent>
         </Tabs>
       </main>
 
