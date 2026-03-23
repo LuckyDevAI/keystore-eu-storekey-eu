@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
+import logoHorizontal from "@/assets/logo-horizontal.png";
+import logoRound from "@/assets/logo-round.png";
 import {
   ShieldCheck,
   Percent,
@@ -103,13 +105,7 @@ export default function Index() {
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-sm" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-              K10
-            </div>
-            <span className="text-lg font-semibold tracking-tight flex items-center gap-1.5" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-              KeyStore<span className="text-primary">10</span>.eu
-              <span className="text-base" role="img" aria-label="Bandiera europea">🇪🇺</span>
-            </span>
+            <img src={logoHorizontal} alt="StoreKey.eu" className="h-9" />
           </Link>
 
           <div className="hidden md:flex items-center gap-8">
@@ -318,12 +314,9 @@ export default function Index() {
           <div className="flex flex-col md:flex-row justify-between gap-8">
             <div>
               <div className="flex items-center gap-2 mb-3">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground font-bold text-xs" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-                  K10
-                </div>
-                <span className="font-semibold flex items-center gap-1.5" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-                  KeyStore<span className="text-primary">10</span>.eu
-                  <span className="text-sm" role="img" aria-label="Bandiera europea">🇪🇺</span>
+                <img src={logoRound} alt="StoreKey.eu" className="h-10 w-10 rounded-full" />
+                <span className="font-semibold text-lg" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
+                  StoreKey.eu
                 </span>
               </div>
               <p className="text-sm text-muted-foreground max-w-xs">
