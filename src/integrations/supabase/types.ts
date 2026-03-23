@@ -226,8 +226,11 @@ export type Database = {
           commission: number
           created_at: string
           id: string
+          license_key_delivered: string | null
           product_id: string
           status: string
+          stripe_payment_intent_id: string | null
+          stripe_session_id: string | null
           vendor_id: string
         }
         Insert: {
@@ -236,8 +239,11 @@ export type Database = {
           commission: number
           created_at?: string
           id?: string
+          license_key_delivered?: string | null
           product_id: string
           status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string | null
           vendor_id: string
         }
         Update: {
@@ -246,8 +252,11 @@ export type Database = {
           commission?: number
           created_at?: string
           id?: string
+          license_key_delivered?: string | null
           product_id?: string
           status?: string
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string | null
           vendor_id?: string
         }
         Relationships: [
@@ -326,25 +335,34 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          commission_rate: number
           created_at: string
           display_name: string | null
           id: string
+          stripe_account_id: string | null
+          stripe_onboarding_complete: boolean
           updated_at: string
           user_id: string
         }
         Insert: {
           avatar_url?: string | null
+          commission_rate?: number
           created_at?: string
           display_name?: string | null
           id?: string
+          stripe_account_id?: string | null
+          stripe_onboarding_complete?: boolean
           updated_at?: string
           user_id: string
         }
         Update: {
           avatar_url?: string | null
+          commission_rate?: number
           created_at?: string
           display_name?: string | null
           id?: string
+          stripe_account_id?: string | null
+          stripe_onboarding_complete?: boolean
           updated_at?: string
           user_id?: string
         }
