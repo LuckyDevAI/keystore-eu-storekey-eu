@@ -86,11 +86,6 @@ export default function VendorDashboard() {
   const checkStripeStatus = async () => {
     if (!user) return;
     try {
-      const { data, error } = await supabase.functions.invoke("vendor-onboarding", {
-        body: {},
-        headers: {},
-      });
-      // Use query param approach
       const { data: statusData } = await supabase.functions.invoke("vendor-onboarding?action=status");
       if (statusData) {
         setStripeStatus({
