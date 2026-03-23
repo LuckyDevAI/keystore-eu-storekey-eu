@@ -67,8 +67,12 @@ export default function VendorDashboard() {
   const [category, setCategory] = useState("app");
   const [price, setPrice] = useState("");
   const [platforms, setPlatforms] = useState<string[]>(["android", "ios"]);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const { status: scanStatus, progress: scanProgress, uploadAndScan, reset: resetScan } = useFileUpload();
 
   useEffect(() => {
+    checkBlockStatus();
     fetchProducts();
   }, [user]);
 
