@@ -28,12 +28,23 @@ serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
   );
 
-  // For now, we trust the event (webhook signing can be added later with STRIPE_WEBHOOK_SECRET)
+  // Verify webhook signature
+  const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET");
   let event: Stripe.Event;
   try {
     const body = await req.text();
-    event = JSON.parse(body) as Stripe.Event;
+    if (webhookSecret) {
+      const sig = req.headers.get("stripe-signature");
+      if (!sig) {
+        return new Response("Missing stripe-signature header", { status: 400 });
+      }
+      event = await stripe.webhooks.constructEventAsync(body, sig, webhookSecret);
+    } else {
+      console.warn("[WEBHOOK] No STRIPE_WEBHOOK_SECRET set, skipping signature verification");
+      event = JSON.parse(body) as Stripe.Event;
+    }
   } catch (err) {
+    console.error("[WEBHOOK] Signature verification failed:", err.message);
     return new Response(`Webhook Error: ${err.message}`, { status: 400 });
   }
 
