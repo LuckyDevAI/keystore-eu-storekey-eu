@@ -14,6 +14,36 @@ export type Database = {
   }
   public: {
     Tables: {
+      blocked_accounts: {
+        Row: {
+          blocked_at: string
+          blocked_by: string
+          id: string
+          is_active: boolean
+          reason: string
+          unblocked_at: string | null
+          user_id: string
+        }
+        Insert: {
+          blocked_at?: string
+          blocked_by?: string
+          id?: string
+          is_active?: boolean
+          reason: string
+          unblocked_at?: string | null
+          user_id: string
+        }
+        Update: {
+          blocked_at?: string
+          blocked_by?: string
+          id?: string
+          is_active?: boolean
+          reason?: string
+          unblocked_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       license_activity: {
         Row: {
           action: string
@@ -130,6 +160,65 @@ export type Database = {
           },
         ]
       }
+      malware_scans: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          file_hash: string | null
+          file_name: string
+          file_path: string
+          file_size: number
+          id: string
+          internal_result: Json | null
+          is_malware: boolean
+          product_id: string | null
+          scan_status: string
+          threat_name: string | null
+          uploaded_by: string
+          virustotal_result: Json | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          file_hash?: string | null
+          file_name: string
+          file_path: string
+          file_size: number
+          id?: string
+          internal_result?: Json | null
+          is_malware?: boolean
+          product_id?: string | null
+          scan_status?: string
+          threat_name?: string | null
+          uploaded_by: string
+          virustotal_result?: Json | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          file_hash?: string | null
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          id?: string
+          internal_result?: Json | null
+          is_malware?: boolean
+          product_id?: string | null
+          scan_status?: string
+          threat_name?: string | null
+          uploaded_by?: string
+          virustotal_result?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "malware_scans_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       orders: {
         Row: {
           amount: number
@@ -178,6 +267,8 @@ export type Database = {
           currency: string
           description: string | null
           download_count: number | null
+          file_scan_status: string | null
+          file_url: string | null
           icon_url: string | null
           id: string
           name: string
@@ -196,6 +287,8 @@ export type Database = {
           currency?: string
           description?: string | null
           download_count?: number | null
+          file_scan_status?: string | null
+          file_url?: string | null
           icon_url?: string | null
           id?: string
           name: string
@@ -214,6 +307,8 @@ export type Database = {
           currency?: string
           description?: string | null
           download_count?: number | null
+          file_scan_status?: string | null
+          file_url?: string | null
           icon_url?: string | null
           id?: string
           name?: string
