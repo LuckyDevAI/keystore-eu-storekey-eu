@@ -3,8 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
-import logoHorizontal from "@/assets/logo-horizontal.png";
-import logoRound from "@/assets/logo-round.png";
+import Logo from "@/components/Logo";
 import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
@@ -79,9 +78,7 @@ export default function Index() {
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logoHorizontal} alt="StoreKey.eu" className="h-14" />
-          </Link>
+          <Logo />
 
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.advantages")}</a>
@@ -271,12 +268,7 @@ export default function Index() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col md:flex-row justify-between gap-8">
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <img src={logoRound} alt="StoreKey.eu" className="h-10 w-10 rounded-full" />
-                <span className="font-semibold text-lg" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-                  StoreKey.eu
-                </span>
-              </div>
+              <Logo linkTo="/" className="mb-3" />
               <p className="text-sm text-muted-foreground max-w-xs">{t("footer.desc")}</p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm">
@@ -300,6 +292,7 @@ export default function Index() {
               <div>
                 <p className="font-semibold mb-3">{t("footer.legal")}</p>
                 <ul className="space-y-2 text-muted-foreground">
+                  <li><Link to="/pagamenti-sicuri" className="hover:text-foreground transition-colors">Pagamenti Sicuri</Link></li>
                   <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.privacy")}</a></li>
                   <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.terms")}</a></li>
                   <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.cookies")}</a></li>
