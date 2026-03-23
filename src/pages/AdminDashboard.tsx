@@ -209,6 +209,24 @@ export default function AdminDashboard() {
     navigate("/");
   };
 
+  const handleUnblock = async (blockId: string, userId: string) => {
+    const { error } = await supabase
+      .from("blocked_accounts")
+      .update({ is_active: false, unblocked_at: new Date().toISOString() })
+      .eq("id", blockId);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    // Restore products to draft
+    await supabase.from("products").update({ status: "draft" }).eq("vendor_id", userId).eq("status", "suspended");
+    toast.success("Account sbloccato!");
+    fetchAll();
+  };
+
+  const activeBlocks = blockedAccounts.filter(b => b.is_active);
+  const malwareDetections = malwareScans.filter(s => s.is_malware);
+
   const pendingProducts = products.filter((p) => p.status === "draft");
   const publishedProducts = products.filter((p) => p.status === "published");
   const totalDownloads = products.reduce((sum, p) => sum + (p.download_count || 0), 0);
