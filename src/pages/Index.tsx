@@ -5,7 +5,6 @@ import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
 import Logo from "@/components/Logo";
 import LanguageSelector from "@/components/LanguageSelector";
-import LanguageSelector from "@/components/LanguageSelector";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
   ShieldCheck,
