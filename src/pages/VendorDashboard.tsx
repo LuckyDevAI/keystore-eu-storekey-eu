@@ -14,7 +14,10 @@ import {
 } from "@/components/ui/dialog";
 import {
   BarChart3, Package, Plus, LogOut, Home, Euro, TrendingUp, ShoppingCart, Trash2, Edit, Key,
+  Upload, ShieldAlert, ShieldCheck, Loader2, AlertTriangle,
 } from "lucide-react";
+import { useFileUpload } from "@/hooks/useFileUpload";
+import { Progress } from "@/components/ui/progress";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
@@ -64,10 +67,25 @@ export default function VendorDashboard() {
   const [category, setCategory] = useState("app");
   const [price, setPrice] = useState("");
   const [platforms, setPlatforms] = useState<string[]>(["android", "ios"]);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isBlocked, setIsBlocked] = useState(false);
+  const { status: scanStatus, progress: scanProgress, uploadAndScan, reset: resetScan } = useFileUpload();
 
   useEffect(() => {
+    checkBlockStatus();
     fetchProducts();
   }, [user]);
+
+  const checkBlockStatus = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("blocked_accounts")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (data) setIsBlocked(true);
+  };
 
   const fetchProducts = async () => {
     if (!user) return;
@@ -91,6 +109,8 @@ export default function VendorDashboard() {
     setPrice("");
     setPlatforms(["android", "ios"]);
     setEditingProduct(null);
+    setSelectedFile(null);
+    resetScan();
   };
 
   const openEdit = (p: Product) => {
@@ -116,17 +136,25 @@ export default function VendorDashboard() {
       vendor_id: user.id,
     };
 
+    let productId = editingProduct?.id;
+
     if (editingProduct) {
       const { error } = await supabase
         .from("products")
         .update(productData)
         .eq("id", editingProduct.id);
-      if (error) toast.error(error.message);
-      else toast.success("Prodotto aggiornato!");
+      if (error) { toast.error(error.message); return; }
+      toast.success("Prodotto aggiornato!");
     } else {
-      const { error } = await supabase.from("products").insert(productData);
-      if (error) toast.error(error.message);
-      else toast.success("Prodotto creato!");
+      const { data, error } = await supabase.from("products").insert(productData).select("id").single();
+      if (error) { toast.error(error.message); return; }
+      toast.success("Prodotto creato!");
+      productId = data.id;
+    }
+
+    // Upload file and scan if selected
+    if (selectedFile && productId && user) {
+      await uploadAndScan(selectedFile, productId, user.id);
     }
 
     setDialogOpen(false);
@@ -203,6 +231,16 @@ export default function VendorDashboard() {
       </header>
 
       <main className="mx-auto max-w-7xl px-6 py-8">
+        {/* Blocked account warning */}
+        {isBlocked && (
+          <div className="mb-6 p-4 rounded-lg border border-destructive bg-destructive/10 flex items-center gap-3">
+            <AlertTriangle className="h-5 w-5 text-destructive shrink-0" />
+            <div>
+              <p className="font-semibold text-destructive">Account bloccato</p>
+              <p className="text-sm text-destructive/80">Il tuo account è stato bloccato per violazione delle policy di sicurezza. Contatta il supporto.</p>
+            </div>
+          </div>
+        )}
         <div className="flex items-center justify-between mb-8">
           <div>
             <h1 className="text-2xl font-bold">Dashboard Venditore</h1>
@@ -255,8 +293,49 @@ export default function VendorDashboard() {
                     ))}
                   </div>
                 </div>
-                <Button type="submit" className="w-full">
-                  {editingProduct ? "Salva modifiche" : "Crea prodotto"}
+                {/* File upload */}
+                <div>
+                  <p className="text-sm font-medium mb-2">File applicazione</p>
+                  <div className="flex items-center gap-2">
+                    <label className="flex-1 flex items-center gap-2 px-3 py-2 rounded-md border border-input bg-background text-sm cursor-pointer hover:border-primary/50 transition-colors">
+                      <Upload className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground truncate">
+                        {selectedFile ? selectedFile.name : "Seleziona file (.apk, .exe, .dmg, ...)"}
+                      </span>
+                      <input
+                        type="file"
+                        className="hidden"
+                        onChange={(e) => setSelectedFile(e.target.files?.[0] || null)}
+                        accept=".apk,.aab,.ipa,.xapk,.dmg,.pkg,.msi,.exe,.appx,.msix,.deb,.rpm,.snap,.flatpak,.AppImage,.zip,.tar.gz,.7z"
+                      />
+                    </label>
+                  </div>
+                  {selectedFile && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" />
+                      <p className="text-xs text-muted-foreground">Il file verrà scansionato automaticamente per malware</p>
+                    </div>
+                  )}
+                  {scanStatus === "scanning" && (
+                    <div className="mt-2 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+                        <p className="text-xs text-primary">Scansione anti-malware in corso...</p>
+                      </div>
+                      <Progress value={scanProgress} className="h-1.5" />
+                    </div>
+                  )}
+                  {scanStatus === "malware_detected" && (
+                    <div className="mt-2 flex items-center gap-2 text-destructive">
+                      <ShieldAlert className="h-3.5 w-3.5" />
+                      <p className="text-xs font-semibold">Malware rilevato! Account bloccato.</p>
+                    </div>
+                  )}
+                </div>
+                <Button type="submit" className="w-full" disabled={isBlocked || scanStatus === "scanning"}>
+                  {scanStatus === "scanning" ? (
+                    <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Scansione...</>
+                  ) : editingProduct ? "Salva modifiche" : "Crea prodotto"}
                 </Button>
               </form>
             </DialogContent>
