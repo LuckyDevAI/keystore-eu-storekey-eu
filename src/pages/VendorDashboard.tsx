@@ -14,7 +14,10 @@ import {
 } from "@/components/ui/dialog";
 import {
   BarChart3, Package, Plus, LogOut, Home, Euro, TrendingUp, ShoppingCart, Trash2, Edit, Key,
+  Upload, Shield, ShieldAlert, ShieldCheck, Loader2,
 } from "lucide-react";
+import { useFileUpload, ScanStatus } from "@/hooks/useFileUpload";
+import { Progress } from "@/components/ui/progress";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import {
