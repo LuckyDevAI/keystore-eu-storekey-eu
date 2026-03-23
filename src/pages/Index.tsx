@@ -78,9 +78,7 @@ export default function Index() {
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
-          <Link to="/" className="flex items-center gap-2">
-            <img src={logoHorizontal} alt="StoreKey.eu" className="h-14" />
-          </Link>
+          <Logo />
 
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.advantages")}</a>
