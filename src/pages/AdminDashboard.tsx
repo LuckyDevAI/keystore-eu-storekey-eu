@@ -139,15 +139,19 @@ export default function AdminDashboard() {
   };
 
   const fetchAll = async () => {
-    const [profilesRes, rolesRes, productsRes] = await Promise.all([
+    const [profilesRes, rolesRes, productsRes, scansRes, blockedRes] = await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
       supabase.from("user_roles").select("*"),
       supabase.from("products").select("*").order("created_at", { ascending: false }),
+      supabase.from("malware_scans").select("*").order("created_at", { ascending: false }),
+      supabase.from("blocked_accounts").select("*").order("blocked_at", { ascending: false }),
     ]);
 
     setProfiles(profilesRes.data || []);
     setUserRoles(rolesRes.data || []);
     setProducts(productsRes.data || []);
+    setMalwareScans(scansRes.data || []);
+    setBlockedAccounts(blockedRes.data || []);
     setLoading(false);
   };
 
