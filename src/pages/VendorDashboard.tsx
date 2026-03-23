@@ -80,7 +80,46 @@ export default function VendorDashboard() {
   useEffect(() => {
     checkBlockStatus();
     fetchProducts();
+    checkStripeStatus();
   }, [user]);
+
+  const checkStripeStatus = async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase.functions.invoke("vendor-onboarding", {
+        body: {},
+        headers: {},
+      });
+      // Use query param approach
+      const { data: statusData } = await supabase.functions.invoke("vendor-onboarding?action=status");
+      if (statusData) {
+        setStripeStatus({
+          has_account: statusData.has_account ?? false,
+          onboarding_complete: statusData.onboarding_complete ?? false,
+          loading: false,
+        });
+      }
+    } catch {
+      setStripeStatus(prev => ({ ...prev, loading: false }));
+    }
+  };
+
+  const handleStripeOnboarding = async () => {
+    setStripeOnboarding(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("vendor-onboarding");
+      if (error) throw error;
+      if (data?.onboarding_url) {
+        window.open(data.onboarding_url, "_blank");
+      } else {
+        toast.error("Errore nell'avvio dell'onboarding Stripe");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Errore Stripe");
+    } finally {
+      setStripeOnboarding(false);
+    }
+  };
 
   const checkBlockStatus = async () => {
     if (!user) return;
