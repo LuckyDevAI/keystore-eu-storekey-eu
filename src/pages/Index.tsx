@@ -271,12 +271,7 @@ export default function Index() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col md:flex-row justify-between gap-8">
             <div>
-              <div className="flex items-center gap-2 mb-3">
-                <img src={logoRound} alt="StoreKey.eu" className="h-10 w-10 rounded-full" />
-                <span className="font-semibold text-lg" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-                  StoreKey.eu
-                </span>
-              </div>
+              <Logo linkTo="/" className="mb-3" />
               <p className="text-sm text-muted-foreground max-w-xs">{t("footer.desc")}</p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm">
