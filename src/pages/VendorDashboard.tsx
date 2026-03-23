@@ -109,6 +109,8 @@ export default function VendorDashboard() {
     setPrice("");
     setPlatforms(["android", "ios"]);
     setEditingProduct(null);
+    setSelectedFile(null);
+    resetScan();
   };
 
   const openEdit = (p: Product) => {
