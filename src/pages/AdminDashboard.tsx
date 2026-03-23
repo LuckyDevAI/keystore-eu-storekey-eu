@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/select";
 import {
   BarChart3, Users, Package, LogOut, Home, ShieldCheck, CheckCircle, XCircle,
-  TrendingUp, Euro, ShoppingCart, Eye,
+  TrendingUp, Euro, ShoppingCart, Eye, Shield, ShieldAlert, Ban, Unlock,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
