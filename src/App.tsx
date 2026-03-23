@@ -15,6 +15,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import MyLicensesPage from "./pages/MyLicensesPage";
 import VendorLicensesPage from "./pages/VendorLicensesPage";
 import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
+import SecurePaymentsPage from "./pages/SecurePaymentsPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
