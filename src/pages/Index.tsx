@@ -268,7 +268,7 @@ export default function Index() {
         <div className="mx-auto max-w-6xl">
           <div className="flex flex-col md:flex-row justify-between gap-8">
             <div>
-              <Logo linkTo="/" className="mb-3" />
+              <Logo variant="round" linkTo="/" className="mb-3" />
               <p className="text-sm text-muted-foreground max-w-xs">{t("footer.desc")}</p>
             </div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm">
