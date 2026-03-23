@@ -106,6 +106,8 @@ export default function AdminDashboard() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
+  const [malwareScans, setMalwareScans] = useState<MalwareScan[]>([]);
+  const [blockedAccounts, setBlockedAccounts] = useState<BlockedAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
