@@ -76,6 +76,17 @@ export default function VendorDashboard() {
     fetchProducts();
   }, [user]);
 
+  const checkBlockStatus = async () => {
+    if (!user) return;
+    const { data } = await supabase
+      .from("blocked_accounts")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle();
+    if (data) setIsBlocked(true);
+  };
+
   const fetchProducts = async () => {
     if (!user) return;
     const { data, error } = await supabase
