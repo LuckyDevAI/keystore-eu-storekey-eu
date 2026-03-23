@@ -136,17 +136,25 @@ export default function VendorDashboard() {
       vendor_id: user.id,
     };
 
+    let productId = editingProduct?.id;
+
     if (editingProduct) {
       const { error } = await supabase
         .from("products")
         .update(productData)
         .eq("id", editingProduct.id);
-      if (error) toast.error(error.message);
-      else toast.success("Prodotto aggiornato!");
+      if (error) { toast.error(error.message); return; }
+      toast.success("Prodotto aggiornato!");
     } else {
-      const { error } = await supabase.from("products").insert(productData);
-      if (error) toast.error(error.message);
-      else toast.success("Prodotto creato!");
+      const { data, error } = await supabase.from("products").insert(productData).select("id").single();
+      if (error) { toast.error(error.message); return; }
+      toast.success("Prodotto creato!");
+      productId = data.id;
+    }
+
+    // Upload file and scan if selected
+    if (selectedFile && productId && user) {
+      await uploadAndScan(selectedFile, productId, user.id);
     }
 
     setDialogOpen(false);
