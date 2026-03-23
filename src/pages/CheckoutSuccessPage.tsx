@@ -1,12 +1,9 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, Key, ArrowRight, Loader2 } from "lucide-react";
+import { CheckCircle, Key, ArrowRight } from "lucide-react";
 
 export default function CheckoutSuccessPage() {
-  const [searchParams] = useSearchParams();
-  const sessionId = searchParams.get("session_id");
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">

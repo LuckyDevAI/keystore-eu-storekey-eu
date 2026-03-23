@@ -7,7 +7,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
-  ArrowLeft, Search, ShoppingCart, Star, Download, Loader2,
+  Search, ShoppingCart, Star, Download, Loader2,
   CreditCard, Smartphone, Shield, Package,
 } from "lucide-react";
 import { toast } from "sonner";
