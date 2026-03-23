@@ -103,7 +103,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "vendor.title": "Sei uno sviluppatore?\nInizia a vendere oggi.",
     "vendor.desc": "Registra il tuo account venditore, carica le tue app e inizia a guadagnare. Dashboard dedicata, analytics avanzati e pagamenti rapidi.",
     "vendor.cta": "Registrati come venditore",
-    "vendor.earnings": "90%",
+    "vendor.earnings": "95%",
     "vendor.earningsLabel": "dei guadagni tuoi",
     "vendor.review": "24h/7gg",
     "vendor.reviewLabel": "review delle app",
