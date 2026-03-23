@@ -60,6 +60,12 @@ export default function VendorDashboard() {
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [stripeStatus, setStripeStatus] = useState<{
+    has_account: boolean;
+    onboarding_complete: boolean;
+    loading: boolean;
+  }>({ has_account: false, onboarding_complete: false, loading: true });
+  const [stripeOnboarding, setStripeOnboarding] = useState(false);
 
   // Form state
   const [name, setName] = useState("");
