@@ -34,6 +34,21 @@ const CATEGORY_LABELS: Record<string, string> = {
   subscription: "Abbonamento",
 };
 
+const DEMO_PRODUCTS: Product[] = [
+  { id: "demo-1", name: "CleanMaster Pro", description: "Ottimizza e pulisci il tuo PC Windows in pochi click. Rimuove file temporanei, cache e velocizza il sistema.", category: "app", price: 19.99, currency: "EUR", platform: ["windows"], rating: 4.6, download_count: 12400, icon_url: null, vendor_id: "" },
+  { id: "demo-2", name: "PhotoEdit Suite", description: "Editor fotografico professionale per Mac con filtri AI, ritocco avanzato e supporto RAW.", category: "app", price: 29.99, currency: "EUR", platform: ["macos"], rating: 4.8, download_count: 8700, icon_url: null, vendor_id: "" },
+  { id: "demo-3", name: "Galaxy Conquest", description: "Strategia spaziale in tempo reale. Costruisci la tua flotta e conquista la galassia.", category: "game", price: 14.99, currency: "EUR", platform: ["windows", "macos"], rating: 4.3, download_count: 23100, icon_url: null, vendor_id: "" },
+  { id: "demo-4", name: "Microsoft Office 2024", description: "Licenza perpetua per Word, Excel, PowerPoint e Outlook. Attivazione immediata.", category: "license", price: 89.99, currency: "EUR", platform: ["windows", "macos"], rating: 4.9, download_count: 54200, icon_url: null, vendor_id: "" },
+  { id: "demo-5", name: "NordVPN Premium", description: "Abbonamento annuale VPN con 5500+ server in 60 paesi. Privacy totale e velocità garantita.", category: "subscription", price: 49.99, currency: "EUR", platform: ["windows", "macos", "android", "ios"], rating: 4.7, download_count: 31800, icon_url: null, vendor_id: "" },
+  { id: "demo-6", name: "DungeonRaider II", description: "RPG action con mondo aperto, 200+ quest e modalità cooperativa online.", category: "game", price: 24.99, currency: "EUR", platform: ["windows"], rating: 4.5, download_count: 18300, icon_url: null, vendor_id: "" },
+  { id: "demo-7", name: "Windows 11 Pro Key", description: "Chiave di attivazione originale Windows 11 Professional. Consegna istantanea via email.", category: "license", price: 45.00, currency: "EUR", platform: ["windows"], rating: 4.8, download_count: 67500, icon_url: null, vendor_id: "" },
+  { id: "demo-8", name: "Spotify Premium 12 mesi", description: "Abbonamento annuale Spotify Premium. Musica senza pubblicità, download offline.", category: "subscription", price: 99.99, currency: "EUR", platform: ["android", "ios", "windows", "macos"], rating: 4.9, download_count: 42000, icon_url: null, vendor_id: "" },
+  { id: "demo-9", name: "CodeStudio IDE", description: "IDE professionale con AI integrata, debugging avanzato e supporto per 50+ linguaggi.", category: "app", price: 9.99, currency: "EUR", platform: ["windows", "macos"], rating: 4.4, download_count: 15600, icon_url: null, vendor_id: "" },
+  { id: "demo-10", name: "Kaspersky Total Security", description: "Antivirus completo con protezione ransomware, firewall e parental control. Licenza 1 anno.", category: "license", price: 34.99, currency: "EUR", platform: ["windows", "macos"], rating: 4.6, download_count: 28900, icon_url: null, vendor_id: "" },
+  { id: "demo-11", name: "Racing Thunder", description: "Simulatore di corse arcade con 80+ auto e 30 circuiti reali. Multiplayer online.", category: "game", price: 19.99, currency: "EUR", platform: ["windows"], rating: 4.2, download_count: 9800, icon_url: null, vendor_id: "" },
+  { id: "demo-12", name: "Adobe Creative Cloud", description: "Abbonamento mensile a Photoshop, Illustrator, Premiere Pro e 20+ app creative.", category: "subscription", price: 54.99, currency: "EUR", platform: ["windows", "macos"], rating: 4.8, download_count: 38700, icon_url: null, vendor_id: "" },
+];
+
 export default function StorePage() {
   const { user } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
@@ -53,11 +68,20 @@ export default function StorePage() {
       .eq("status", "published")
       .order("created_at", { ascending: false });
 
-    if (!error) setProducts(data || []);
+    if (!error) {
+      const dbProducts = data || [];
+      setProducts(dbProducts.length > 0 ? dbProducts : DEMO_PRODUCTS);
+    } else {
+      setProducts(DEMO_PRODUCTS);
+    }
     setLoading(false);
   };
 
   const handleCheckout = async (product: Product) => {
+    if (product.id.startsWith("demo-")) {
+      toast.info("Prodotto demo — registrati come venditore per pubblicare prodotti reali!");
+      return;
+    }
     if (!user) {
       toast.error("Devi effettuare il login per acquistare");
       return;
