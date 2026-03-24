@@ -8,12 +8,12 @@ export default function Footer() {
   return (
     <footer className="border-t border-border/60 px-6 py-12">
       <div className="mx-auto max-w-6xl">
-        <div className="flex flex-col md:flex-row justify-between gap-8">
+        <div className="flex flex-col items-center text-center gap-8">
           <div>
-            <Logo variant="round" linkTo="/" className="mb-3" />
+            <Logo variant="round" linkTo="/" className="mb-3 mx-auto" />
             <p className="text-sm text-muted-foreground max-w-xs" dangerouslySetInnerHTML={{ __html: t("footer.desc") }} />
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm text-center">
             <div>
               <p className="font-semibold mb-3">{t("footer.store")}</p>
               <ul className="space-y-2 text-muted-foreground">
