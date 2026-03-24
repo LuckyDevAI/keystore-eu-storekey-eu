@@ -304,7 +304,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "vendor.reviewLabel": "revue des apps",
     "vendor.always": "24/365",
     "vendor.alwaysLabel": "gagnez toujours",
-    "footer.desc": "Le store européen alternatif low cost.",
+    "footer.desc": "Le store européen<br/>alternatif low cost.",
     "footer.store": "Store",
     "footer.apps": "Apps",
     "footer.games": "Jeux",
