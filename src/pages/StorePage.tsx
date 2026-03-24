@@ -68,7 +68,12 @@ export default function StorePage() {
       .eq("status", "published")
       .order("created_at", { ascending: false });
 
-    if (!error) setProducts(data || []);
+    if (!error) {
+      const dbProducts = data || [];
+      setProducts(dbProducts.length > 0 ? dbProducts : DEMO_PRODUCTS);
+    } else {
+      setProducts(DEMO_PRODUCTS);
+    }
     setLoading(false);
   };
 
