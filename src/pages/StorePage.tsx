@@ -78,6 +78,10 @@ export default function StorePage() {
   };
 
   const handleCheckout = async (product: Product) => {
+    if (product.id.startsWith("demo-")) {
+      toast.info("Prodotto demo — registrati come venditore per pubblicare prodotti reali!");
+      return;
+    }
     if (!user) {
       toast.error("Devi effettuare il login per acquistare");
       return;
