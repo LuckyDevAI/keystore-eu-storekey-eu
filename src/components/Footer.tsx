@@ -42,7 +42,7 @@ export default function Footer() {
             </div>
           </div>
         </div>
-        <div className="mt-10 pt-6 border-t border-border/60 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-muted-foreground">
+        <div className="mt-10 pt-6 border-t border-border/60 flex flex-col items-center gap-4 text-xs text-muted-foreground text-center">
           <p>{t("footer.rights")}</p>
           <p>{t("footer.dma")}</p>
         </div>
