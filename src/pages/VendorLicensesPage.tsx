@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
+import type { TablesUpdate } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -76,7 +77,7 @@ export default function VendorLicensesPage() {
     if (!user) return;
     setActionLoading(license.id);
 
-    const updates: Record<string, any> = { status: newStatus };
+    const updates: TablesUpdate<"licenses"> = { status: newStatus };
     if (newStatus === "suspended") updates.suspended_at = new Date().toISOString();
     if (newStatus === "active") {
       updates.reactivated_at = new Date().toISOString();
