@@ -76,7 +76,7 @@ export default function VendorLicensesPage() {
     if (!user) return;
     setActionLoading(license.id);
 
-    const updates: Record<string, any> = { status: newStatus };
+    const updates: TablesUpdate<"licenses"> = { status: newStatus };
     if (newStatus === "suspended") updates.suspended_at = new Date().toISOString();
     if (newStatus === "active") {
       updates.reactivated_at = new Date().toISOString();
