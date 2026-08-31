@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
+import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
@@ -277,6 +278,7 @@ export default function VendorDashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo title="Dashboard venditore | KeyStore10.eu" description="Area riservata ai venditori KeyStore10.eu per gestire prodotti, prezzi e pubblicazioni." path="/dashboard" noindex />
       {/* Top bar */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
