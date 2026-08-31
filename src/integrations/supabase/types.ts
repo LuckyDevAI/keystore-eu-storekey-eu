@@ -253,6 +253,7 @@ export type Database = {
           id: string
           license_key_delivered: string | null
           net_amount: number | null
+          paid_at: string | null
           payout_completed_at: string | null
           payout_status: string
           product_id: string
@@ -271,6 +272,7 @@ export type Database = {
           id?: string
           license_key_delivered?: string | null
           net_amount?: number | null
+          paid_at?: string | null
           payout_completed_at?: string | null
           payout_status?: string
           product_id: string
@@ -289,6 +291,7 @@ export type Database = {
           id?: string
           license_key_delivered?: string | null
           net_amount?: number | null
+          paid_at?: string | null
           payout_completed_at?: string | null
           payout_status?: string
           product_id?: string
