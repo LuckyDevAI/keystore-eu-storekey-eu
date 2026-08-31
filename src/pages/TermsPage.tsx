@@ -3,16 +3,16 @@ import LegalPageLayout from "@/components/LegalPageLayout";
 export default function TermsPage() {
   return (
     <LegalPageLayout
-      title="Termini di Servizio — KeyStore10.eu"
-      description="Condizioni d'uso di KeyStore10.eu: regole per acquirenti e venditori, commissione del 10%, licenze, rimborsi e sospensione degli account."
+      title="Termini di Servizio — StoreKey.eu"
+      description="Condizioni d'uso di StoreKey.eu: regole per acquirenti e venditori, commissione del 10%, licenze, rimborsi e sospensione degli account."
       path="/termini"
       heading="Termini di Servizio"
-      intro="Usando KeyStore10.eu accetti le condizioni descritte in questa pagina. Si applicano sia agli acquirenti che ai venditori che pubblicano prodotti sullo store."
+      intro="Usando StoreKey.eu accetti le condizioni descritte in questa pagina. Si applicano sia agli acquirenti che ai venditori che pubblicano prodotti sullo store."
     >
       <section>
         <h2>1. Il servizio</h2>
         <p>
-          KeyStore10.eu è un marketplace europeo che permette a venditori terzi di distribuire app,
+          StoreKey.eu è un marketplace europeo che permette a venditori terzi di distribuire app,
           giochi, licenze software e abbonamenti. Il venditore resta titolare del prodotto e
           responsabile dei suoi contenuti; lo store gestisce la vendita, il pagamento e la consegna
           della licenza.

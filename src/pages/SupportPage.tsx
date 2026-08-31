@@ -3,8 +3,8 @@ import LegalPageLayout from "@/components/LegalPageLayout";
 export default function SupportPage() {
   return (
     <LegalPageLayout
-      title="Supporto — Assistenza KeyStore10.eu"
-      description="Assistenza per acquirenti e venditori KeyStore10.eu: licenze non ricevute, rimborsi entro 14 giorni, problemi di pagamento e approvazione prodotti."
+      title="Supporto — Assistenza StoreKey.eu"
+      description="Assistenza per acquirenti e venditori StoreKey.eu: licenze non ricevute, rimborsi entro 14 giorni, problemi di pagamento e approvazione prodotti."
       path="/supporto"
       heading="Supporto"
       intro="Qui trovi come risolvere i problemi più comuni e come contattarci se hai bisogno di assistenza sul tuo acquisto o sul tuo account venditore."

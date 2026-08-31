@@ -37,8 +37,8 @@ export default function CheckoutSuccessPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <Seo
-        title="Acquisto completato | KeyStore10.eu"
-        description="Conferma dell'acquisto su KeyStore10.eu."
+        title="Acquisto completato | StoreKey.eu"
+        description="Conferma dell'acquisto su StoreKey.eu."
         path="/checkout/success"
         noindex
       />

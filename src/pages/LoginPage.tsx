@@ -45,8 +45,8 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <Seo
-        title="Accedi al tuo account | KeyStore10.eu"
-        description="Accedi a KeyStore10.eu per gestire le tue licenze acquistate o la tua dashboard venditore. Login con email, Google o Apple."
+        title="Accedi al tuo account | StoreKey.eu"
+        description="Accedi a StoreKey.eu per gestire le tue licenze acquistate o la tua dashboard venditore. Login con email, Google o Apple."
         path="/login"
       />
       <div className="w-full max-w-sm">

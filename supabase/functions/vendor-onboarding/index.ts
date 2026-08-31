@@ -93,7 +93,7 @@ serve(async (req) => {
           transfers: { requested: true },
         },
         metadata: {
-          platform: "keystore10.eu",
+          platform: "storekey.eu",
           user_id: user.id,
         },
       });
@@ -107,7 +107,7 @@ serve(async (req) => {
     }
 
     // Generate onboarding link
-    const origin = req.headers.get("origin") || "https://keystore10.eu";
+    const origin = req.headers.get("origin") || "https://storekey.eu";
     const accountLink = await stripe.accountLinks.create({
       account: stripeAccountId,
       refresh_url: `${origin}/dashboard?stripe_refresh=1`,

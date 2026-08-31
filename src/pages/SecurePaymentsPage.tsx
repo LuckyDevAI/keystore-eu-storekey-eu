@@ -60,8 +60,8 @@ export default function SecurePaymentsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Pagamenti sicuri: carte, Apple Pay e 3D Secure | KeyStore10.eu"
-        description="Come funzionano i pagamenti su KeyStore10.eu: metodi accettati, commissioni, autenticazione 3D Secure 2.0, crittografia e politica di rimborso."
+        title="Pagamenti sicuri: carte, Apple Pay e 3D Secure | StoreKey.eu"
+        description="Come funzionano i pagamenti su StoreKey.eu: metodi accettati, commissioni, autenticazione 3D Secure 2.0, crittografia e politica di rimborso."
         path="/pagamenti-sicuri"
       />
       {/* Header */}
@@ -90,7 +90,7 @@ export default function SecurePaymentsPage() {
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-4">Pagamenti Sicuri</h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            La tua sicurezza è la nostra priorità. Ogni transazione su KeyStore10 è protetta
+            La tua sicurezza è la nostra priorità. Ogni transazione su StoreKey è protetta
             da tecnologie di crittografia e autenticazione di livello bancario.
           </p>
         </div>
@@ -189,7 +189,7 @@ export default function SecurePaymentsPage() {
               },
               {
                 q: "Perché la commissione è solo del 10%?",
-                a: "KeyStore10 trattiene solo il 10% sulle vendite, rispetto al 30% degli altri store. Questo significa prezzi più bassi per gli acquirenti e margini più alti per i venditori. Tutti vincono.",
+                a: "StoreKey trattiene solo il 10% sulle vendite, rispetto al 30% degli altri store. Questo significa prezzi più bassi per gli acquirenti e margini più alti per i venditori. Tutti vincono.",
               },
             ].map((faq) => (
               <Card key={faq.q} className="border-border/60">
