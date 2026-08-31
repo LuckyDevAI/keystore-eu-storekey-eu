@@ -58,6 +58,7 @@ export default function VendorDashboard() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
@@ -81,8 +82,17 @@ export default function VendorDashboard() {
   useEffect(() => {
     checkBlockStatus();
     fetchProducts();
+    fetchCategories();
     checkStripeStatus();
   }, [user]);
+
+  const fetchCategories = async () => {
+    const { data } = await supabase
+      .from("categories")
+      .select("id, name, slug")
+      .order("name");
+    setCategories(data || []);
+  };
 
   const checkStripeStatus = async () => {
     if (!user) return;
@@ -168,10 +178,11 @@ export default function VendorDashboard() {
     e.preventDefault();
     if (!user) return;
 
-    const productData = {
+    const productData: Record<string, any> = {
       name,
       description,
       category,
+      category_id: categories.find((c) => c.slug === category)?.id ?? null,
       price: parseFloat(price) || 0,
       platform: platforms,
       vendor_id: user.id,
@@ -342,7 +353,10 @@ export default function VendorDashboard() {
                   onChange={(e) => setCategory(e.target.value)}
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
                 >
-                  {CATEGORIES.map((c) => (
+                  {(categories.length > 0
+                    ? categories.map((c) => ({ value: c.slug, label: c.name }))
+                    : CATEGORIES
+                  ).map((c) => (
                     <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </select>
