@@ -148,7 +148,7 @@ export default function StorePage() {
                 applicationCategory: p.category,
                 operatingSystem: (p.platform || []).join(", ") || undefined,
                 image: p.icon_url || undefined,
-                softwareVersion: p.version || undefined,
+                image: p.icon_url || undefined,
                 offers: {
                   "@type": "Offer",
                   price: Number(p.price).toFixed(2),
