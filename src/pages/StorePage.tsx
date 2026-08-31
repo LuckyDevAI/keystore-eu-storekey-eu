@@ -124,15 +124,44 @@ export default function StorePage() {
         title="Store — App, giochi e licenze software | KeyStore10.eu"
         description="Sfoglia il catalogo KeyStore10.eu: app, giochi, licenze software e abbonamenti per Windows, macOS, Linux, Android e iOS, con pagamenti sicuri in euro."
         path="/store"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          name: "Store KeyStore10.eu",
-          url: "https://storekey.eu/store",
-          inLanguage: "it",
-          about: ["App", "Giochi", "Licenze software", "Abbonamenti"],
-        }}
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "CollectionPage",
+            name: "Store KeyStore10.eu",
+            url: "https://storekey.eu/store",
+            inLanguage: "it",
+            about: ["App", "Giochi", "Licenze software", "Abbonamenti"],
+          },
+          {
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: "Catalogo KeyStore10.eu",
+            numberOfItems: filtered.length,
+            itemListElement: filtered.slice(0, 30).map((p, i) => ({
+              "@type": "ListItem",
+              position: i + 1,
+              item: {
+                "@type": "SoftwareApplication",
+                name: p.name,
+                description: p.description || undefined,
+                applicationCategory: p.category,
+                operatingSystem: (p.platform || []).join(", ") || undefined,
+                image: p.icon_url || undefined,
+                softwareVersion: p.version || undefined,
+                offers: {
+                  "@type": "Offer",
+                  price: Number(p.price).toFixed(2),
+                  priceCurrency: p.currency || "EUR",
+                  availability: "https://schema.org/InStock",
+                  url: "https://storekey.eu/store",
+                },
+              },
+            })),
+          },
+        ]}
       />
+
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
