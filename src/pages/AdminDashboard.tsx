@@ -6,6 +6,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AdminPayouts from "@/components/AdminPayouts";
+
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
@@ -289,8 +291,14 @@ export default function AdminDashboard() {
             {isAdmin && (
               <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
             )}
+            <TabsTrigger value="payouts"><Euro className="mr-1.5 h-3.5 w-3.5" />Liquidazioni</TabsTrigger>
             <TabsTrigger value="security"><Shield className="mr-1.5 h-3.5 w-3.5" />Sicurezza ({activeBlocks.length})</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="payouts" className="mt-6">
+            <AdminPayouts />
+          </TabsContent>
+
 
           {/* OVERVIEW */}
           <TabsContent value="overview" className="mt-6">

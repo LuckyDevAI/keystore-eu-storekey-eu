@@ -113,12 +113,17 @@ serve(async (req) => {
       },
     };
 
-    // If vendor has Stripe Connect, use application_fee
-    if (vendorProfile?.stripe_account_id && vendorProfile?.stripe_onboarding_complete) {
+    // Se il venditore ha Stripe Connect attivo, Stripe divide automaticamente
+    // l'incasso: commissione allo Store, netto al venditore.
+    const connectReady = Boolean(
+      vendorProfile?.stripe_account_id && vendorProfile?.stripe_onboarding_complete
+    );
+
+    if (connectReady) {
       sessionConfig.payment_intent_data = {
         application_fee_amount: platformFee,
         transfer_data: {
-          destination: vendorProfile.stripe_account_id,
+          destination: vendorProfile!.stripe_account_id!,
         },
         metadata: {
           product_id: product.id,
@@ -131,6 +136,8 @@ serve(async (req) => {
 
     const session = await stripe.checkout.sessions.create(sessionConfig);
 
+    const commissionAmount = Math.round(product.price * commissionRate * 100) / 100;
+
     // Pre-create order as pending
     await supabaseAdmin.from("orders").insert({
       stripe_session_id: session.id,
@@ -139,9 +146,13 @@ serve(async (req) => {
       vendor_id: product.vendor_id,
       buyer_id: user.id,
       amount: product.price,
-      commission: product.price * commissionRate,
+      commission: commissionAmount,
+      net_amount: Math.round((product.price - commissionAmount) * 100) / 100,
+      commission_rate: commissionRate,
       status: "pending",
+      payout_status: "pending",
     });
+
 
     return new Response(
       JSON.stringify({ session_id: session.id, checkout_url: session.url }),

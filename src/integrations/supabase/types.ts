@@ -248,39 +248,54 @@ export type Database = {
           amount: number
           buyer_id: string
           commission: number
+          commission_rate: number
           created_at: string
           id: string
           license_key_delivered: string | null
+          net_amount: number | null
+          payout_completed_at: string | null
+          payout_status: string
           product_id: string
           status: string
           stripe_payment_intent_id: string | null
           stripe_session_id: string | null
+          stripe_transfer_id: string | null
           vendor_id: string
         }
         Insert: {
           amount: number
           buyer_id: string
           commission: number
+          commission_rate?: number
           created_at?: string
           id?: string
           license_key_delivered?: string | null
+          net_amount?: number | null
+          payout_completed_at?: string | null
+          payout_status?: string
           product_id: string
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
+          stripe_transfer_id?: string | null
           vendor_id: string
         }
         Update: {
           amount?: number
           buyer_id?: string
           commission?: number
+          commission_rate?: number
           created_at?: string
           id?: string
           license_key_delivered?: string | null
+          net_amount?: number | null
+          payout_completed_at?: string | null
+          payout_status?: string
           product_id?: string
           status?: string
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
+          stripe_transfer_id?: string | null
           vendor_id?: string
         }
         Relationships: [

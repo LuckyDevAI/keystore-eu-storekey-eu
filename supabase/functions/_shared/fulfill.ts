@@ -1,0 +1,109 @@
+// Logica condivisa di completamento ordine (idempotente) usata dal webhook Stripe
+// e dalla funzione verify-payment chiamata dalla pagina di successo.
+import type Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
+import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+
+export async function fulfillSession(
+  stripe: Stripe,
+  supabaseAdmin: SupabaseClient,
+  session: Stripe.Checkout.Session,
+): Promise<{ status: string; license_key?: string }> {
+  if (session.payment_status !== "paid") {
+    return { status: "unpaid" };
+  }
+
+  const productId = session.metadata?.product_id;
+  const vendorId = session.metadata?.vendor_id;
+  const buyerId = session.metadata?.buyer_id;
+
+  if (!productId || !vendorId || !buyerId) {
+    console.error("[FULFILL] Metadata mancante sulla sessione", session.id);
+    return { status: "missing_metadata" };
+  }
+
+  const { data: order } = await supabaseAdmin
+    .from("orders")
+    .select("id, status, payout_status, license_key_delivered")
+    .eq("stripe_session_id", session.id)
+    .maybeSingle();
+
+  if (!order) {
+    console.error("[FULFILL] Ordine non trovato per la sessione", session.id);
+    return { status: "order_not_found" };
+  }
+
+  // Già completato: restituiamo la licenza esistente senza duplicare nulla.
+  if (order.status === "completed" && order.license_key_delivered) {
+    return { status: "already_completed", license_key: order.license_key_delivered };
+  }
+
+  const paymentIntentId = typeof session.payment_intent === "string"
+    ? session.payment_intent
+    : session.payment_intent?.id ?? null;
+
+  // Determina se Stripe ha eseguito lo split automatico verso il venditore.
+  let transferId: string | null = null;
+  let payoutStatus = "owed";
+  if (paymentIntentId) {
+    try {
+      const pi = await stripe.paymentIntents.retrieve(paymentIntentId, {
+        expand: ["latest_charge"],
+      });
+      const charge = pi.latest_charge as Stripe.Charge | null;
+      if (charge?.transfer) {
+        transferId = typeof charge.transfer === "string" ? charge.transfer : charge.transfer.id;
+        payoutStatus = "auto_transferred";
+      } else if (pi.transfer_data?.destination) {
+        payoutStatus = "auto_transferred";
+      }
+    } catch (err) {
+      console.error("[FULFILL] Impossibile leggere il payment intent:", (err as Error).message);
+    }
+  }
+
+  await supabaseAdmin
+    .from("orders")
+    .update({
+      status: "completed",
+      stripe_payment_intent_id: paymentIntentId,
+      stripe_transfer_id: transferId,
+      payout_status: payoutStatus,
+      payout_completed_at: payoutStatus === "auto_transferred" ? new Date().toISOString() : null,
+    })
+    .eq("id", order.id);
+
+  // Crea la licenza solo se non esiste già per questo ordine.
+  let { data: license } = await supabaseAdmin
+    .from("licenses")
+    .select("id, license_key")
+    .eq("order_id", order.id)
+    .maybeSingle();
+
+  if (!license) {
+    const { data: created, error: licError } = await supabaseAdmin
+      .from("licenses")
+      .insert({
+        order_id: order.id,
+        product_id: productId,
+        vendor_id: vendorId,
+        buyer_id: buyerId,
+        status: "active",
+        license_type: "perpetual",
+      })
+      .select("id, license_key")
+      .single();
+
+    if (licError) {
+      console.error("[FULFILL] Errore creazione licenza:", licError);
+      return { status: "license_error" };
+    }
+    license = created;
+  }
+
+  await supabaseAdmin
+    .from("orders")
+    .update({ license_key_delivered: license.license_key })
+    .eq("id", order.id);
+
+  return { status: "completed", license_key: license.license_key };
+}
