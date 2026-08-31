@@ -106,7 +106,7 @@ export default function VendorLicensesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Seo title="Licenze vendute | KeyStore10.eu" description="Area riservata: gestisci le licenze emesse per i tuoi prodotti." path="/dashboard/licenses" noindex />
+      <Seo title="Licenze vendute | StoreKey.eu" description="Area riservata: gestisci le licenze emesse per i tuoi prodotti." path="/dashboard/licenses" noindex />
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
           <div className="flex items-center gap-4">

@@ -3,11 +3,11 @@ import LegalPageLayout from "@/components/LegalPageLayout";
 export default function PrivacyPage() {
   return (
     <LegalPageLayout
-      title="Privacy Policy — KeyStore10.eu"
-      description="Come KeyStore10.eu raccoglie, usa e protegge i tuoi dati personali: base giuridica, conservazione, diritti GDPR e fornitori coinvolti."
+      title="Privacy Policy — StoreKey.eu"
+      description="Come StoreKey.eu raccoglie, usa e protegge i tuoi dati personali: base giuridica, conservazione, diritti GDPR e fornitori coinvolti."
       path="/privacy"
       heading="Privacy Policy"
-      intro="Questa pagina descrive quali dati personali trattiamo quando usi KeyStore10.eu, per quali finalità e quali diritti puoi esercitare ai sensi del GDPR (Regolamento UE 2016/679)."
+      intro="Questa pagina descrive quali dati personali trattiamo quando usi StoreKey.eu, per quali finalità e quali diritti puoi esercitare ai sensi del GDPR (Regolamento UE 2016/679)."
     >
       <section>
         <h2>Dati che raccogliamo</h2>

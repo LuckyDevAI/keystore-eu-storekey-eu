@@ -38,8 +38,8 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <Seo
-        title="Registrati come acquirente o venditore | KeyStore10.eu"
-        description="Crea il tuo account KeyStore10.eu: acquista app, giochi e licenze o inizia a vendere i tuoi prodotti pagando solo il 10% di commissione."
+        title="Registrati come acquirente o venditore | StoreKey.eu"
+        description="Crea il tuo account StoreKey.eu: acquista app, giochi e licenze o inizia a vendere i tuoi prodotti pagando solo il 10% di commissione."
         path="/register"
       />
       <div className="w-full max-w-sm">
@@ -48,7 +48,7 @@ export default function RegisterPage() {
         </Link>
         <Logo size="lg" linkTo="/" className="mb-8" />
         <h1 className="text-2xl font-bold mb-2">Crea il tuo account</h1>
-        <p className="text-sm text-muted-foreground mb-6">Inizia a vendere o acquistare su KeyStore10.</p>
+        <p className="text-sm text-muted-foreground mb-6">Inizia a vendere o acquistare su StoreKey.</p>
         <form className="space-y-4" onSubmit={handleRegister}>
           <Input placeholder="Nome completo" value={name} onChange={(e) => setName(e.target.value)} required />
           <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />

@@ -3,11 +3,11 @@ import LegalPageLayout from "@/components/LegalPageLayout";
 export default function DocsPage() {
   return (
     <LegalPageLayout
-      title="Documentazione venditori — KeyStore10.eu"
-      description="Guida per venditori KeyStore10.eu: pubblicare app, giochi e licenze, requisiti dei file, approvazione dello staff, commissione 10% e payout."
+      title="Documentazione venditori — StoreKey.eu"
+      description="Guida per venditori StoreKey.eu: pubblicare app, giochi e licenze, requisiti dei file, approvazione dello staff, commissione 10% e payout."
       path="/documentazione"
       heading="Documentazione per venditori"
-      intro="Come pubblicare e gestire i tuoi prodotti su KeyStore10.eu, dall'account venditore alla consegna della licenza all'acquirente."
+      intro="Come pubblicare e gestire i tuoi prodotti su StoreKey.eu, dall'account venditore alla consegna della licenza all'acquirente."
     >
       <section>
         <h2>1. Crea l'account venditore</h2>

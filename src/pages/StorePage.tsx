@@ -121,14 +121,14 @@ export default function StorePage() {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Store — App, giochi e licenze software | KeyStore10.eu"
-        description="Sfoglia il catalogo KeyStore10.eu: app, giochi, licenze software e abbonamenti per Windows, macOS, Linux, Android e iOS, con pagamenti sicuri in euro."
+        title="Store — App, giochi e licenze software | StoreKey.eu"
+        description="Sfoglia il catalogo StoreKey.eu: app, giochi, licenze software e abbonamenti per Windows, macOS, Linux, Android e iOS, con pagamenti sicuri in euro."
         path="/store"
         jsonLd={[
           {
             "@context": "https://schema.org",
             "@type": "CollectionPage",
-            name: "Store KeyStore10.eu",
+            name: "Store StoreKey.eu",
             url: "https://storekey.eu/store",
             inLanguage: "it",
             about: ["App", "Giochi", "Licenze software", "Abbonamenti"],
@@ -136,7 +136,7 @@ export default function StorePage() {
           {
             "@context": "https://schema.org",
             "@type": "ItemList",
-            name: "Catalogo KeyStore10.eu",
+            name: "Catalogo StoreKey.eu",
             numberOfItems: filtered.length,
             itemListElement: filtered.slice(0, 30).map((p, i) => ({
               "@type": "ListItem",

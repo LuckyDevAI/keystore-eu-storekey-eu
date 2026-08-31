@@ -3,11 +3,11 @@ import LegalPageLayout from "@/components/LegalPageLayout";
 export default function CookiesPage() {
   return (
     <LegalPageLayout
-      title="Cookie Policy — KeyStore10.eu"
-      description="Quali cookie e tecnologie di archiviazione locale usa KeyStore10.eu: sessione, preferenze di lingua e pagamento. Nessun cookie pubblicitario."
+      title="Cookie Policy — StoreKey.eu"
+      description="Quali cookie e tecnologie di archiviazione locale usa StoreKey.eu: sessione, preferenze di lingua e pagamento. Nessun cookie pubblicitario."
       path="/cookie"
       heading="Cookie Policy"
-      intro="KeyStore10.eu usa il numero minimo di cookie necessari a far funzionare login, lingua e pagamenti. Non usiamo cookie pubblicitari né di profilazione."
+      intro="StoreKey.eu usa il numero minimo di cookie necessari a far funzionare login, lingua e pagamenti. Non usiamo cookie pubblicitari né di profilazione."
     >
       <section>
         <h2>Cookie tecnici e archiviazione locale</h2>

@@ -77,13 +77,13 @@ export default function Index() {
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Seo
-        title="KeyStore10.eu — Store europeo con il 10% di commissione"
+        title="StoreKey.eu — Store europeo con il 10% di commissione"
         description="Store europeo alternativo per app, giochi, licenze software e abbonamenti: solo 10% di commissione per i venditori, pagamenti sicuri e dashboard dedicata."
         path="/"
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "WebSite",
-          name: "KeyStore10.eu",
+          name: "StoreKey.eu",
           url: "https://storekey.eu/",
           inLanguage: "it",
           potentialAction: {

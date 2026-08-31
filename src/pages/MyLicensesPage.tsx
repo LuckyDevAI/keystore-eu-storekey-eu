@@ -223,7 +223,7 @@ export default function MyLicensesPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <Seo title="Le mie licenze | KeyStore10.eu" description="Area riservata: consulta e scarica le licenze e i prodotti che hai acquistato." path="/my-licenses" noindex />
+      <Seo title="Le mie licenze | StoreKey.eu" description="Area riservata: consulta e scarica le licenze e i prodotti che hai acquistato." path="/my-licenses" noindex />
       {/* Top bar */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">

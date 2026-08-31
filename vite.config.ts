@@ -22,8 +22,8 @@ export default defineConfig(({ mode }) => ({
         navigateFallbackDenylist: [/^\/~oauth/],
       },
       manifest: {
-        name: "KeyStore10.eu",
-        short_name: "KeyStore10",
+        name: "StoreKey.eu",
+        short_name: "StoreKey",
         description: "Lo store europeo alternativo con solo il 10% di commissione.",
         theme_color: "#2d9b6e",
         background_color: "#f5f6f8",
