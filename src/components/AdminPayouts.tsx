@@ -33,7 +33,7 @@ interface AdminOrder {
 export default function AdminPayouts() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState<string | null>(null花期);
+  const [saving, setSaving] = useState<string | null>(null);
 
   const load = async () => {
     const { data } = await supabase
