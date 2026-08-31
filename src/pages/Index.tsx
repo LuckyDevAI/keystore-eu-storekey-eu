@@ -75,6 +75,23 @@ export default function Index() {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
+      <Seo
+        title="KeyStore10.eu — Store europeo con il 10% di commissione"
+        description="Store europeo alternativo per app, giochi, licenze software e abbonamenti: solo 10% di commissione per i venditori, pagamenti sicuri e dashboard dedicata."
+        path="/"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "KeyStore10.eu",
+          url: "https://storekey.eu/",
+          inLanguage: "it",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "https://storekey.eu/store?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
+        }}
+      />
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
