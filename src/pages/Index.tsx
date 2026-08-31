@@ -162,7 +162,7 @@ export default function Index() {
               {/* Stats */}
               <RevealSection className="mt-16 grid grid-cols-3 gap-6 max-w-xl" delay={450}>
                 <div className="text-center md:text-left">
-                  <p className="text-3xl md:text-4xl font-bold tracking-tight text-primary tabular-nums">9%</p>
+                  <p className="text-3xl md:text-4xl font-bold tracking-tight text-primary tabular-nums">10%</p>
                   <p className="text-sm font-medium mt-1">{t("stats.commission")}</p>
                   <p className="text-xs text-muted-foreground">{t("stats.commissionSub")}</p>
                 </div>
