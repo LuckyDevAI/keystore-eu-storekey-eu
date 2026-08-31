@@ -17,6 +17,11 @@ import MyLicensesPage from "./pages/MyLicensesPage";
 import VendorLicensesPage from "./pages/VendorLicensesPage";
 import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
 import SecurePaymentsPage from "./pages/SecurePaymentsPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
+import CookiesPage from "./pages/CookiesPage";
+import SupportPage from "./pages/SupportPage";
+import DocsPage from "./pages/DocsPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
