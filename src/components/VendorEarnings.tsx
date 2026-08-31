@@ -4,8 +4,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Euro, AlertCircle } from "lucide-react";
+import { Euro, AlertCircle, CalendarClock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  HOLDING_DAYS,
+  isEligible,
+  isUnsettled,
+  nextPayoutDate,
+  paidAtOf,
+  fmtDate,
+} from "@/lib/payout";
 
 interface VendorOrder {
   id: string;
@@ -16,15 +24,9 @@ interface VendorOrder {
   status: string;
   payout_status: string;
   created_at: string;
+  paid_at: string | null;
   products?: { name: string } | null;
 }
-
-const payoutLabels: Record<string, { label: string; variant: "default" | "secondary" | "outline" | "destructive" }> = {
-  auto_transferred: { label: "Trasferito da Stripe", variant: "default" },
-  owed: { label: "Da liquidare", variant: "secondary" },
-  paid_manually: { label: "Liquidato dallo Store", variant: "outline" },
-  pending: { label: "In attesa", variant: "outline" },
-};
 
 interface Props {
   onboardingComplete: boolean;
@@ -40,7 +42,7 @@ export default function VendorEarnings({ onboardingComplete, onStartOnboarding, 
     (async () => {
       const { data } = await supabase
         .from("orders")
-        .select("id, amount, commission, net_amount, commission_rate, status, payout_status, created_at, products(name)")
+        .select("id, amount, commission, net_amount, commission_rate, status, payout_status, created_at, paid_at, products(name)")
         .order("created_at", { ascending: false });
       setOrders((data as VendorOrder[]) || []);
       setLoading(false);
@@ -56,7 +58,22 @@ export default function VendorEarnings({ onboardingComplete, onStartOnboarding, 
     .reduce((s, o) => s + Number(o.net_amount ?? 0), 0);
   const owed = net - transferred;
 
+  // Prossima liquidazione: la data più vicina tra gli ordini non ancora liquidati
+  const unsettled = paid.filter(isUnsettled);
+  const nextPayout = unsettled.length
+    ? unsettled
+        .map((o) => nextPayoutDate(o))
+        .sort((a, b) => a.getTime() - b.getTime())[0]
+    : null;
+
   const fmt = (n: number) => `€ ${n.toFixed(2)}`;
+
+  const payoutLabel = (o: VendorOrder) => {
+    if (o.payout_status === "auto_transferred") return { label: "Trasferito da Stripe", variant: "default" as const };
+    if (o.payout_status === "paid_manually") return { label: "Liquidato dallo Store", variant: "outline" as const };
+    if (isEligible(o)) return { label: "Liquidabile ora", variant: "secondary" as const };
+    return { label: `Liquidabile il ${fmtDate(nextPayoutDate(o))}`, variant: "outline" as const };
+  };
 
   return (
     <div className="space-y-6">
@@ -67,8 +84,8 @@ export default function VendorEarnings({ onboardingComplete, onStartOnboarding, 
           <AlertDescription className="space-y-3">
             <p>
               Senza account Stripe collegato incassiamo noi per te: il tuo netto resta registrato come
-              &ldquo;da liquidare&rdquo;. Completa l&apos;onboarding per ricevere ogni vendita direttamente
-              sul tuo conto.
+              &ldquo;da liquidare&rdquo; e viene pagato con il ciclo mensile (a fine mese, dopo {HOLDING_DAYS}{" "}
+              giorni dal pagamento). Completa l'onboarding per ricevere ogni vendita direttamente sul tuo conto.
             </p>
             <Button size="sm" onClick={onStartOnboarding} disabled={onboardingLoading}>
               {onboardingLoading ? "Apertura..." : "Collega Stripe"}
@@ -114,9 +131,16 @@ export default function VendorEarnings({ onboardingComplete, onStartOnboarding, 
             <CardTitle className="text-2xl tabular-nums">{fmt(owed)}</CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-xs text-muted-foreground">
-              {onboardingComplete ? "Trasferimento automatico attivo" : "Stripe non collegato"}
-            </p>
+            {nextPayout ? (
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <CalendarClock className="h-3.5 w-3.5" />
+                Prossimo pagamento: {fmtDate(nextPayout)}
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                {onboardingComplete ? "Trasferimento automatico attivo" : "Nessun saldo in attesa"}
+              </p>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -124,6 +148,10 @@ export default function VendorEarnings({ onboardingComplete, onStartOnboarding, 
       <Card>
         <CardHeader>
           <CardTitle className="text-lg">Vendite</CardTitle>
+          <CardDescription>
+            Policy di pagamento: ciclo mensile a fine mese, con {HOLDING_DAYS} giorni di attesa dal pagamento
+            (protezione da rimborsi e controversie).
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {loading ? (
@@ -144,11 +172,11 @@ export default function VendorEarnings({ onboardingComplete, onStartOnboarding, 
               </TableHeader>
               <TableBody>
                 {orders.map((o) => {
-                  const badge = payoutLabels[o.payout_status] ?? payoutLabels.pending;
+                  const badge = payoutLabel(o);
                   return (
                     <TableRow key={o.id}>
                       <TableCell className="whitespace-nowrap">
-                        {new Date(o.created_at).toLocaleDateString("it-IT")}
+                        {paidAtOf(o).toLocaleDateString("it-IT")}
                       </TableCell>
                       <TableCell>{o.products?.name ?? "—"}</TableCell>
                       <TableCell className="text-right tabular-nums">{fmt(Number(o.amount))}</TableCell>
