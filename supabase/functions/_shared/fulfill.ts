@@ -68,6 +68,7 @@ export async function fulfillSession(
       stripe_payment_intent_id: paymentIntentId,
       stripe_transfer_id: transferId,
       payout_status: payoutStatus,
+      paid_at: new Date().toISOString(),
       payout_completed_at: payoutStatus === "auto_transferred" ? new Date().toISOString() : null,
     })
     .eq("id", order.id);
