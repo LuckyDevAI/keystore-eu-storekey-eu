@@ -289,8 +289,14 @@ export default function AdminDashboard() {
             {isAdmin && (
               <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
             )}
+            <TabsTrigger value="payouts"><Euro className="mr-1.5 h-3.5 w-3.5" />Liquidazioni</TabsTrigger>
             <TabsTrigger value="security"><Shield className="mr-1.5 h-3.5 w-3.5" />Sicurezza ({activeBlocks.length})</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="payouts" className="mt-6">
+            <AdminPayouts />
+          </TabsContent>
+
 
           {/* OVERVIEW */}
           <TabsContent value="overview" className="mt-6">
