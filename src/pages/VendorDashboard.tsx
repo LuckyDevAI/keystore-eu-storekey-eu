@@ -178,7 +178,7 @@ export default function VendorDashboard() {
     e.preventDefault();
     if (!user) return;
 
-    const productData: Record<string, any> = {
+    const productData: TablesUpdate<"products"> = {
       name,
       description,
       category,
