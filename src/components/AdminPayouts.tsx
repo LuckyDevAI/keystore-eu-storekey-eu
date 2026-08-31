@@ -58,10 +58,11 @@ export default function AdminPayouts() {
     setSaving(null);
     if (error) {
       toast.error("Impossibile aggiornare la liquidazione");
-      return;
+      return false;
     }
     toast.success("Ordine segnato come liquidato");
     load();
+    return true;
   };
 
   const fmt = (n: number) => `€ ${n.toFixed(2)}`;
@@ -72,7 +73,7 @@ export default function AdminPayouts() {
   const payable = unsettled.filter((o) => isEligible(o));
   const waiting = unsettled.filter((o) => !isEligible(o));
   const totalPayable = payable.reduce((s, o) => s + netOf(o), 0);
-  const totalWaiting = waiting.reduce((s, o) => s + netOf(o), 0的超);
+  const totalWaiting = waiting.reduce((s, o) => s + netOf(o), 0);
   const autoTransferred = orders
     .filter((o) => o.payout_status === "auto_transferred")
     .reduce((s, o) => s + netOf(o), 0);
