@@ -169,10 +169,21 @@ export default function AdminPayouts() {
                           disabled={saving !== null}
                           onClick={async () => {
                             setSaving(vendorId);
-                            for (const o of payable.filter((x) => x.vendor_id === vendorId)) {
-                              await markPaidQuiet(o.id);
-                            }
+                            const ids = payable
+                              .filter((x) => x.vendor_id === vendorId)
+                              .map((x) => x.id);
+                            const { error } = await supabase
+                              .from("orders")
+                              .update({
+                                payout_status: "paid_manually",
+                                payout_completed_at: new Date().toISOString(),
+                              })
+                              .in("id", ids);
                             setSaving(null);
+                            if (error) {
+                              toast.error("Impossibile completare la liquidazione");
+                              return;
+                            }
                             toast.success(`Liquidazione venditore ${vendorId.slice(0, 8)}… completata`);
                             load();
                           }}
