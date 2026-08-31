@@ -27,17 +27,17 @@ export default function Footer() {
               <p className="font-semibold mb-3">{t("footer.vendors")}</p>
               <ul className="space-y-2 text-muted-foreground">
                 <li><Link to="/dashboard" className="hover:text-foreground transition-colors">{t("footer.dashboardLink")}</Link></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.docs")}</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.support")}</a></li>
+                <li><Link to="/documentazione" className="hover:text-foreground transition-colors">{t("footer.docs")}</Link></li>
+                <li><Link to="/supporto" className="hover:text-foreground transition-colors">{t("footer.support")}</Link></li>
               </ul>
             </div>
             <div>
               <p className="font-semibold mb-3">{t("footer.legal")}</p>
               <ul className="space-y-2 text-muted-foreground">
                 <li><Link to="/pagamenti-sicuri" className="hover:text-foreground transition-colors">Pagamenti Sicuri</Link></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.privacy")}</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.terms")}</a></li>
-                <li><a href="#" className="hover:text-foreground transition-colors">{t("footer.cookies")}</a></li>
+                <li><Link to="/privacy" className="hover:text-foreground transition-colors">{t("footer.privacy")}</Link></li>
+                <li><Link to="/termini" className="hover:text-foreground transition-colors">{t("footer.terms")}</Link></li>
+                <li><Link to="/cookie" className="hover:text-foreground transition-colors">{t("footer.cookies")}</Link></li>
               </ul>
             </div>
           </div>
