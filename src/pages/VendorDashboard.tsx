@@ -475,7 +475,17 @@ export default function VendorDashboard() {
           <TabsList>
             <TabsTrigger value="overview"><BarChart3 className="mr-1.5 h-3.5 w-3.5" />Panoramica</TabsTrigger>
             <TabsTrigger value="products"><Package className="mr-1.5 h-3.5 w-3.5" />Prodotti</TabsTrigger>
+            <TabsTrigger value="earnings"><Euro className="mr-1.5 h-3.5 w-3.5" />Guadagni</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="earnings" className="mt-6">
+            <VendorEarnings
+              onboardingComplete={stripeStatus.onboarding_complete}
+              onStartOnboarding={handleStripeOnboarding}
+              onboardingLoading={stripeOnboarding}
+            />
+          </TabsContent>
+
 
           <TabsContent value="overview" className="mt-6">
             {/* Stats cards */}
