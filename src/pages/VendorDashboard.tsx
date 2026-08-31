@@ -22,6 +22,7 @@ import { useFileUpload } from "@/hooks/useFileUpload";
 import { Progress } from "@/components/ui/progress";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import { productSchema } from "@/lib/validation";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
@@ -78,6 +79,7 @@ export default function VendorDashboard() {
   const [platforms, setPlatforms] = useState<string[]>(["android", "ios"]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isBlocked, setIsBlocked] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const { status: scanStatus, progress: scanProgress, uploadAndScan, reset: resetScan } = useFileUpload();
 
   useEffect(() => {
@@ -162,8 +164,17 @@ export default function VendorDashboard() {
     setPlatforms(["android", "ios"]);
     setEditingProduct(null);
     setSelectedFile(null);
+    setErrors({});
     resetScan();
   };
+
+  const clearError = (field: string) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
 
   const openEdit = (p: Product) => {
     setEditingProduct(p);
@@ -179,13 +190,26 @@ export default function VendorDashboard() {
     e.preventDefault();
     if (!user) return;
 
+    const parsed = productSchema.safeParse({ name, description, category, price, platforms });
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0] ?? "");
+        if (key && !fieldErrors[key]) fieldErrors[key] = issue.message;
+      }
+      setErrors(fieldErrors);
+      toast.error("Correggi i campi evidenziati");
+      return;
+    }
+    setErrors({});
+
     const productData = {
-      name,
-      description,
-      category,
-      category_id: categories.find((c) => c.slug === category)?.id ?? null,
-      price: parseFloat(price) || 0,
-      platform: platforms,
+      name: parsed.data.name,
+      description: parsed.data.description || null,
+      category: parsed.data.category,
+      category_id: categories.find((c) => c.slug === parsed.data.category)?.id ?? null,
+      price: parseFloat(parsed.data.price),
+      platform: parsed.data.platforms,
       vendor_id: user.id,
     };
 
@@ -346,13 +370,20 @@ export default function VendorDashboard() {
                 <DialogTitle>{editingProduct ? "Modifica prodotto" : "Nuovo prodotto"}</DialogTitle>
               </DialogHeader>
               <form className="space-y-4 mt-4" onSubmit={handleSave}>
-                <Input placeholder="Nome prodotto" value={name} onChange={(e) => setName(e.target.value)} required />
-                <textarea
-                  placeholder="Descrizione"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[80px]"
-                />
+                <div>
+                  <Input placeholder="Nome prodotto" value={name} onChange={(e) => { setName(e.target.value); clearError("name"); }} required maxLength={100} />
+                  {errors.name && <p className="mt-1 text-xs text-destructive">{errors.name}</p>}
+                </div>
+                <div>
+                  <textarea
+                    placeholder="Descrizione"
+                    value={description}
+                    maxLength={2000}
+                    onChange={(e) => { setDescription(e.target.value); clearError("description"); }}
+                    className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring min-h-[80px]"
+                  />
+                  {errors.description && <p className="mt-1 text-xs text-destructive">{errors.description}</p>}
+                </div>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
@@ -365,7 +396,10 @@ export default function VendorDashboard() {
                     <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </select>
-                <Input type="number" step="0.01" placeholder="Prezzo (EUR)" value={price} onChange={(e) => setPrice(e.target.value)} required />
+                <div>
+                  <Input type="number" step="0.01" min="0.01" max="10000" placeholder="Prezzo (EUR)" value={price} onChange={(e) => { setPrice(e.target.value); clearError("price"); }} required />
+                  {errors.price && <p className="mt-1 text-xs text-destructive">{errors.price}</p>}
+                </div>
                 <div>
                   <p className="text-sm font-medium mb-2">Piattaforme</p>
                   <div className="flex flex-wrap gap-2">
@@ -384,6 +418,7 @@ export default function VendorDashboard() {
                       </button>
                     ))}
                   </div>
+                  {errors.platforms && <p className="mt-1 text-xs text-destructive">{errors.platforms}</p>}
                 </div>
                 {/* File upload */}
                 <div>
