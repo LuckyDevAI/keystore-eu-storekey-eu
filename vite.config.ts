@@ -17,7 +17,7 @@ export default defineConfig(({ mode }) => ({
     mode === "development" && componentTagger(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.svg"],
+      includeAssets: ["favicon.png", "apple-touch-icon.png"],
       workbox: {
         navigateFallbackDenylist: [/^\/~oauth/],
       },
@@ -25,16 +25,16 @@ export default defineConfig(({ mode }) => ({
         name: "StoreKey.eu",
         short_name: "StoreKey",
         description: "Lo store europeo alternativo con solo il 10% di commissione.",
-        theme_color: "#2d9b6e",
+        theme_color: "#0b1f4b",
         background_color: "#f5f6f8",
         display: "standalone",
         scope: "/",
         start_url: "/",
         icons: [
           {
-            src: "/favicon.svg",
-            sizes: "any",
-            type: "image/svg+xml",
+            src: "/apple-touch-icon.png",
+            sizes: "512x512",
+            type: "image/png",
             purpose: "any maskable",
           },
         ],
