@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
+import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
@@ -119,6 +120,19 @@ export default function StorePage() {
 
   return (
     <div className="min-h-screen bg-background">
+      <Seo
+        title="Store — App, giochi e licenze software | KeyStore10.eu"
+        description="Sfoglia il catalogo KeyStore10.eu: app, giochi, licenze software e abbonamenti per Windows, macOS, Linux, Android e iOS, con pagamenti sicuri in euro."
+        path="/store"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Store KeyStore10.eu",
+          url: "https://storekey.eu/store",
+          inLanguage: "it",
+          about: ["App", "Giochi", "Licenze software", "Abbonamenti"],
+        }}
+      />
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">

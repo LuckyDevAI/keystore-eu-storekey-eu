@@ -2,11 +2,18 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, Key, ArrowRight } from "lucide-react";
+import Seo from "@/components/Seo";
 
 export default function CheckoutSuccessPage() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <Seo
+        title="Acquisto completato | KeyStore10.eu"
+        description="Conferma dell'acquisto su KeyStore10.eu."
+        path="/checkout/success"
+        noindex
+      />
       <Card className="max-w-md w-full text-center">
         <CardHeader>
           <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />

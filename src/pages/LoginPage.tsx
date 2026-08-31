@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
+import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft, Chrome, Apple } from "lucide-react";
@@ -43,6 +44,11 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <Seo
+        title="Accedi al tuo account | KeyStore10.eu"
+        description="Accedi a KeyStore10.eu per gestire le tue licenze acquistate o la tua dashboard venditore. Login con email, Google o Apple."
+        path="/login"
+      />
       <div className="w-full max-w-sm">
         <Link to="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors">
           <ArrowLeft className="mr-1 h-4 w-4" /> Torna alla home

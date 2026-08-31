@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import Logo from "@/components/Logo";
+import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowLeft } from "lucide-react";
@@ -36,6 +37,11 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
+      <Seo
+        title="Registrati come acquirente o venditore | KeyStore10.eu"
+        description="Crea il tuo account KeyStore10.eu: acquista app, giochi e licenze o inizia a vendere i tuoi prodotti pagando solo il 10% di commissione."
+        path="/register"
+      />
       <div className="w-full max-w-sm">
         <Link to="/" className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground mb-8 transition-colors">
           <ArrowLeft className="mr-1 h-4 w-4" /> Torna alla home

@@ -17,6 +17,11 @@ import MyLicensesPage from "./pages/MyLicensesPage";
 import VendorLicensesPage from "./pages/VendorLicensesPage";
 import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
 import SecurePaymentsPage from "./pages/SecurePaymentsPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import TermsPage from "./pages/TermsPage";
+import CookiesPage from "./pages/CookiesPage";
+import SupportPage from "./pages/SupportPage";
+import DocsPage from "./pages/DocsPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +39,11 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/store" element={<StorePage />} />
                 <Route path="/pagamenti-sicuri" element={<SecurePaymentsPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
+                <Route path="/termini" element={<TermsPage />} />
+                <Route path="/cookie" element={<CookiesPage />} />
+                <Route path="/supporto" element={<SupportPage />} />
+                <Route path="/documentazione" element={<DocsPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/dashboard" element={<ProtectedRoute><VendorDashboard /></ProtectedRoute>} />

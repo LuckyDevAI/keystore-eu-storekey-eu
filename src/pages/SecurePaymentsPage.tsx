@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
+import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -58,6 +59,11 @@ const securityFeatures = [
 export default function SecurePaymentsPage() {
   return (
     <div className="min-h-screen bg-background">
+      <Seo
+        title="Pagamenti sicuri: carte, Apple Pay e 3D Secure | KeyStore10.eu"
+        description="Come funzionano i pagamenti su KeyStore10.eu: metodi accettati, commissioni, autenticazione 3D Secure 2.0, crittografia e politica di rimborso."
+        path="/pagamenti-sicuri"
+      />
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
