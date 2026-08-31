@@ -27,6 +27,20 @@ export default function LoginPage() {
     }
   };
 
+  const handleOAuthLogin = async (provider: "google" | "apple") => {
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      redirect_uri: window.location.origin,
+    });
+    if (result.error) {
+      toast.error(provider === "google" ? "Errore accesso con Google" : "Errore accesso con Apple");
+      return;
+    }
+    if (result.redirected) return;
+    // Sessione già impostata dal popup OAuth
+    toast.success("Accesso effettuato!");
+    navigate("/dashboard");
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center px-6">
       <div className="w-full max-w-sm">
