@@ -53,71 +53,8 @@ serve(async (req) => {
   switch (event.type) {
     case "checkout.session.completed": {
       const session = event.data.object as Stripe.Checkout.Session;
-      if (session.payment_status !== "paid") break;
-
-      const productId = session.metadata?.product_id;
-      const vendorId = session.metadata?.vendor_id;
-      const buyerId = session.metadata?.buyer_id;
-
-      if (!productId || !vendorId || !buyerId) {
-        console.error("[WEBHOOK] Missing metadata");
-        break;
-      }
-
-      // Update order status
-      await supabaseAdmin
-        .from("orders")
-        .update({
-          status: "completed",
-          stripe_payment_intent_id: session.payment_intent as string,
-        })
-        .eq("stripe_session_id", session.id);
-
-      // Create license for buyer
-      const { error: licError } = await supabaseAdmin.from("licenses").insert({
-        product_id: productId,
-        vendor_id: vendorId,
-        buyer_id: buyerId,
-        status: "active",
-        license_type: "perpetual",
-        order_id: null, // will link after
-      });
-
-      if (licError) {
-        console.error("[WEBHOOK] License creation error:", licError);
-      }
-
-      // Link license to order
-      const { data: order } = await supabaseAdmin
-        .from("orders")
-        .select("id")
-        .eq("stripe_session_id", session.id)
-        .single();
-
-      if (order) {
-        const { data: license } = await supabaseAdmin
-          .from("licenses")
-          .select("id, license_key")
-          .eq("product_id", productId)
-          .eq("buyer_id", buyerId)
-          .order("created_at", { ascending: false })
-          .limit(1)
-          .single();
-
-        if (license) {
-          await supabaseAdmin
-            .from("licenses")
-            .update({ order_id: order.id })
-            .eq("id", license.id);
-
-          await supabaseAdmin
-            .from("orders")
-            .update({ license_key_delivered: license.license_key })
-            .eq("id", order.id);
-        }
-      }
-
-      console.log(`[WEBHOOK] Order completed for session ${session.id}`);
+      const result = await fulfillSession(stripe, supabaseAdmin, session);
+      console.log(`[WEBHOOK] Session ${session.id} -> ${result.status}`);
       break;
     }
 
@@ -136,11 +73,16 @@ serve(async (req) => {
       if (dispute.status === "lost") {
         await supabaseAdmin
           .from("orders")
-          .update({ status: "chargeback_lost" })
+          .update({
+            status: "chargeback_lost",
+            payout_status: "pending",
+            payout_completed_at: null,
+          })
           .eq("stripe_payment_intent_id", dispute.payment_intent as string);
       }
       break;
     }
+
 
     default:
       break;
