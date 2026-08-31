@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
-import type { TablesUpdate } from "@/integrations/supabase/types";
+import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -179,7 +179,7 @@ export default function VendorDashboard() {
     e.preventDefault();
     if (!user) return;
 
-    const productData: TablesUpdate<"products"> = {
+    const productData = {
       name,
       description,
       category,
@@ -194,12 +194,16 @@ export default function VendorDashboard() {
     if (editingProduct) {
       const { error } = await supabase
         .from("products")
-        .update(productData)
+        .update(productData as TablesUpdate<"products">)
         .eq("id", editingProduct.id);
       if (error) { toast.error(error.message); return; }
       toast.success("Prodotto aggiornato!");
     } else {
-      const { data, error } = await supabase.from("products").insert(productData).select("id").single();
+      const { data, error } = await supabase
+        .from("products")
+        .insert(productData as TablesInsert<"products">)
+        .select("id")
+        .single();
       if (error) { toast.error(error.message); return; }
       toast.success("Prodotto creato!");
       productId = data.id;
