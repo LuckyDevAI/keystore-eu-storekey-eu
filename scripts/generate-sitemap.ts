@@ -16,6 +16,7 @@ const entries: SitemapEntry[] = [
   { path: "/", changefreq: "weekly", priority: "1.0" },
   { path: "/store", changefreq: "daily", priority: "0.9" },
   { path: "/pagamenti-sicuri", changefreq: "monthly", priority: "0.7" },
+  { path: "/chi-siamo", changefreq: "monthly", priority: "0.7" },
   { path: "/documentazione", changefreq: "monthly", priority: "0.6" },
   { path: "/supporto", changefreq: "monthly", priority: "0.6" },
   { path: "/login", changefreq: "yearly", priority: "0.4" },

@@ -60,10 +60,12 @@ serve(async (req) => {
 
     const result = await fulfillSession(stripe, supabaseAdmin, session);
 
+    // La chiave NON viene restituita qui: il client riceve solo un token di
+    // ritiro monouso, valido 2 ore, da riscattare nella pagina di ritiro.
     return json({
       status: result.status,
       paid: session.payment_status === "paid",
-      license_key: result.license_key ?? null,
+      claim_token: result.claim_token ?? null,
     });
   } catch (error) {
     console.error("[VERIFY-PAYMENT]", (error as Error).message);

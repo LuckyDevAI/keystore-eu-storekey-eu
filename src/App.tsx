@@ -16,6 +16,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import MyLicensesPage from "./pages/MyLicensesPage";
 import VendorLicensesPage from "./pages/VendorLicensesPage";
 import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
+import ClaimKeyPage from "./pages/ClaimKeyPage";
+import AboutPage from "./pages/AboutPage";
 import SecurePaymentsPage from "./pages/SecurePaymentsPage";
 import PrivacyPage from "./pages/PrivacyPage";
 import TermsPage from "./pages/TermsPage";
@@ -39,6 +41,7 @@ const App = () => (
                 <Route path="/" element={<Index />} />
                 <Route path="/store" element={<StorePage />} />
                 <Route path="/pagamenti-sicuri" element={<SecurePaymentsPage />} />
+                <Route path="/chi-siamo" element={<AboutPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
                 <Route path="/termini" element={<TermsPage />} />
                 <Route path="/cookie" element={<CookiesPage />} />
@@ -50,6 +53,7 @@ const App = () => (
                 <Route path="/dashboard/licenses" element={<ProtectedRoute><VendorLicensesPage /></ProtectedRoute>} />
                 <Route path="/my-licenses" element={<ProtectedRoute><MyLicensesPage /></ProtectedRoute>} />
                 <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccessPage /></ProtectedRoute>} />
+                <Route path="/ritira" element={<ProtectedRoute><ClaimKeyPage /></ProtectedRoute>} />
                 <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
               </Routes>

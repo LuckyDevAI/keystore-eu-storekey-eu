@@ -44,6 +44,35 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? ""
     );
 
+    // Velocity check anti-carding: massimo 5 tentativi di acquisto in 10 minuti
+    // e 15 in 24 ore per lo stesso acquirente.
+    const now = Date.now();
+    const { count: recentCount } = await supabaseAdmin
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("buyer_id", user.id)
+      .gte("created_at", new Date(now - 10 * 60 * 1000).toISOString());
+
+    const { count: dailyCount } = await supabaseAdmin
+      .from("orders")
+      .select("id", { count: "exact", head: true })
+      .eq("buyer_id", user.id)
+      .gte("created_at", new Date(now - 24 * 60 * 60 * 1000).toISOString());
+
+    if ((recentCount ?? 0) >= 5 || (dailyCount ?? 0) >= 15) {
+      console.warn("[CHECKOUT] Velocity limit raggiunto per l'utente", user.id);
+      return new Response(
+        JSON.stringify({
+          error:
+            "Troppi tentativi di acquisto ravvicinati. Per sicurezza attendi qualche minuto prima di riprovare.",
+        }),
+        {
+          status: 429,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        }
+      );
+    }
+
     // Get product
     const { data: product, error: prodError } = await supabaseAdmin
       .from("products")

@@ -10,7 +10,7 @@ export default function CheckoutSuccessPage() {
   const [searchParams] = useSearchParams();
   const sessionId = searchParams.get("session_id");
   const [state, setState] = useState<"loading" | "ok" | "error">(sessionId ? "loading" : "ok");
-  const [licenseKey, setLicenseKey] = useState<string | null>(null);
+  const [claimToken, setClaimToken] = useState<string | null>(null);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -25,7 +25,7 @@ export default function CheckoutSuccessPage() {
         setState("error");
         return;
       }
-      setLicenseKey(data.license_key ?? null);
+      setClaimToken(data.claim_token ?? null);
       setState("ok");
     })();
 
@@ -67,16 +67,25 @@ export default function CheckoutSuccessPage() {
                 ? "Non abbiamo ancora ricevuto la conferma del pagamento. Se l'addebito risulta effettuato, la licenza comparirà tra le tue licenze entro pochi minuti."
                 : "Il tuo pagamento è stato elaborato con successo. La tua licenza è stata generata automaticamente."}
           </p>
-          {licenseKey && (
-            <div className="rounded-md border bg-muted/50 p-3">
-              <p className="text-xs text-muted-foreground mb-1">La tua chiave di licenza</p>
-              <code className="text-sm font-mono break-all">{licenseKey}</code>
+          {claimToken && (
+            <div className="rounded-md border bg-muted/50 p-3 text-left">
+              <p className="text-xs text-muted-foreground">
+                Per sicurezza la chiave non viene mostrata qui. Ritirala con il link
+                riservato qui sotto: è valido una sola volta e scade entro 2 ore.
+              </p>
             </div>
           )}
           <div className="flex flex-col gap-2">
+            {claimToken && (
+              <Link to={`/ritira?token=${claimToken}`}>
+                <Button className="w-full">
+                  <Key className="mr-2 h-4 w-4" />
+                  Ritira la chiave
+                </Button>
+              </Link>
+            )}
             <Link to="/my-licenses">
-              <Button className="w-full">
-                <Key className="mr-2 h-4 w-4" />
+              <Button variant={claimToken ? "outline" : "default"} className="w-full">
                 Vai alle mie licenze
               </Button>
             </Link>
