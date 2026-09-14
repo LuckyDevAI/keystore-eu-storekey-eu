@@ -9,6 +9,29 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 
+// Blocco progressivo dei tentativi di accesso falliti (anti brute force).
+const ATTEMPTS_KEY = "storekey-login-attempts";
+const MAX_ATTEMPTS = 5;
+const LOCK_MINUTES = 5;
+
+type Attempts = { count: number; lockedUntil: number };
+
+const readAttempts = (): Attempts => {
+  try {
+    return JSON.parse(localStorage.getItem(ATTEMPTS_KEY) ?? "") as Attempts;
+  } catch {
+    return { count: 0, lockedUntil: 0 };
+  }
+};
+
+const writeAttempts = (value: Attempts) => {
+  try {
+    localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(value));
+  } catch {
+    /* storage non disponibile */
+  }
+};
+
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -17,12 +40,32 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const attempts = readAttempts();
+    if (attempts.lockedUntil > Date.now()) {
+      const minutes = Math.ceil((attempts.lockedUntil - Date.now()) / 60000);
+      toast.error(
+        `Troppi tentativi non riusciti. Riprova tra ${minutes} minut${minutes === 1 ? "o" : "i"}.`,
+      );
+      return;
+    }
+
     setLoading(true);
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) {
-      toast.error(error.message);
+      const count = (attempts.count ?? 0) + 1;
+      if (count >= MAX_ATTEMPTS) {
+        writeAttempts({ count: 0, lockedUntil: Date.now() + LOCK_MINUTES * 60000 });
+        toast.error(
+          `Accesso bloccato per ${LOCK_MINUTES} minuti dopo ${MAX_ATTEMPTS} tentativi non riusciti.`,
+        );
+      } else {
+        writeAttempts({ count, lockedUntil: 0 });
+        toast.error(`${error.message} (tentativo ${count} di ${MAX_ATTEMPTS})`);
+      }
     } else {
+      writeAttempts({ count: 0, lockedUntil: 0 });
       toast.success("Accesso effettuato!");
       navigate("/dashboard");
     }
