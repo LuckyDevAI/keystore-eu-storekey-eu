@@ -34,6 +34,7 @@ export default function Footer() {
             <div>
               <p className="font-semibold mb-3">{t("footer.legal")}</p>
               <ul className="space-y-2 text-muted-foreground">
+                <li><Link to="/chi-siamo" className="hover:text-foreground transition-colors">Chi siamo</Link></li>
                 <li><Link to="/pagamenti-sicuri" className="hover:text-foreground transition-colors">Pagamenti Sicuri</Link></li>
                 <li><Link to="/privacy" className="hover:text-foreground transition-colors">{t("footer.privacy")}</Link></li>
                 <li><Link to="/termini" className="hover:text-foreground transition-colors">{t("footer.terms")}</Link></li>
