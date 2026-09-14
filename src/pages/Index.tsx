@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
@@ -56,6 +57,21 @@ function RevealSection({ children, className = "", delay = 0 }: { children: Reac
 
 export default function Index() {
   const { t } = useLanguage();
+  const [proof, setProof] = useState<{ vendors: number; products: number } | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from("products")
+      .select("vendor_id")
+      .eq("status", "published")
+      .then(({ data }) => {
+        if (!data) return;
+        setProof({
+          vendors: new Set(data.map((p) => p.vendor_id)).size,
+          products: data.length,
+        });
+      });
+  }, []);
 
   const featureIcons = [Percent, Globe, Smartphone, ShieldCheck, Users, BarChart3];
   const featureKeys = [
