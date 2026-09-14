@@ -272,14 +272,22 @@ export default function Index() {
               <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
                 <Users className="h-5 w-5 text-primary mb-4" />
                 <h3 className="text-lg font-semibold mb-3">Venditori attivi</h3>
-                <p className="text-4xl font-bold text-primary tabular-nums">
-                  {proof ? proof.vendors : "—"}
-                </p>
-                <p className="text-sm text-muted-foreground mt-2">
-                  {proof
-                    ? `${proof.products} prodotti pubblicati e verificati dal nostro staff.`
-                    : "Conteggio in aggiornamento dal catalogo."}
-                </p>
+                {proof && proof.vendors > 0 ? (
+                  <>
+                    <p className="text-4xl font-bold text-primary tabular-nums">{proof.vendors}</p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      {proof.products} prodotti pubblicati e verificati dal nostro staff.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-primary">In fase di lancio</p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Il catalogo apre a breve: ogni prodotto viene verificato dal nostro staff prima
+                      della pubblicazione. Nessun numero gonfiato.
+                    </p>
+                  </>
+                )}
               </div>
             </RevealSection>
 
