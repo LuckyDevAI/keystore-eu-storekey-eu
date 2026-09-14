@@ -7,7 +7,7 @@ export async function fulfillSession(
   stripe: Stripe,
   supabaseAdmin: SupabaseClient,
   session: Stripe.Checkout.Session,
-): Promise<{ status: string; license_key?: string }> {
+): Promise<{ status: string; license_key?: string; claim_token?: string }> {
   if (session.payment_status !== "paid") {
     return { status: "unpaid" };
   }
@@ -32,9 +32,14 @@ export async function fulfillSession(
     return { status: "order_not_found" };
   }
 
-  // Già completato: restituiamo la licenza esistente senza duplicare nulla.
+  // Già completato: emettiamo (o riusiamo) un token di ritiro, senza duplicare nulla.
   if (order.status === "completed" && order.license_key_delivered) {
-    return { status: "already_completed", license_key: order.license_key_delivered };
+    const claimToken = await issueClaimToken(supabaseAdmin, order.id, buyerId);
+    return {
+      status: "already_completed",
+      license_key: order.license_key_delivered,
+      claim_token: claimToken ?? undefined,
+    };
   }
 
   const paymentIntentId = typeof session.payment_intent === "string"
@@ -106,5 +111,62 @@ export async function fulfillSession(
     .update({ license_key_delivered: license.license_key })
     .eq("id", order.id);
 
-  return { status: "completed", license_key: license.license_key };
+  const claimToken = await issueClaimToken(supabaseAdmin, order.id, buyerId, license.id);
+
+  return {
+    status: "completed",
+    license_key: license.license_key,
+    claim_token: claimToken ?? undefined,
+  };
+}
+
+/**
+ * Crea un token di ritiro monouso (valido 2 ore) per la licenza dell'ordine.
+ * La chiave non viene mai esposta al client prima del riscatto del token.
+ * Se esiste già un token valido e non usato, lo riutilizza.
+ */
+async function issueClaimToken(
+  supabaseAdmin: SupabaseClient,
+  orderId: string,
+  buyerId: string,
+  licenseId?: string,
+): Promise<string | null> {
+  let resolvedLicenseId = licenseId;
+
+  if (!resolvedLicenseId) {
+    const { data: lic } = await supabaseAdmin
+      .from("licenses")
+      .select("id")
+      .eq("order_id", orderId)
+      .maybeSingle();
+    resolvedLicenseId = lic?.id;
+  }
+  if (!resolvedLicenseId) return null;
+
+  const { data: existing } = await supabaseAdmin
+    .from("license_claim_tokens")
+    .select("token, expires_at, used_at")
+    .eq("license_id", resolvedLicenseId)
+    .is("used_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .maybeSingle();
+
+  if (existing?.token) return existing.token;
+
+  const { data: created, error } = await supabaseAdmin
+    .from("license_claim_tokens")
+    .insert({
+      license_id: resolvedLicenseId,
+      order_id: orderId,
+      buyer_id: buyerId,
+      expires_at: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(),
+    })
+    .select("token")
+    .single();
+
+  if (error) {
+    console.error("[FULFILL] Errore creazione token di ritiro:", error);
+    return null;
+  }
+  return created.token;
 }
