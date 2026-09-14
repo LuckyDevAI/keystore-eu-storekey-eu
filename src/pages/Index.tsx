@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
@@ -56,6 +57,21 @@ function RevealSection({ children, className = "", delay = 0 }: { children: Reac
 
 export default function Index() {
   const { t } = useLanguage();
+  const [proof, setProof] = useState<{ vendors: number; products: number } | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from("products")
+      .select("vendor_id")
+      .eq("status", "published")
+      .then(({ data }) => {
+        if (!data) return;
+        setProof({
+          vendors: new Set(data.map((p) => p.vendor_id)).size,
+          products: data.length,
+        });
+      });
+  }, []);
 
   const featureIcons = [Percent, Globe, Smartphone, ShieldCheck, Users, BarChart3];
   const featureKeys = [
@@ -236,6 +252,84 @@ export default function Index() {
                 </div>
               </RevealSection>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Prove concrete */}
+      <section id="prove" className="px-6 py-24 bg-card/50">
+        <div className="mx-auto max-w-6xl">
+          <RevealSection className="text-center max-w-2xl mx-auto mb-14">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Numeri e regole, senza sorprese</h2>
+            <p className="text-muted-foreground mt-4 text-lg">
+              Dati aggiornati in tempo reale dal catalogo, un esempio di transazione reale e la nostra
+              politica di rimborso.
+            </p>
+          </RevealSection>
+
+          <div className="grid md:grid-cols-3 gap-5">
+            <RevealSection>
+              <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
+                <Users className="h-5 w-5 text-primary mb-4" />
+                <h3 className="text-lg font-semibold mb-3">Venditori attivi</h3>
+                {proof && proof.vendors > 0 ? (
+                  <>
+                    <p className="text-4xl font-bold text-primary tabular-nums">{proof.vendors}</p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      {proof.products} prodotti pubblicati e verificati dal nostro staff.
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-primary">In fase di lancio</p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Il catalogo apre a breve: ogni prodotto viene verificato dal nostro staff prima
+                      della pubblicazione. Nessun numero gonfiato.
+                    </p>
+                  </>
+                )}
+              </div>
+            </RevealSection>
+
+            <RevealSection delay={100}>
+              <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
+                <Percent className="h-5 w-5 text-primary mb-4" />
+                <h3 className="text-lg font-semibold mb-3">Esempio di transazione</h3>
+                <dl className="space-y-2 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Prezzo di vendita</dt>
+                    <dd className="font-medium tabular-nums">49,00 €</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted-foreground">Commissione StoreKey (10%)</dt>
+                    <dd className="font-medium tabular-nums">−4,90 €</dd>
+                  </div>
+                  <div className="flex justify-between border-t border-border/60 pt-2">
+                    <dt className="font-semibold">Incasso del venditore</dt>
+                    <dd className="font-bold text-primary tabular-nums">44,10 €</dd>
+                  </div>
+                </dl>
+                <p className="text-xs text-muted-foreground mt-4">
+                  Accredito a fine mese successivo, dopo 14 giorni di garanzia sull'incasso.
+                </p>
+              </div>
+            </RevealSection>
+
+            <RevealSection delay={200}>
+              <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
+                <ShieldCheck className="h-5 w-5 text-primary mb-4" />
+                <h3 className="text-lg font-semibold mb-3">Politica di rimborso</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Hai 14 giorni per chiedere il rimborso se la chiave non funziona o il prodotto non
+                  corrisponde alla descrizione. Se la chiave è già stata ritirata e attivata, il
+                  rimborso viene valutato caso per caso dal nostro supporto.
+                </p>
+                <div className="flex flex-wrap gap-4 mt-5 text-sm">
+                  <Link to="/termini" className="text-primary hover:underline">Termini completi</Link>
+                  <Link to="/supporto" className="text-primary hover:underline">Apri un ticket</Link>
+                </div>
+              </div>
+            </RevealSection>
           </div>
         </div>
       </section>

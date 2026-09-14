@@ -104,6 +104,15 @@ export async function fulfillSession(
       return { status: "license_error" };
     }
     license = created;
+
+    // Audit trail: emissione della licenza (la chiave non viene mai registrata).
+    await supabaseAdmin.from("audit_log").insert({
+      actor_id: buyerId,
+      action: "license_issued",
+      target_type: "licenza",
+      target_id: license.id,
+      details: { order_id: order.id, product_id: productId, vendor_id: vendorId },
+    });
   }
 
   await supabaseAdmin

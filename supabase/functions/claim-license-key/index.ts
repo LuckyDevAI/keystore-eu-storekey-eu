@@ -43,6 +43,34 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
     );
 
+    // Anti brute force: max 10 tentativi di ritiro per utente nell'ultima ora.
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    const { count: recentAttempts } = await supabaseAdmin
+      .from("audit_log")
+      .select("id", { count: "exact", head: true })
+      .eq("actor_id", user.id)
+      .eq("action", "license_claim_attempt")
+      .gte("created_at", oneHourAgo);
+
+    if ((recentAttempts ?? 0) >= 10) {
+      await supabaseAdmin.from("audit_log").insert({
+        actor_id: user.id,
+        action: "license_claim_blocked",
+        target_type: "ritiro",
+        details: { attempts: recentAttempts },
+      });
+      return json(
+        { error: "Troppi tentativi di ritiro. Riprova più tardi o apri un ticket di assistenza." },
+        429,
+      );
+    }
+
+    await supabaseAdmin.from("audit_log").insert({
+      actor_id: user.id,
+      action: "license_claim_attempt",
+      target_type: "ritiro",
+    });
+
     const { data: claim } = await supabaseAdmin
       .from("license_claim_tokens")
       .select("id, license_id, buyer_id, expires_at, used_at")
@@ -82,6 +110,13 @@ serve(async (req) => {
       action: "key_claimed",
       performed_by: user.id,
       notes: "Chiave ritirata tramite link temporaneo",
+    });
+
+    await supabaseAdmin.from("audit_log").insert({
+      actor_id: user.id,
+      action: "license_claimed",
+      target_type: "licenza",
+      target_id: license.id,
     });
 
     const { data: product } = await supabaseAdmin
