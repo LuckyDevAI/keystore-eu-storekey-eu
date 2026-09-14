@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminPayouts from "@/components/AdminPayouts";
 import AuditLog from "@/components/AuditLog";
+import HealthMonitor from "@/components/HealthMonitor";
 
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import {
   BarChart3, Users, Package, LogOut, Home, ShieldCheck, CheckCircle, XCircle,
-  TrendingUp, Euro, ShoppingCart, Eye, Shield, ShieldAlert, Ban, Unlock, ScrollText,
+  TrendingUp, Euro, ShoppingCart, Eye, Shield, ShieldAlert, Ban, Unlock, ScrollText, Activity,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -310,10 +311,15 @@ export default function AdminDashboard() {
             <TabsTrigger value="payouts"><Euro className="mr-1.5 h-3.5 w-3.5" />Liquidazioni</TabsTrigger>
             <TabsTrigger value="security"><Shield className="mr-1.5 h-3.5 w-3.5" />Sicurezza ({activeBlocks.length})</TabsTrigger>
             <TabsTrigger value="audit"><ScrollText className="mr-1.5 h-3.5 w-3.5" />Registro</TabsTrigger>
+            <TabsTrigger value="health"><Activity className="mr-1.5 h-3.5 w-3.5" />Monitoraggio</TabsTrigger>
           </TabsList>
 
           <TabsContent value="audit" className="mt-6">
             <AuditLog />
+          </TabsContent>
+
+          <TabsContent value="health" className="mt-6">
+            <HealthMonitor />
           </TabsContent>
 
           <TabsContent value="payouts" className="mt-6">
