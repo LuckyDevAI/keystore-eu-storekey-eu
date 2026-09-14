@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminPayouts from "@/components/AdminPayouts";
+import AuditLog from "@/components/AuditLog";
 
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -20,7 +21,7 @@ import {
 } from "@/components/ui/select";
 import {
   BarChart3, Users, Package, LogOut, Home, ShieldCheck, CheckCircle, XCircle,
-  TrendingUp, Euro, ShoppingCart, Eye, Shield, ShieldAlert, Ban, Unlock,
+  TrendingUp, Euro, ShoppingCart, Eye, Shield, ShieldAlert, Ban, Unlock, ScrollText,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -139,6 +140,14 @@ export default function AdminDashboard() {
       return;
     }
 
+    // Audit trail: registra l'accesso allo staff area.
+    await supabase.from("audit_log").insert({
+      actor_id: user.id,
+      action: "admin_access",
+      target_type: "dashboard",
+      details: { role: roles.includes("admin") ? "admin" : "manager" },
+    });
+
     fetchAll();
   };
 
@@ -203,6 +212,13 @@ export default function AdminDashboard() {
     if (insertErr) {
       toast.error(insertErr.message);
     } else {
+      await supabase.from("audit_log").insert({
+        actor_id: user?.id ?? null,
+        action: "role_changed",
+        target_type: "utente",
+        target_id: userId,
+        details: { new_role: newRole },
+      });
       toast.success(`Ruolo aggiornato a ${ROLE_LABELS[newRole]}`);
       fetchAll();
     }
