@@ -320,7 +320,7 @@ export default function Index() {
                 <ShieldCheck className="h-5 w-5 text-primary mb-4" />
                 <h3 className="text-lg font-semibold mb-3">Politica di rimborso</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Hai 14 giorni per chiedere il rimborso se la chiave non funziona o il prodotto non
+                  Hai 1 mese + 14 giorni per chiedere il rimborso se la chiave non funziona o il prodotto non
                   corrisponde alla descrizione. Se la chiave è già stata ritirata e attivata, il
                   rimborso viene valutato caso per caso dal nostro supporto.
                 </p>
