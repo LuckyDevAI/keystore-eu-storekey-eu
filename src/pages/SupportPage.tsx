@@ -1,4 +1,5 @@
 import LegalPageLayout from "@/components/LegalPageLayout";
+import SupportTicketForm from "@/components/SupportTicketForm";
 
 export default function SupportPage() {
   return (
@@ -9,6 +10,15 @@ export default function SupportPage() {
       heading="Supporto"
       intro="Qui trovi come risolvere i problemi più comuni e come contattarci se hai bisogno di assistenza sul tuo acquisto o sul tuo account venditore."
     >
+      <section>
+        <h2>Apri una richiesta di assistenza</h2>
+        <p>
+          Compila il modulo: ogni richiesta riceve un numero di pratica e puoi seguirne lo
+          stato da questa pagina. Rispondiamo all'email indicata entro 24 ore lavorative.
+        </p>
+        <SupportTicketForm />
+      </section>
+
       <section>
         <h2>Non ho ricevuto la licenza dopo l'acquisto</h2>
         <p>
