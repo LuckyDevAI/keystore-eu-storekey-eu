@@ -309,7 +309,12 @@ export default function AdminDashboard() {
             )}
             <TabsTrigger value="payouts"><Euro className="mr-1.5 h-3.5 w-3.5" />Liquidazioni</TabsTrigger>
             <TabsTrigger value="security"><Shield className="mr-1.5 h-3.5 w-3.5" />Sicurezza ({activeBlocks.length})</TabsTrigger>
+            <TabsTrigger value="audit"><ScrollText className="mr-1.5 h-3.5 w-3.5" />Registro</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="audit" className="mt-6">
+            <AuditLog />
+          </TabsContent>
 
           <TabsContent value="payouts" className="mt-6">
             <AdminPayouts />
