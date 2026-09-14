@@ -96,8 +96,11 @@ export default function SupportTicketForm() {
 
     setSaving(true);
     const { error } = await supabase.from("support_tickets").insert({
-      ...parsed.data,
       user_id: user.id,
+      contact_email: parsed.data.contact_email,
+      category: parsed.data.category,
+      subject: parsed.data.subject,
+      message: parsed.data.message,
     });
     setSaving(false);
 
