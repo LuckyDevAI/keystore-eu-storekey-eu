@@ -48,6 +48,7 @@ export default function SupportTicketForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [tickets, setTickets] = useState<Tables<"support_tickets">[]>([]);
+  const [messages, setMessages] = useState<Record<string, Tables<"support_ticket_messages">[]>>({});
 
   useEffect(() => {
     if (user?.email) setContactEmail(user.email);
@@ -60,6 +61,16 @@ export default function SupportTicketForm() {
       .select("*")
       .order("created_at", { ascending: false });
     setTickets(data ?? []);
+
+    const { data: msgs } = await supabase
+      .from("support_ticket_messages")
+      .select("*")
+      .order("created_at", { ascending: true });
+    const grouped: Record<string, Tables<"support_ticket_messages">[]> = {};
+    for (const m of msgs ?? []) {
+      grouped[m.ticket_id] = [...(grouped[m.ticket_id] ?? []), m];
+    }
+    setMessages(grouped);
   };
 
   useEffect(() => {
@@ -179,20 +190,32 @@ export default function SupportTicketForm() {
         <div className="space-y-2">
           <p className="text-sm font-semibold">Le tue richieste</p>
           {tickets.map((ticket) => (
-            <div
-              key={ticket.id}
-              className="flex items-start justify-between gap-3 rounded-md border border-border/60 p-3"
-            >
-              <div className="min-w-0">
-                <p className="text-sm font-medium truncate">{ticket.subject}</p>
-                <p className="text-xs text-muted-foreground">
-                  #{ticket.id.slice(0, 8)} ·{" "}
-                  {new Date(ticket.created_at).toLocaleDateString("it-IT")}
-                </p>
+            <div key={ticket.id} className="rounded-md border border-border/60 p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium truncate">{ticket.subject}</p>
+                  <p className="text-xs text-muted-foreground">
+                    #{ticket.id.slice(0, 8)} ·{" "}
+                    {new Date(ticket.created_at).toLocaleDateString("it-IT")}
+                  </p>
+                </div>
+                <Badge variant={ticket.status === "open" ? "secondary" : "outline"}>
+                  {STATUS_LABEL[ticket.status] ?? ticket.status}
+                </Badge>
               </div>
-              <Badge variant={ticket.status === "open" ? "secondary" : "outline"}>
-                {STATUS_LABEL[ticket.status] ?? ticket.status}
-              </Badge>
+              {(messages[ticket.id] ?? []).length > 0 && (
+                <div className="mt-3 space-y-2 border-l-2 border-border pl-3">
+                  {(messages[ticket.id] ?? []).map((m) => (
+                    <div key={m.id}>
+                      <p className="text-xs text-muted-foreground">
+                        {m.author_id === ticket.user_id ? "Tu" : "Assistenza StoreKey.eu"} ·{" "}
+                        {new Date(m.created_at).toLocaleString("it-IT")}
+                      </p>
+                      <p className="text-sm whitespace-pre-wrap">{m.body}</p>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </div>

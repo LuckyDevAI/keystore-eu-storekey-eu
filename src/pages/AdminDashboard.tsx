@@ -9,6 +9,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminPayouts from "@/components/AdminPayouts";
 import AuditLog from "@/components/AuditLog";
 import HealthMonitor from "@/components/HealthMonitor";
+import AdminSupportTickets from "@/components/AdminSupportTickets";
+import { LifeBuoy } from "lucide-react";
 
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -312,7 +314,12 @@ export default function AdminDashboard() {
             <TabsTrigger value="security"><Shield className="mr-1.5 h-3.5 w-3.5" />Sicurezza ({activeBlocks.length})</TabsTrigger>
             <TabsTrigger value="audit"><ScrollText className="mr-1.5 h-3.5 w-3.5" />Registro</TabsTrigger>
             <TabsTrigger value="health"><Activity className="mr-1.5 h-3.5 w-3.5" />Monitoraggio</TabsTrigger>
+            <TabsTrigger value="support"><LifeBuoy className="mr-1.5 h-3.5 w-3.5" />Assistenza</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="support" className="mt-6">
+            <AdminSupportTickets />
+          </TabsContent>
 
           <TabsContent value="audit" className="mt-6">
             <AuditLog />
