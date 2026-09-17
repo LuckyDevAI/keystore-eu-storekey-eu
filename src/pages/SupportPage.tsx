@@ -5,7 +5,7 @@ export default function SupportPage() {
   return (
     <LegalPageLayout
       title="Supporto — Assistenza StoreKey.eu"
-      description="Assistenza per acquirenti e venditori StoreKey.eu: licenze non ricevute, rimborsi entro 14 giorni, problemi di pagamento e approvazione prodotti."
+      description="Assistenza per acquirenti e venditori StoreKey.eu: licenze non ricevute, rimborsi entro 1 mese + 14 giorni, problemi di pagamento e approvazione prodotti."
       path="/supporto"
       heading="Supporto"
       intro="Qui trovi come risolvere i problemi più comuni e come contattarci se hai bisogno di assistenza sul tuo acquisto o sul tuo account venditore."
@@ -33,7 +33,7 @@ export default function SupportPage() {
         <h2>Rimborsi</h2>
         <p>
           Se il prodotto non funziona o non corrisponde alla descrizione, puoi chiedere il rimborso
-          entro 14 giorni dall'acquisto. Scrivici indicando il problema riscontrato: verifichiamo la
+          entro 1 mese + 14 giorni dall'acquisto. Scrivici indicando il problema riscontrato: verifichiamo la
           richiesta e, se accolta, il rimborso comporta la revoca della licenza.
         </p>
       </section>
