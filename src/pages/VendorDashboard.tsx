@@ -49,6 +49,10 @@ const CATEGORIES = [
   { value: "license", label: "Licenza Software" },
   { value: "subscription", label: "Abbonamento" },
   { value: "giftcard", label: "Gift Card" },
+  { value: "topup", label: "Ricarica Telefonica" },
+  { value: "streaming", label: "Streaming" },
+  { value: "cloud", label: "Servizio Cloud" },
+  { value: "courses", label: "Corso Digitale" },
 ];
 
 const mockChartData = [
