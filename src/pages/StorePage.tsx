@@ -34,6 +34,10 @@ const CATEGORY_LABELS: Record<string, string> = {
   license: "Licenza",
   subscription: "Abbonamento",
   giftcard: "Gift Card",
+  topup: "Ricarica",
+  streaming: "Streaming",
+  cloud: "Cloud",
+  courses: "Corso",
 };
 
 const DEMO_PRODUCTS: Product[] = [
@@ -119,7 +123,7 @@ export default function StorePage() {
     return matchSearch && matchCategory;
   });
 
-  const categories = ["app", "game", "license", "subscription", "giftcard"];
+  const categories = ["app", "game", "license", "subscription", "giftcard", "topup", "streaming", "cloud", "courses"];
 
   return (
     <div className="min-h-screen bg-background">
