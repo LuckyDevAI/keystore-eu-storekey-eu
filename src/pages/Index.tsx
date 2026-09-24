@@ -260,6 +260,126 @@ export default function Index() {
         </div>
       </section>
 
+      {/* Confronto */}
+      <section id="confronto" className="px-6 py-24">
+        <div className="mx-auto max-w-6xl">
+          <RevealSection className="text-center max-w-2xl mx-auto mb-14">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">StoreKey contro gli altri store</h2>
+            <p className="text-muted-foreground mt-4 text-lg">
+              Siamo un marketplace con venditori terzi, ma con le garanzie di uno store europeo
+              conforme: ecco le differenze concrete.
+            </p>
+          </RevealSection>
+
+          <RevealSection>
+            <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card">
+              <table className="w-full text-sm min-w-[640px]">
+                <thead>
+                  <tr className="border-b border-border/60">
+                    <th className="text-left font-medium text-muted-foreground px-6 py-4">Cosa conta</th>
+                    <th className="text-left font-semibold text-primary px-6 py-4">StoreKey.eu</th>
+                    <th className="text-left font-medium text-muted-foreground px-6 py-4">Store tradizionali</th>
+                    <th className="text-left font-medium text-muted-foreground px-6 py-4">Marketplace senza controlli</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {[
+                    {
+                      label: "Commissione sul venditore",
+                      us: "10% fissa, sempre",
+                      them: "Fino al 30%",
+                      gray: "Variabile, con fee aggiuntive",
+                    },
+                    {
+                      label: "Origine delle chiavi",
+                      us: "Verificata e registrata a nome dell'acquirente",
+                      them: "Ufficiale",
+                      gray: "Spesso non dichiarata o extra-UE",
+                    },
+                    {
+                      label: "Controllo dei prodotti",
+                      us: "Approvazione manuale + scansione anti-malware",
+                      them: "Automatica",
+                      gray: "Limitata o assente",
+                    },
+                    {
+                      label: "Rimborso acquirente",
+                      us: "1 mese + 14 giorni",
+                      them: "Variabile",
+                      gray: "Spesso assente",
+                    },
+                    {
+                      label: "Conformità UE",
+                      us: "Fattura con IVA, GDPR, Digital Services Act",
+                      them: "Sì",
+                      gray: "Parziale",
+                    },
+                  ].map((row) => (
+                    <tr key={row.label}>
+                      <td className="px-6 py-4 font-medium whitespace-nowrap">{row.label}</td>
+                      <td className="px-6 py-4 text-primary font-medium">{row.us}</td>
+                      <td className="px-6 py-4 text-muted-foreground">{row.them}</td>
+                      <td className="px-6 py-4 text-muted-foreground">{row.gray}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </RevealSection>
+
+          <div className="grid md:grid-cols-2 gap-5 mt-8">
+            <RevealSection>
+              <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <BadgeCheck className="h-5 w-5 text-primary" />
+                  </div>
+                  <h3 className="font-semibold">StoreKey è un'alternativa sicura agli store tradizionali?</h3>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Sì. Ogni prodotto viene approvato manualmente dal nostro staff e i file caricati
+                  passano una scansione anti-malware prima della pubblicazione. Le chiavi di licenza
+                  sono consegnate con un link di ritiro monouso e registrate a nome dell'acquirente,
+                  quindi sai sempre da dove viene ciò che compri.
+                </p>
+              </div>
+            </RevealSection>
+            <RevealSection delay={100}>
+              <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <FileText className="h-5 w-5 text-primary" />
+                  </div>
+                  <h3 className="font-semibold">Cosa significa "conforme alle norme europee"?</h3>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Operiamo nell'Unione Europea: applichiamo il GDPR ai tuoi dati, rispettiamo il
+                  Digital Services Act e rilasciamo fattura con IVA su ogni acquisto. Hai inoltre
+                  1 mese + 14 giorni per chiedere il rimborso se un prodotto non funziona o non
+                  corrisponde alla descrizione.
+                </p>
+              </div>
+            </RevealSection>
+          </div>
+
+          <RevealSection className="text-center mt-10">
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-2xl border border-primary/20 bg-primary/5 px-8 py-5 text-sm">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <ShieldAlert className="h-4 w-4 text-primary" />
+                Nessuna chiave di origine dubbia
+              </span>
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <BadgeCheck className="h-4 w-4 text-primary" />
+                Venditori verificati dallo staff
+              </span>
+              <Link to="/pagamenti-sicuri" className="text-primary font-medium hover:underline">
+                Scopri i pagamenti sicuri →
+              </Link>
+            </div>
+          </RevealSection>
+        </div>
+      </section>
+
       {/* Prove concrete */}
       <section id="prove" className="px-6 py-24 bg-card/50">
         <div className="mx-auto max-w-6xl">
