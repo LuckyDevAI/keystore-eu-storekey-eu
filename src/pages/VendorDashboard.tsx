@@ -405,6 +405,12 @@ export default function VendorDashboard() {
                     <option key={c.value} value={c.value}>{c.label}</option>
                   ))}
                 </select>
+                <div className="flex items-start gap-2 rounded-md border border-border bg-muted/50 p-3 text-xs text-muted-foreground">
+                  <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-primary" />
+                  <p>
+                    Sono vietati: account condivisi o già creati, licenze "lifetime" di provenienza non documentata, chiavi OEM o volume vendute a privati, codici region-locked, crediti per scommesse, carte prepagate finanziarie, criptovalute. Sono ammessi solo codici ufficiali o provenienti da distributori autorizzati, con diritto di rivendita dimostrabile. Ogni prodotto è approvato manualmente prima della pubblicazione.
+                  </p>
+                </div>
                 <div>
                   <Input type="number" step="0.01" min="0.01" max="10000" placeholder="Prezzo (EUR)" value={price} onChange={(e) => { setPrice(e.target.value); clearError("price"); }} required />
                   {errors.price && <p className="mt-1 text-xs text-destructive">{errors.price}</p>}
