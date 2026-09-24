@@ -28,6 +28,9 @@ import {
   MonitorPlay,
   Cloud,
   GraduationCap,
+  Puzzle,
+  Coins,
+  Code2,
 } from "lucide-react";
 import { REFUND_WINDOW } from "@/lib/refund";
 
@@ -102,6 +105,9 @@ export default function Index() {
     { name: "cat.streaming" as const, desc: "catdesc.streaming" as const, icon: MonitorPlay },
     { name: "cat.cloud" as const, desc: "catdesc.cloud" as const, icon: Cloud },
     { name: "cat.courses" as const, desc: "catdesc.courses" as const, icon: GraduationCap },
+    { name: "cat.dlc" as const, desc: "catdesc.dlc" as const, icon: Puzzle },
+    { name: "cat.credit" as const, desc: "catdesc.credit" as const, icon: Coins },
+    { name: "cat.dev" as const, desc: "catdesc.dev" as const, icon: Code2 },
   ];
 
   return (
