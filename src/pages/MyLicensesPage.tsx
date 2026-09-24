@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useUserRole } from "@/hooks/useUserRole";
 import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
