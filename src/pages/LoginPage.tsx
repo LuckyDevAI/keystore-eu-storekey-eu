@@ -137,7 +137,12 @@ export default function LoginPage() {
         </p>
         <p className="text-sm text-muted-foreground mt-3 text-center">
           Sei un venditore?{" "}
-          <Link to="/register?tipo=venditore" className="text-primary hover:underline">Accedi come venditore</Link>
+          <Link
+            to="/register?tipo=venditore"
+            className="inline-flex items-center gap-2 mt-2 px-5 py-2.5 rounded-full bg-vendor-cta text-vendor-cta-foreground font-semibold text-sm shadow-[0_4px_20px_-2px_hsl(var(--vendor-cta)/0.6)] ring-1 ring-inset ring-white/40 transition-all duration-200 hover:shadow-[0_6px_28px_-2px_hsl(var(--vendor-cta)/0.8)] hover:-translate-y-0.5 active:translate-y-0"
+          >
+            Accedi come venditore
+          </Link>
         </p>
       </div>
     </div>

@@ -27,6 +27,9 @@
     --accent: 48 100% 50%;
     --accent-foreground: 220 80% 20%;
 
+    --vendor-cta: 120 98% 51%;
+    --vendor-cta-foreground: 220 60% 10%;
+
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
 
@@ -67,6 +70,9 @@
 
     --accent: 48 100% 50%;
     --accent-foreground: 220 80% 15%;
+
+    --vendor-cta: 120 98% 51%;
+    --vendor-cta-foreground: 220 60% 10%;
 
     --destructive: 0 62% 30%;
     --destructive-foreground: 0 0% 100%;
