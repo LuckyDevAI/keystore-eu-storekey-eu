@@ -69,6 +69,7 @@ const DEMO_PRODUCTS: Product[] = [
 
 export default function StorePage() {
   const { user } = useAuth();
+  const { isVendor } = useUserRole();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");

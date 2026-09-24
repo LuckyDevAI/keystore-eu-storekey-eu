@@ -72,6 +72,7 @@ const ACTION_LABELS: Record<string, string> = {
 
 export default function MyLicensesPage() {
   const { user, signOut } = useAuth();
+  const { isVendor } = useUserRole();
   const navigate = useNavigate();
   const [licenses, setLicenses] = useState<License[]>([]);
   const [products, setProducts] = useState<Record<string, Product>>({});
