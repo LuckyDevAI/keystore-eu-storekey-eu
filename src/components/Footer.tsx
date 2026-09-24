@@ -13,7 +13,7 @@ export default function Footer() {
             <Logo variant="round" linkTo="/" className="mb-3 mx-auto" />
             <p className="text-sm text-muted-foreground max-w-xs" dangerouslySetInnerHTML={{ __html: t("footer.desc") }} />
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-8 text-sm text-center">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-sm text-center">
             <div>
               <p className="font-semibold mb-3">{t("footer.store")}</p>
               <ul className="space-y-2 text-muted-foreground">
@@ -39,6 +39,15 @@ export default function Footer() {
                 <li><Link to="/privacy" className="hover:text-foreground transition-colors">{t("footer.privacy")}</Link></li>
                 <li><Link to="/termini" className="hover:text-foreground transition-colors">{t("footer.terms")}</Link></li>
                 <li><Link to="/cookie" className="hover:text-foreground transition-colors">{t("footer.cookies")}</Link></li>
+              </ul>
+            </div>
+            <div>
+              <p className="font-semibold mb-3">Clienti</p>
+              <ul className="space-y-2 text-muted-foreground">
+                <li><Link to="/info" className="hover:text-foreground transition-colors">Informazioni</Link></li>
+                <li><Link to="/assistente" className="hover:text-foreground transition-colors">Assistente chat</Link></li>
+                <li><Link to="/supporto" className="hover:text-foreground transition-colors">Supporto</Link></li>
+                <li><Link to="/my-licenses" className="hover:text-foreground transition-colors">Le mie licenze</Link></li>
               </ul>
             </div>
           </div>

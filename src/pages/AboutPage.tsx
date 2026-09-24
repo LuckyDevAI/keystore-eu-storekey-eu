@@ -44,8 +44,8 @@ export default function AboutPage() {
         <h2>Contatti</h2>
         <p>
           Assistenza e informazioni:{" "}
-          <a className="text-primary underline" href="mailto:supporto@storekey.eu">
-            supporto@storekey.eu
+          <a className="text-primary underline" href="mailto:support@mailcripty.com">
+            support@mailcripty.com
           </a>
           . Per richieste tracciabili con numero di pratica usa il modulo nella pagina{" "}
           <a className="text-primary underline" href="/supporto">
