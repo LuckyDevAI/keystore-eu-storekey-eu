@@ -98,6 +98,33 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          message: string
+          name: string
+          subject: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          message: string
+          name: string
+          subject: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          message?: string
+          name?: string
+          subject?: string
+        }
+        Relationships: []
+      }
       license_activity: {
         Row: {
           action: string
@@ -495,6 +522,30 @@ export type Database = {
           stripe_account_id?: string | null
           stripe_onboarding_complete?: boolean
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      support_chat_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: Json
+          role: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: Json
+          role: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: Json
+          role?: string
           user_id?: string
         }
         Relationships: []
