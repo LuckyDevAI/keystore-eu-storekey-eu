@@ -108,6 +108,25 @@ export default function RegisterPage() {
             {loading ? "Creazione..." : accountType === "vendor" ? "Crea account venditore" : "Crea account cliente"}
           </Button>
         </form>
+        <div className="relative my-6">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-border" />
+          </div>
+          <div className="relative flex justify-center text-xs uppercase">
+            <span className="bg-background px-2 text-muted-foreground">Oppure continua con</span>
+          </div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <Button type="button" variant="outline" onClick={() => handleOAuthRegister("google")}>
+            <Chrome className="mr-2 h-4 w-4" /> Google
+          </Button>
+          <Button type="button" variant="outline" onClick={() => handleOAuthRegister("apple")}>
+            <Apple className="mr-2 h-4 w-4" /> Apple
+          </Button>
+        </div>
+        <p className="text-xs text-muted-foreground mt-3 text-center">
+          Con Google o Apple l'account viene creato come Cliente: per vendere, lo staff può convertirti in seguito.
+        </p>
         <p className="text-sm text-muted-foreground mt-6 text-center">
           Hai già un account?{" "}
           <Link to="/login" className="text-primary hover:underline">Accedi</Link>
