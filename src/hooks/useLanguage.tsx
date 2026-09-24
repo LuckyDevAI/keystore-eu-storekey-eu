@@ -49,7 +49,7 @@ type TranslationKey =
   | "feat.dashboard" | "feat.dashboardDesc"
   | "feat.analytics" | "feat.analyticsDesc"
   | "categories.title" | "categories.subtitle" | "categories.available"
-  | "cat.mobile" | "cat.licenses" | "cat.subscriptions" | "cat.games"
+  | "cat.mobile" | "cat.licenses" | "cat.subscriptions" | "cat.games" | "cat.giftcards"
   | "vendor.title" | "vendor.desc" | "vendor.cta"
   | "vendor.earnings" | "vendor.earningsLabel"
   | "vendor.review" | "vendor.reviewLabel"
@@ -100,6 +100,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Licenze Software",
     "cat.subscriptions": "Abbonamenti",
     "cat.games": "Giochi",
+    "cat.giftcards": "Gift Card",
     "vendor.title": "Sei uno sviluppatore?\nInizia a vendere oggi.",
     "vendor.desc": "Registra il tuo account venditore, carica le tue app e inizia a guadagnare. Dashboard dedicata, analytics avanzati e pagamenti rapidi.",
     "vendor.cta": "Registrati come venditore",
@@ -165,6 +166,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Software Licenses",
     "cat.subscriptions": "Subscriptions",
     "cat.games": "Games",
+    "cat.giftcards": "Gift Cards",
     "vendor.title": "Are you a developer?\nStart selling today.",
     "vendor.desc": "Register your vendor account, upload your apps and start earning. Dedicated dashboard, advanced analytics and fast payments.",
     "vendor.cta": "Register as vendor",
@@ -230,6 +232,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Softwarelizenzen",
     "cat.subscriptions": "Abonnements",
     "cat.games": "Spiele",
+    "cat.giftcards": "Geschenkkarten",
     "vendor.title": "Bist du Entwickler?\nFang heute an zu verkaufen.",
     "vendor.desc": "Registriere dein Verkäuferkonto, lade deine Apps hoch und verdiene. Eigenes Dashboard, erweiterte Analytics und schnelle Zahlungen.",
     "vendor.cta": "Als Verkäufer registrieren",
@@ -295,6 +298,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Licences Logicielles",
     "cat.subscriptions": "Abonnements",
     "cat.games": "Jeux",
+    "cat.giftcards": "Cartes Cadeaux",
     "vendor.title": "Vous êtes développeur ?\nCommencez à vendre aujourd'hui.",
     "vendor.desc": "Créez votre compte vendeur, téléchargez vos apps et commencez à gagner. Dashboard dédié, analytics avancés et paiements rapides.",
     "vendor.cta": "S'inscrire comme vendeur",
@@ -360,6 +364,7 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Licencias de Software",
     "cat.subscriptions": "Suscripciones",
     "cat.games": "Juegos",
+    "cat.giftcards": "Tarjetas Regalo",
     "vendor.title": "¿Eres desarrollador?\nEmpieza a vender hoy.",
     "vendor.desc": "Registra tu cuenta de vendedor, sube tus apps y empieza a ganar. Dashboard dedicado, analytics avanzados y pagos rápidos.",
     "vendor.cta": "Regístrate como vendedor",
