@@ -38,6 +38,9 @@ const CATEGORY_LABELS: Record<string, string> = {
   streaming: "Streaming",
   cloud: "Cloud",
   courses: "Corso",
+  dlc: "DLC",
+  credit: "Crediti",
+  dev: "Sviluppatori",
 };
 
 const DEMO_PRODUCTS: Product[] = [
@@ -123,7 +126,7 @@ export default function StorePage() {
     return matchSearch && matchCategory;
   });
 
-  const categories = ["app", "game", "license", "subscription", "giftcard", "topup", "streaming", "cloud", "courses"];
+  const categories = ["app", "game", "license", "subscription", "giftcard", "topup", "streaming", "cloud", "courses", "dlc", "credit", "dev"];
 
   return (
     <div className="min-h-screen bg-background">
