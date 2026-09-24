@@ -4,6 +4,7 @@ import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { useUserRole } from "@/hooks/useUserRole";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -68,6 +69,7 @@ const DEMO_PRODUCTS: Product[] = [
 
 export default function StorePage() {
   const { user } = useAuth();
+  const { isVendor } = useUserRole();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -201,9 +203,11 @@ export default function StorePage() {
                 <Link to="/my-licenses">
                   <Button variant="ghost" size="sm" className="text-xs">Le mie licenze</Button>
                 </Link>
-                <Link to="/dashboard">
-                  <Button variant="ghost" size="sm" className="text-xs">Dashboard</Button>
-                </Link>
+                {isVendor && (
+                  <Link to="/dashboard">
+                    <Button variant="ghost" size="sm" className="text-xs">Dashboard venditore</Button>
+                  </Link>
+                )}
               </>
             ) : (
               <Link to="/login">

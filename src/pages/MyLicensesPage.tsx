@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
+import { useUserRole } from "@/hooks/useUserRole";
 import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
@@ -71,6 +72,7 @@ const ACTION_LABELS: Record<string, string> = {
 
 export default function MyLicensesPage() {
   const { user, signOut } = useAuth();
+  const { isVendor } = useUserRole();
   const navigate = useNavigate();
   const [licenses, setLicenses] = useState<License[]>([]);
   const [products, setProducts] = useState<Record<string, Product>>({});
@@ -234,9 +236,11 @@ export default function MyLicensesPage() {
             </Badge>
           </div>
           <div className="flex items-center gap-3">
-            <Link to="/dashboard">
-              <Button variant="ghost" size="sm" className="text-xs">Dashboard</Button>
-            </Link>
+            {isVendor && (
+              <Link to="/dashboard">
+                <Button variant="ghost" size="sm" className="text-xs">Dashboard venditore</Button>
+              </Link>
+            )}
             <Link to="/">
               <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>
             </Link>
