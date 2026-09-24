@@ -358,6 +358,32 @@ export default function StorePage() {
           </div>
         )}
       </main>
+
+      {/* Conferma acquisto con rinuncia al recesso per consegna digitale immediata */}
+      <Dialog open={!!waiverProduct} onOpenChange={(open) => !open && setWaiverProduct(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Conferma l'acquisto</DialogTitle>
+            <DialogDescription>
+              {waiverProduct?.name} — €{waiverProduct?.price.toFixed(2)}. Consegna digitale immediata.
+            </DialogDescription>
+          </DialogHeader>
+          <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer text-sm leading-snug">
+            <Checkbox
+              checked={waiverAccepted}
+              onCheckedChange={(v) => setWaiverAccepted(v === true)}
+              className="mt-0.5"
+            />
+            <span>{DIGITAL_WAIVER_LABEL}</span>
+          </label>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setWaiverProduct(null)}>Annulla</Button>
+            <Button onClick={confirmCheckout} disabled={!waiverAccepted}>
+              Vai al pagamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
