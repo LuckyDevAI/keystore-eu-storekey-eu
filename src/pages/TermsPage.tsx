@@ -72,7 +72,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>7. Limitazione di responsabilità</h2>
+        <h2>8. Limitazione di responsabilità</h2>
         <p>
           Lo store non è autore dei prodotti venduti dai venditori terzi e non garantisce che siano
           adatti a uno scopo specifico. Restano fermi i diritti riconosciuti ai consumatori dalla
@@ -81,7 +81,7 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>8. Modifiche</h2>
+        <h2>9. Modifiche</h2>
         <p>
           Possiamo aggiornare questi termini per motivi legali o funzionali. Le modifiche rilevanti
           vengono comunicate agli utenti registrati prima di entrare in vigore.
