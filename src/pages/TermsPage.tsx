@@ -1,4 +1,5 @@
 import LegalPageLayout from "@/components/LegalPageLayout";
+import { REFUND_WINDOW } from "@/lib/refund";
 
 export default function TermsPage() {
   return (
@@ -60,7 +61,7 @@ export default function TermsPage() {
         <h2>6. Rimborsi</h2>
         <p>
           Se un prodotto non funziona o non corrisponde alla descrizione puoi richiedere il rimborso
-          entro 1 mese + 14 giorni dall'acquisto tramite la pagina Supporto. Le richieste vengono valutate
+          entro {REFUND_WINDOW} dall'acquisto tramite la pagina Supporto. Le richieste vengono valutate
           caso per caso; il rimborso comporta la revoca della licenza associata.
         </p>
       </section>

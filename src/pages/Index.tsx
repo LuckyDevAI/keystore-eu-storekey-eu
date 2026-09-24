@@ -25,6 +25,7 @@ import {
   FileText,
   ShieldAlert,
 } from "lucide-react";
+import { REFUND_WINDOW } from "@/lib/refund";
 
 function useScrollReveal() {
   const ref = useRef<HTMLDivElement>(null);
@@ -139,7 +140,7 @@ export default function Index() {
                 name: "Come funziona il rimborso su StoreKey?",
                 acceptedAnswer: {
                   "@type": "Answer",
-                  text: "Hai 1 mese + 14 giorni dall'acquisto per chiedere il rimborso se la chiave non funziona o il prodotto non corrisponde alla descrizione. Le richieste sono gestite tramite la pagina Supporto con numero di pratica tracciabile.",
+                  text: `Hai ${REFUND_WINDOW} dall'acquisto per chiedere il rimborso se la chiave non funziona o il prodotto non corrisponde alla descrizione. Le richieste sono gestite tramite la pagina Supporto con numero di pratica tracciabile.`,
                 },
               },
             ],
@@ -337,7 +338,7 @@ export default function Index() {
                     },
                     {
                       label: "Rimborso acquirente",
-                      us: "1 mese + 14 giorni",
+                      us: REFUND_WINDOW,
                       them: "Variabile",
                       gray: "Spesso assente",
                     },
@@ -388,7 +389,7 @@ export default function Index() {
                 <p className="text-sm text-muted-foreground leading-relaxed">
                   Operiamo nell'Unione Europea: applichiamo il GDPR ai tuoi dati, rispettiamo il
                   Digital Services Act e rilasciamo fattura con IVA su ogni acquisto. Hai inoltre
-                  1 mese + 14 giorni per chiedere il rimborso se un prodotto non funziona o non
+                  {REFUND_WINDOW} per chiedere il rimborso se un prodotto non funziona o non
                   corrisponde alla descrizione.
                 </p>
               </div>
@@ -477,7 +478,7 @@ export default function Index() {
                 <ShieldCheck className="h-5 w-5 text-primary mb-4" />
                 <h3 className="text-lg font-semibold mb-3">Politica di rimborso</h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Hai 1 mese + 14 giorni per chiedere il rimborso se la chiave non funziona o il prodotto non
+                  Hai {REFUND_WINDOW} per chiedere il rimborso se la chiave non funziona o il prodotto non
                   corrisponde alla descrizione. Se la chiave è già stata ritirata e attivata, il
                   rimborso viene valutato caso per caso dal nostro supporto.
                 </p>
