@@ -1,4 +1,5 @@
 import LegalPageLayout from "@/components/LegalPageLayout";
+import { REFUND_WINDOW } from "@/lib/refund";
 
 export default function AboutPage() {
   return (
@@ -26,7 +27,7 @@ export default function AboutPage() {
           <li>Tutti i file caricati passano una scansione anti-malware; le minacce bloccano l'account del venditore.</li>
           <li>I pagamenti sono gestiti da un fornitore certificato PCI DSS con autenticazione 3D Secure 2.0: non conserviamo dati delle carte.</li>
           <li>Le chiavi di licenza sono consegnate con un link di ritiro monouso e ogni assegnazione è registrata a nome dell'acquirente.</li>
-          <li>Diritto di rimborso entro 1 mese + 14 giorni se la licenza non funziona o non corrisponde alla descrizione.</li>
+          <li>Diritto di rimborso entro {REFUND_WINDOW} se la licenza non funziona o non corrisponde alla descrizione.</li>
         </ul>
       </section>
 

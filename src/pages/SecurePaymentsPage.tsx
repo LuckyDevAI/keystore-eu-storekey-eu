@@ -7,6 +7,7 @@ import {
   Shield, CreditCard, Smartphone, Lock, CheckCircle, ArrowLeft,
   ShieldCheck, AlertTriangle, RefreshCw, Banknote,
 } from "lucide-react";
+import { REFUND_WINDOW, REFUND_WINDOW_CLAUSE } from "@/lib/refund";
 
 const paymentMethods = [
   {
@@ -46,7 +47,7 @@ const securityFeatures = [
     icon: RefreshCw,
     title: "Protezione Acquirenti",
     description:
-      "Se non ricevi il prodotto acquistato o la chiave di licenza non è valida, puoi richiedere un rimborso completo entro 1 mese + 14 giorni dall'acquisto. Il nostro team verifica ogni richiesta entro 24 ore.",
+      `Se non ricevi il prodotto acquistato o la chiave di licenza non è valida, puoi richiedere un rimborso completo ${REFUND_WINDOW_CLAUSE}. Il nostro team verifica ogni richiesta entro 24 ore.`,
   },
   {
     icon: AlertTriangle,
@@ -150,13 +151,13 @@ export default function SecurePaymentsPage() {
               <h2 className="text-xl font-bold mb-3">Garanzia Soddisfatti o Rimborsati</h2>
               <p className="text-sm text-muted-foreground max-w-lg mx-auto mb-6 leading-relaxed">
                 Se la chiave di licenza acquistata non funziona o non corrisponde alla descrizione,
-                hai 1 mese + 14 giorni dall'acquisto per chiedere il rimborso: verifichiamo la
+                hai {REFUND_WINDOW} dall'acquisto per chiedere il rimborso: verifichiamo la
                 richiesta e, se accolta, procediamo al rimborso completo.
               </p>
               <div className="flex flex-wrap justify-center gap-4 text-sm">
                 <div className="flex items-center gap-1.5 text-muted-foreground">
                   <CheckCircle className="h-4 w-4 text-primary" />
-                  Rimborso entro 1 mese + 14 giorni
+                  Rimborso entro {REFUND_WINDOW}
                 </div>
                 <div className="flex items-center gap-1.5 text-muted-foreground">
                   <CheckCircle className="h-4 w-4 text-primary" />
@@ -186,7 +187,7 @@ export default function SecurePaymentsPage() {
               },
               {
                 q: "Come posso richiedere un rimborso?",
-                a: "Se la licenza acquistata non funziona o non corrisponde alla descrizione, contatta il nostro supporto entro 1 mese + 14 giorni dall'acquisto. Verificheremo la tua richiesta e procederemo al rimborso entro 24 ore lavorative.",
+                a: `Se la licenza acquistata non funziona o non corrisponde alla descrizione, contatta il nostro supporto ${REFUND_WINDOW_CLAUSE}. Verificheremo la tua richiesta e procederemo al rimborso entro 24 ore lavorative.`,
               },
               {
                 q: "Perché la commissione è solo del 10%?",
