@@ -33,9 +33,9 @@ export default function TermsPage() {
         <h2>3. Commissione</h2>
         <p>
           Su ogni vendita completata lo store trattiene una commissione del 10% sul prezzo di
-          vendita. Le spese del fornitore di pagamento sono indicate nella pagina
-          <a className="text-primary underline" href="/pagamenti-sicuri"> Pagamenti sicuri</a>.
-          L'importo residuo viene accreditato al venditore.
+          vendita. Le spese del fornitore di pagamento sono a carico dello store e non
+          vengono detratte dall'incasso del venditore: il 90% del prezzo di vendita viene
+          accreditato al venditore.
         </p>
       </section>
 
