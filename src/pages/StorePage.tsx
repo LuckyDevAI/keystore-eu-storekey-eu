@@ -203,9 +203,11 @@ export default function StorePage() {
                 <Link to="/my-licenses">
                   <Button variant="ghost" size="sm" className="text-xs">Le mie licenze</Button>
                 </Link>
-                <Link to="/dashboard">
-                  <Button variant="ghost" size="sm" className="text-xs">Dashboard</Button>
-                </Link>
+                {isVendor && (
+                  <Link to="/dashboard">
+                    <Button variant="ghost" size="sm" className="text-xs">Dashboard venditore</Button>
+                  </Link>
+                )}
               </>
             ) : (
               <Link to="/login">

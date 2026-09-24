@@ -236,9 +236,11 @@ export default function MyLicensesPage() {
             </Badge>
           </div>
           <div className="flex items-center gap-3">
-            <Link to="/dashboard">
-              <Button variant="ghost" size="sm" className="text-xs">Dashboard</Button>
-            </Link>
+            {isVendor && (
+              <Link to="/dashboard">
+                <Button variant="ghost" size="sm" className="text-xs">Dashboard venditore</Button>
+              </Link>
+            )}
             <Link to="/">
               <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>
             </Link>
