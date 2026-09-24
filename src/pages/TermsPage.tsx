@@ -1,5 +1,5 @@
 import LegalPageLayout from "@/components/LegalPageLayout";
-import { REFUND_WINDOW } from "@/lib/refund";
+import { REFUND_WINDOW, DIGITAL_WAIVER_TERMS_NOTE } from "@/lib/refund";
 
 export default function TermsPage() {
   return (
@@ -58,7 +58,12 @@ export default function TermsPage() {
       </section>
 
       <section>
-        <h2>6. Rimborsi</h2>
+        <h2>6. Consegna immediata e recesso</h2>
+        <p>{DIGITAL_WAIVER_TERMS_NOTE}</p>
+      </section>
+
+      <section>
+        <h2>7. Rimborsi</h2>
         <p>
           Se un prodotto non funziona o non corrisponde alla descrizione puoi richiedere il rimborso
           entro {REFUND_WINDOW} dall'acquisto tramite la pagina Supporto. Le richieste vengono valutate
