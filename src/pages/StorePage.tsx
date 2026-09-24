@@ -8,6 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { DIGITAL_WAIVER_LABEL, DIGITAL_WAIVER_ERROR } from "@/lib/refund";
 import {
   Search, ShoppingCart, Star, Download, Loader2,
   CreditCard, Smartphone, Shield, Package,
@@ -67,6 +73,8 @@ export default function StorePage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState<string | null>(null);
+  const [waiverProduct, setWaiverProduct] = useState<Product | null>(null);
+  const [waiverAccepted, setWaiverAccepted] = useState(false);
 
   useEffect(() => {
     fetchProducts();
