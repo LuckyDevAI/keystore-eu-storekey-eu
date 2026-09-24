@@ -20,6 +20,10 @@ import {
   Download,
   Store,
   ChevronRight,
+  Gift,
+  BadgeCheck,
+  FileText,
+  ShieldAlert,
 } from "lucide-react";
 
 function useScrollReveal() {
@@ -84,17 +88,18 @@ export default function Index() {
   ];
 
   const categoryKeys = [
-    { name: "cat.mobile" as const, count: "2.400+", icon: Smartphone },
-    { name: "cat.licenses" as const, count: "850+", icon: Store },
-    { name: "cat.subscriptions" as const, count: "1.200+", icon: Star },
-    { name: "cat.games" as const, count: "3.100+", icon: Download },
+    { name: "cat.mobile" as const, desc: "App per Android e iOS, utility e produttività", icon: Smartphone },
+    { name: "cat.licenses" as const, desc: "Chiavi Windows, Office, antivirus e software", icon: Store },
+    { name: "cat.subscriptions" as const, desc: "Streaming, VPN, musica e servizi cloud", icon: Star },
+    { name: "cat.games" as const, desc: "Titoli per PC e attivazioni digitali", icon: Download },
+    { name: "cat.giftcards" as const, desc: "Ricariche per store, console e servizi", icon: Gift },
   ];
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Seo
         title="StoreKey.eu — Store europeo con il 10% di commissione"
-        description="Store europeo alternativo per app, giochi, licenze software e abbonamenti: solo 10% di commissione per i venditori, pagamenti sicuri e dashboard dedicata."
+        description="Store europeo alternativo per app, giochi, licenze software, abbonamenti e gift card: solo 10% di commissione per i venditori, pagamenti sicuri e dashboard dedicata."
         path="/"
         jsonLd={{
           "@context": "https://schema.org",
@@ -239,16 +244,15 @@ export default function Index() {
             <p className="text-muted-foreground mt-4 text-lg">{t("categories.subtitle")}</p>
           </RevealSection>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
             {categoryKeys.map((c, i) => (
               <RevealSection key={c.name} delay={i * 100}>
-                <div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center hover:border-primary/30 transition-all duration-300 cursor-pointer active:scale-[0.97]">
+                <div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center hover:border-primary/30 transition-all duration-300 cursor-pointer active:scale-[0.97] h-full">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mx-auto mb-5 group-hover:scale-110 transition-transform duration-300">
                     <c.icon className="h-7 w-7" />
                   </div>
                   <h3 className="text-lg font-semibold">{t(c.name)}</h3>
-                  <p className="text-2xl font-bold text-primary mt-2 tabular-nums">{c.count}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{t("categories.available")}</p>
+                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{c.desc}</p>
                 </div>
               </RevealSection>
             ))}
