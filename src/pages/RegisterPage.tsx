@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,10 @@ import { toast } from "sonner";
 type AccountType = "user" | "vendor";
 
 export default function RegisterPage() {
-  const [accountType, setAccountType] = useState<AccountType>("user");
+  const [searchParams] = useSearchParams();
+  const [accountType, setAccountType] = useState<AccountType>(
+    searchParams.get("tipo") === "venditore" ? "vendor" : "user",
+  );
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

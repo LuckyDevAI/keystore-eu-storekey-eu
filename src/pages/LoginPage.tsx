@@ -135,6 +135,10 @@ export default function LoginPage() {
           Non hai un account?{" "}
           <Link to="/register" className="text-primary hover:underline">Registrati</Link>
         </p>
+        <p className="text-sm text-muted-foreground mt-3 text-center">
+          Sei un venditore?{" "}
+          <Link to="/register?tipo=venditore" className="text-primary hover:underline">Accedi come venditore</Link>
+        </p>
       </div>
     </div>
   );
