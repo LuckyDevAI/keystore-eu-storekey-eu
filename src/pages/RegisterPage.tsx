@@ -4,8 +4,9 @@ import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft, ShoppingBag, Store } from "lucide-react";
+import { ArrowLeft, ShoppingBag, Store, Chrome, Apple } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
 
 type AccountType = "user" | "vendor";
@@ -39,6 +40,20 @@ export default function RegisterPage() {
       toast.success("Account creato! Controlla la tua email per confermare.");
       navigate("/login");
     }
+  };
+
+  const handleOAuthRegister = async (provider: "google" | "apple") => {
+    const result = await lovable.auth.signInWithOAuth(provider, {
+      redirect_uri: window.location.origin,
+    });
+    if (result.error) {
+      toast.error(provider === "google" ? "Errore registrazione con Google" : "Errore registrazione con Apple");
+      return;
+    }
+    if (result.redirected) return;
+    // Sessione già impostata dal popup OAuth: entra come cliente
+    toast.success("Account creato! Benvenuto su StoreKey.eu");
+    navigate("/my-licenses");
   };
 
   return (
