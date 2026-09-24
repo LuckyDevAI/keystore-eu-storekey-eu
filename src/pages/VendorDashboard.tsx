@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import VendorEarnings from "@/components/VendorEarnings";
+import ComplianceChecker from "@/components/ComplianceChecker";
 
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -492,7 +493,12 @@ export default function VendorDashboard() {
             <TabsTrigger value="overview"><BarChart3 className="mr-1.5 h-3.5 w-3.5" />Panoramica</TabsTrigger>
             <TabsTrigger value="products"><Package className="mr-1.5 h-3.5 w-3.5" />Prodotti</TabsTrigger>
             <TabsTrigger value="earnings"><Euro className="mr-1.5 h-3.5 w-3.5" />Guadagni</TabsTrigger>
+            <TabsTrigger value="compliance"><ShieldCheck className="mr-1.5 h-3.5 w-3.5" />Conformità AI</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="compliance" className="mt-6">
+            <ComplianceChecker />
+          </TabsContent>
 
           <TabsContent value="earnings" className="mt-6">
             <VendorEarnings
