@@ -49,7 +49,8 @@ type TranslationKey =
   | "feat.dashboard" | "feat.dashboardDesc"
   | "feat.analytics" | "feat.analyticsDesc"
   | "categories.title" | "categories.subtitle" | "categories.available"
-  | "cat.mobile" | "cat.licenses" | "cat.subscriptions" | "cat.games"
+  | "cat.mobile" | "cat.licenses" | "cat.subscriptions" | "cat.games" | "cat.giftcards"
+  | "catdesc.mobile" | "catdesc.licenses" | "catdesc.subscriptions" | "catdesc.games" | "catdesc.giftcards"
   | "vendor.title" | "vendor.desc" | "vendor.cta"
   | "vendor.earnings" | "vendor.earningsLabel"
   | "vendor.review" | "vendor.reviewLabel"
@@ -100,6 +101,12 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Licenze Software",
     "cat.subscriptions": "Abbonamenti",
     "cat.games": "Giochi",
+    "cat.giftcards": "Gift Card",
+    "catdesc.mobile": "App per Android e iOS, utility e produttività",
+    "catdesc.licenses": "Chiavi Windows, Office, antivirus e software",
+    "catdesc.subscriptions": "Streaming, VPN, musica e servizi cloud",
+    "catdesc.games": "Titoli per PC e attivazioni digitali",
+    "catdesc.giftcards": "Ricariche per store, console e servizi",
     "vendor.title": "Sei uno sviluppatore?\nInizia a vendere oggi.",
     "vendor.desc": "Registra il tuo account venditore, carica le tue app e inizia a guadagnare. Dashboard dedicata, analytics avanzati e pagamenti rapidi.",
     "vendor.cta": "Registrati come venditore",
@@ -165,6 +172,12 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Software Licenses",
     "cat.subscriptions": "Subscriptions",
     "cat.games": "Games",
+    "cat.giftcards": "Gift Cards",
+    "catdesc.mobile": "Android and iOS apps, utilities and productivity",
+    "catdesc.licenses": "Windows, Office, antivirus and software keys",
+    "catdesc.subscriptions": "Streaming, VPN, music and cloud services",
+    "catdesc.games": "PC titles and digital activations",
+    "catdesc.giftcards": "Top-ups for stores, consoles and services",
     "vendor.title": "Are you a developer?\nStart selling today.",
     "vendor.desc": "Register your vendor account, upload your apps and start earning. Dedicated dashboard, advanced analytics and fast payments.",
     "vendor.cta": "Register as vendor",
@@ -230,6 +243,12 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Softwarelizenzen",
     "cat.subscriptions": "Abonnements",
     "cat.games": "Spiele",
+    "cat.giftcards": "Geschenkkarten",
+    "catdesc.mobile": "Apps für Android und iOS, Utilities und Produktivität",
+    "catdesc.licenses": "Windows-, Office-, Antivirus- und Software-Keys",
+    "catdesc.subscriptions": "Streaming, VPN, Musik und Cloud-Dienste",
+    "catdesc.games": "PC-Titel und digitale Aktivierungen",
+    "catdesc.giftcards": "Guthaben für Stores, Konsolen und Dienste",
     "vendor.title": "Bist du Entwickler?\nFang heute an zu verkaufen.",
     "vendor.desc": "Registriere dein Verkäuferkonto, lade deine Apps hoch und verdiene. Eigenes Dashboard, erweiterte Analytics und schnelle Zahlungen.",
     "vendor.cta": "Als Verkäufer registrieren",
@@ -295,6 +314,12 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Licences Logicielles",
     "cat.subscriptions": "Abonnements",
     "cat.games": "Jeux",
+    "cat.giftcards": "Cartes Cadeaux",
+    "catdesc.mobile": "Applications Android et iOS, utilitaires et productivité",
+    "catdesc.licenses": "Clés Windows, Office, antivirus et logiciels",
+    "catdesc.subscriptions": "Streaming, VPN, musique et services cloud",
+    "catdesc.games": "Titres PC et activations numériques",
+    "catdesc.giftcards": "Recharges pour boutiques, consoles et services",
     "vendor.title": "Vous êtes développeur ?\nCommencez à vendre aujourd'hui.",
     "vendor.desc": "Créez votre compte vendeur, téléchargez vos apps et commencez à gagner. Dashboard dédié, analytics avancés et paiements rapides.",
     "vendor.cta": "S'inscrire comme vendeur",
@@ -360,6 +385,12 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.licenses": "Licencias de Software",
     "cat.subscriptions": "Suscripciones",
     "cat.games": "Juegos",
+    "cat.giftcards": "Tarjetas Regalo",
+    "catdesc.mobile": "Apps para Android e iOS, utilidades y productividad",
+    "catdesc.licenses": "Claves de Windows, Office, antivirus y software",
+    "catdesc.subscriptions": "Streaming, VPN, música y servicios en la nube",
+    "catdesc.games": "Títulos para PC y activaciones digitales",
+    "catdesc.giftcards": "Recargas para tiendas, consolas y servicios",
     "vendor.title": "¿Eres desarrollador?\nEmpieza a vender hoy.",
     "vendor.desc": "Registra tu cuenta de vendedor, sube tus apps y empieza a ganar. Dashboard dedicado, analytics avanzados y pagos rápidos.",
     "vendor.cta": "Regístrate como vendedor",

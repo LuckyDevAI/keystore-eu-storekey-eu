@@ -20,6 +20,10 @@ import {
   Download,
   Store,
   ChevronRight,
+  Gift,
+  BadgeCheck,
+  FileText,
+  ShieldAlert,
 } from "lucide-react";
 
 function useScrollReveal() {
@@ -84,30 +88,63 @@ export default function Index() {
   ];
 
   const categoryKeys = [
-    { name: "cat.mobile" as const, count: "2.400+", icon: Smartphone },
-    { name: "cat.licenses" as const, count: "850+", icon: Store },
-    { name: "cat.subscriptions" as const, count: "1.200+", icon: Star },
-    { name: "cat.games" as const, count: "3.100+", icon: Download },
+    { name: "cat.mobile" as const, desc: "catdesc.mobile" as const, icon: Smartphone },
+    { name: "cat.licenses" as const, desc: "catdesc.licenses" as const, icon: Store },
+    { name: "cat.subscriptions" as const, desc: "catdesc.subscriptions" as const, icon: Star },
+    { name: "cat.games" as const, desc: "catdesc.games" as const, icon: Download },
+    { name: "cat.giftcards" as const, desc: "catdesc.giftcards" as const, icon: Gift },
   ];
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Seo
         title="StoreKey.eu — Store europeo con il 10% di commissione"
-        description="Store europeo alternativo per app, giochi, licenze software e abbonamenti: solo 10% di commissione per i venditori, pagamenti sicuri e dashboard dedicata."
+        description="Store europeo alternativo per app, giochi, licenze software, abbonamenti e gift card: solo 10% di commissione per i venditori, pagamenti sicuri e dashboard dedicata."
         path="/"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "StoreKey.eu",
-          url: "https://storekey.eu/",
-          inLanguage: "it",
-          potentialAction: {
-            "@type": "SearchAction",
-            target: "https://storekey.eu/store?q={search_term_string}",
-            "query-input": "required name=search_term_string",
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "StoreKey.eu",
+            url: "https://storekey.eu/",
+            inLanguage: "it",
+            potentialAction: {
+              "@type": "SearchAction",
+              target: "https://storekey.eu/store?q={search_term_string}",
+              "query-input": "required name=search_term_string",
+            },
           },
-        }}
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "StoreKey è un'alternativa sicura agli store tradizionali?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Sì. Ogni prodotto viene approvato manualmente dallo staff e i file caricati passano una scansione anti-malware prima della pubblicazione. Le chiavi di licenza sono consegnate con un link di ritiro monouso e registrate a nome dell'acquirente.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Quanto costa vendere su StoreKey?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "StoreKey.eu trattiene una commissione fissa del 10% su ogni vendita completata, contro il 30% degli store tradizionali. Il venditore incassa il 90%, con liquidazione a fine mese successivo al pagamento.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Come funziona il rimborso su StoreKey?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Hai 1 mese + 14 giorni dall'acquisto per chiedere il rimborso se la chiave non funziona o il prodotto non corrisponde alla descrizione. Le richieste sono gestite tramite la pagina Supporto con numero di pratica tracciabile.",
+                },
+              },
+            ],
+          },
+        ]}
       />
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
@@ -117,6 +154,7 @@ export default function Index() {
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.advantages")}</a>
             <a href="#categories" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.categories")}</a>
+            <a href="#confronto" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Confronto</a>
             <a href="#vendors" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.vendors")}</a>
           </div>
 
@@ -239,20 +277,139 @@ export default function Index() {
             <p className="text-muted-foreground mt-4 text-lg">{t("categories.subtitle")}</p>
           </RevealSection>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
             {categoryKeys.map((c, i) => (
               <RevealSection key={c.name} delay={i * 100}>
-                <div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center hover:border-primary/30 transition-all duration-300 cursor-pointer active:scale-[0.97]">
+                <div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center hover:border-primary/30 transition-all duration-300 cursor-pointer active:scale-[0.97] h-full">
                   <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 text-primary mx-auto mb-5 group-hover:scale-110 transition-transform duration-300">
                     <c.icon className="h-7 w-7" />
                   </div>
                   <h3 className="text-lg font-semibold">{t(c.name)}</h3>
-                  <p className="text-2xl font-bold text-primary mt-2 tabular-nums">{c.count}</p>
-                  <p className="text-xs text-muted-foreground mt-1">{t("categories.available")}</p>
+                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{t(c.desc)}</p>
                 </div>
               </RevealSection>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* Confronto */}
+      <section id="confronto" className="px-6 py-24">
+        <div className="mx-auto max-w-6xl">
+          <RevealSection className="text-center max-w-2xl mx-auto mb-14">
+            <h2 className="text-3xl md:text-4xl font-bold tracking-tight">StoreKey contro gli altri store</h2>
+            <p className="text-muted-foreground mt-4 text-lg">
+              Siamo un marketplace con venditori terzi, ma con le garanzie di uno store europeo
+              conforme: ecco le differenze concrete.
+            </p>
+          </RevealSection>
+
+          <RevealSection>
+            <div className="overflow-x-auto rounded-2xl border border-border/60 bg-card">
+              <table className="w-full text-sm min-w-[640px]">
+                <thead>
+                  <tr className="border-b border-border/60">
+                    <th className="text-left font-medium text-muted-foreground px-6 py-4">Cosa conta</th>
+                    <th className="text-left font-semibold text-primary px-6 py-4">StoreKey.eu</th>
+                    <th className="text-left font-medium text-muted-foreground px-6 py-4">Store tradizionali</th>
+                    <th className="text-left font-medium text-muted-foreground px-6 py-4">Marketplace senza controlli</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border/60">
+                  {[
+                    {
+                      label: "Commissione sul venditore",
+                      us: "10% fissa, sempre",
+                      them: "Fino al 30%",
+                      gray: "Variabile, con fee aggiuntive",
+                    },
+                    {
+                      label: "Origine delle chiavi",
+                      us: "Verificata e registrata a nome dell'acquirente",
+                      them: "Ufficiale",
+                      gray: "Spesso non dichiarata o extra-UE",
+                    },
+                    {
+                      label: "Controllo dei prodotti",
+                      us: "Approvazione manuale + scansione anti-malware",
+                      them: "Automatica",
+                      gray: "Limitata o assente",
+                    },
+                    {
+                      label: "Rimborso acquirente",
+                      us: "1 mese + 14 giorni",
+                      them: "Variabile",
+                      gray: "Spesso assente",
+                    },
+                    {
+                      label: "Conformità UE",
+                      us: "Fattura con IVA, GDPR, Digital Services Act",
+                      them: "Sì",
+                      gray: "Parziale",
+                    },
+                  ].map((row) => (
+                    <tr key={row.label}>
+                      <td className="px-6 py-4 font-medium whitespace-nowrap">{row.label}</td>
+                      <td className="px-6 py-4 text-primary font-medium">{row.us}</td>
+                      <td className="px-6 py-4 text-muted-foreground">{row.them}</td>
+                      <td className="px-6 py-4 text-muted-foreground">{row.gray}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </RevealSection>
+
+          <div className="grid md:grid-cols-2 gap-5 mt-8">
+            <RevealSection>
+              <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <BadgeCheck className="h-5 w-5 text-primary" />
+                  </div>
+                  <h3 className="font-semibold">StoreKey è un'alternativa sicura agli store tradizionali?</h3>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Sì. Ogni prodotto viene approvato manualmente dal nostro staff e i file caricati
+                  passano una scansione anti-malware prima della pubblicazione. Le chiavi di licenza
+                  sono consegnate con un link di ritiro monouso e registrate a nome dell'acquirente,
+                  quindi sai sempre da dove viene ciò che compri.
+                </p>
+              </div>
+            </RevealSection>
+            <RevealSection delay={100}>
+              <div className="rounded-2xl border border-border/60 bg-card p-7 h-full">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+                    <FileText className="h-5 w-5 text-primary" />
+                  </div>
+                  <h3 className="font-semibold">Cosa significa "conforme alle norme europee"?</h3>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  Operiamo nell'Unione Europea: applichiamo il GDPR ai tuoi dati, rispettiamo il
+                  Digital Services Act e rilasciamo fattura con IVA su ogni acquisto. Hai inoltre
+                  1 mese + 14 giorni per chiedere il rimborso se un prodotto non funziona o non
+                  corrisponde alla descrizione.
+                </p>
+              </div>
+            </RevealSection>
+          </div>
+
+          <RevealSection className="text-center mt-10">
+            <div className="inline-flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-2xl border border-primary/20 bg-primary/5 px-8 py-5 text-sm">
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <ShieldAlert className="h-4 w-4 text-primary" />
+                Nessuna chiave di origine dubbia
+              </span>
+              <span className="flex items-center gap-2 text-muted-foreground">
+                <BadgeCheck className="h-4 w-4 text-primary" />
+                Venditori verificati dallo staff
+              </span>
+              <Link to="/pagamenti-sicuri" className="text-primary font-medium hover:underline">
+                Scopri i pagamenti sicuri →
+              </Link>
+            </div>
+          </RevealSection>
         </div>
       </section>
 

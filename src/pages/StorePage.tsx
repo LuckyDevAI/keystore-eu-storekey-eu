@@ -33,6 +33,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   game: "Gioco",
   license: "Licenza",
   subscription: "Abbonamento",
+  giftcard: "Gift Card",
 };
 
 const DEMO_PRODUCTS: Product[] = [
@@ -48,6 +49,8 @@ const DEMO_PRODUCTS: Product[] = [
   { id: "demo-10", name: "Kaspersky Total Security", description: "Antivirus completo con protezione ransomware, firewall e parental control. Licenza 1 anno.", category: "license", price: 34.99, currency: "EUR", platform: ["windows", "macos"], rating: 4.6, download_count: 28900, icon_url: null, vendor_id: "" },
   { id: "demo-11", name: "Racing Thunder", description: "Simulatore di corse arcade con 80+ auto e 30 circuiti reali. Multiplayer online.", category: "game", price: 19.99, currency: "EUR", platform: ["windows"], rating: 4.2, download_count: 9800, icon_url: null, vendor_id: "" },
   { id: "demo-12", name: "Adobe Creative Cloud", description: "Abbonamento mensile a Photoshop, Illustrator, Premiere Pro e 20+ app creative.", category: "subscription", price: 54.99, currency: "EUR", platform: ["windows", "macos"], rating: 4.8, download_count: 38700, icon_url: null, vendor_id: "" },
+  { id: "demo-13", name: "Google Play Gift Card 25€", description: "Ricarica da 25 € per app, giochi e abbonamenti su Google Play. Codice consegnato in modo tracciato.", category: "giftcard", price: 25.00, currency: "EUR", platform: ["android"], rating: 4.7, download_count: 21300, icon_url: null, vendor_id: "" },
+  { id: "demo-14", name: "PlayStation Network Card 50€", description: "Gift card PSN da 50 € per giochi, DLC e abbonamento PlayStation Plus. Origine verificata.", category: "giftcard", price: 50.00, currency: "EUR", platform: ["ps5", "ps4"], rating: 4.8, download_count: 17600, icon_url: null, vendor_id: "" },
 ];
 
 export default function StorePage() {
@@ -116,13 +119,13 @@ export default function StorePage() {
     return matchSearch && matchCategory;
   });
 
-  const categories = ["app", "game", "license", "subscription"];
+  const categories = ["app", "game", "license", "subscription", "giftcard"];
 
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Store — App, giochi e licenze software | StoreKey.eu"
-        description="Sfoglia il catalogo StoreKey.eu: app, giochi, licenze software e abbonamenti per Windows, macOS, Linux, Android e iOS, con pagamenti sicuri in euro."
+        title="Store — App, giochi, licenze e gift card | StoreKey.eu"
+        description="Sfoglia il catalogo StoreKey.eu: app, giochi, licenze software, abbonamenti e gift card per Windows, macOS, Linux, Android e iOS, con pagamenti sicuri in euro."
         path="/store"
         jsonLd={[
           {
@@ -131,7 +134,7 @@ export default function StorePage() {
             name: "Store StoreKey.eu",
             url: "https://storekey.eu/store",
             inLanguage: "it",
-            about: ["App", "Giochi", "Licenze software", "Abbonamenti"],
+            about: ["App", "Giochi", "Licenze software", "Abbonamenti", "Gift card"],
           },
           {
             "@context": "https://schema.org",
@@ -189,7 +192,7 @@ export default function StorePage() {
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2">Store</h1>
           <p className="text-muted-foreground">
-            Scopri app, giochi, licenze software e abbonamenti. Commissioni solo 10%.
+            Scopri app, giochi, licenze software, abbonamenti e gift card. Commissioni solo 10%.
           </p>
         </div>
 

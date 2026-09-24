@@ -48,6 +48,7 @@ const CATEGORIES = [
   { value: "game", label: "Gioco" },
   { value: "license", label: "Licenza Software" },
   { value: "subscription", label: "Abbonamento" },
+  { value: "giftcard", label: "Gift Card" },
 ];
 
 const mockChartData = [
