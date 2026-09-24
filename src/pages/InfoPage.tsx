@@ -30,7 +30,7 @@ export default function InfoPage() {
     }
     setErrors({});
     setSaving(true);
-    const { error } = await supabase.from("contact_messages").insert(p.data as { name: string; email: string; subject: string; message: string });
+    const { error } = await supabase.functions.invoke("submit-contact-message", { body: p.data });
     setSaving(false);
     if (error) return toast.error("Invio non riuscito, riprova.");
     toast.success("Messaggio inviato: ti risponderemo da info@mailcripty.com.");

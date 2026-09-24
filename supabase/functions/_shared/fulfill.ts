@@ -2,6 +2,7 @@
 // e dalla funzione verify-payment chiamata dalla pagina di successo.
 import type Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { sendTemplateEmail } from "./transactional-email-templates/send-email.ts";
 
 export async function fulfillSession(
   stripe: Stripe,
@@ -122,6 +123,8 @@ export async function fulfillSession(
 
   const claimToken = await issueClaimToken(supabaseAdmin, order.id, buyerId, license.id);
 
+  await sendReceipt(supabaseAdmin, session, order.id, productId, buyerId);
+
   return {
     status: "completed",
     license_key: license.license_key,
@@ -178,4 +181,39 @@ async function issueClaimToken(
     return null;
   }
   return created.token;
+}
+
+/** Ricevuta d'acquisto (senza chiave). Idempotente per ordine; un errore non blocca l'ordine. */
+async function sendReceipt(
+  supabaseAdmin: SupabaseClient,
+  session: Stripe.Checkout.Session,
+  orderId: string,
+  productId: string,
+  buyerId: string,
+) {
+  try {
+    let email = session.customer_details?.email ?? null;
+    if (!email) {
+      const { data } = await supabaseAdmin.auth.admin.getUserById(buyerId);
+      email = data?.user?.email ?? null;
+    }
+    if (!email) return;
+    const { data: product } = await supabaseAdmin.from("products").select("name").eq("id", productId).maybeSingle();
+    const amount = new Intl.NumberFormat("it-IT", {
+      style: "currency",
+      currency: (session.currency ?? "eur").toUpperCase(),
+    }).format((session.amount_total ?? 0) / 100);
+    const result = await sendTemplateEmail("purchase-receipt", email, {
+      templateData: {
+        productName: product?.name,
+        amount,
+        orderId: orderId.slice(0, 8).toUpperCase(),
+        date: new Date().toLocaleDateString("it-IT"),
+      },
+      idempotencyKey: `purchase-receipt-${orderId}`,
+    });
+    if (!result.sent) console.log("[FULFILL] Ricevuta non inviata: destinatario disiscritto");
+  } catch (err) {
+    console.error("[FULFILL] Errore invio ricevuta:", (err as Error).message);
+  }
 }
