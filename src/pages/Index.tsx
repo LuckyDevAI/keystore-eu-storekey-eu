@@ -88,11 +88,11 @@ export default function Index() {
   ];
 
   const categoryKeys = [
-    { name: "cat.mobile" as const, desc: "App per Android e iOS, utility e produttività", icon: Smartphone },
-    { name: "cat.licenses" as const, desc: "Chiavi Windows, Office, antivirus e software", icon: Store },
-    { name: "cat.subscriptions" as const, desc: "Streaming, VPN, musica e servizi cloud", icon: Star },
-    { name: "cat.games" as const, desc: "Titoli per PC e attivazioni digitali", icon: Download },
-    { name: "cat.giftcards" as const, desc: "Ricariche per store, console e servizi", icon: Gift },
+    { name: "cat.mobile" as const, desc: "catdesc.mobile" as const, icon: Smartphone },
+    { name: "cat.licenses" as const, desc: "catdesc.licenses" as const, icon: Store },
+    { name: "cat.subscriptions" as const, desc: "catdesc.subscriptions" as const, icon: Star },
+    { name: "cat.games" as const, desc: "catdesc.games" as const, icon: Download },
+    { name: "cat.giftcards" as const, desc: "catdesc.giftcards" as const, icon: Gift },
   ];
 
   return (
@@ -285,7 +285,7 @@ export default function Index() {
                     <c.icon className="h-7 w-7" />
                   </div>
                   <h3 className="text-lg font-semibold">{t(c.name)}</h3>
-                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{c.desc}</p>
+                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{t(c.desc)}</p>
                 </div>
               </RevealSection>
             ))}
