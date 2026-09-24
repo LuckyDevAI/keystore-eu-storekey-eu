@@ -38,8 +38,9 @@ export default function DocsPage() {
       <section>
         <h2>4. Vendite, commissione e payout</h2>
         <p>
-          Lo store trattiene il 10% sul prezzo di vendita; il resto, al netto delle spese del
-          fornitore di pagamento, viene accreditato al tuo account venditore. Puoi seguire ordini e
+          Lo store trattiene il 10% sul prezzo di vendita; il restante 90% viene accreditato
+          al tuo account venditore. Le spese del fornitore di pagamento sono a carico dello
+          store e non riducono il tuo incasso. Puoi seguire ordini e
           licenze emesse dalla sezione licenze della dashboard.
         </p>
       </section>
