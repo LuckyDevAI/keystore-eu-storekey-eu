@@ -4,11 +4,14 @@ import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ShoppingBag, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
+type AccountType = "user" | "vendor";
+
 export default function RegisterPage() {
+  const [accountType, setAccountType] = useState<AccountType>("user");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -22,7 +25,7 @@ export default function RegisterPage() {
       email,
       password,
       options: {
-        data: { display_name: name },
+        data: { display_name: name, account_type: accountType },
         emailRedirectTo: window.location.origin,
       },
     });
@@ -48,13 +51,43 @@ export default function RegisterPage() {
         </Link>
         <Logo size="lg" linkTo="/" className="mb-8" />
         <h1 className="text-2xl font-bold mb-2">Crea il tuo account</h1>
-        <p className="text-sm text-muted-foreground mb-6">Inizia a vendere o acquistare su StoreKey.</p>
+        <p className="text-sm text-muted-foreground mb-6">Scegli il tipo di account: potrai sempre cambiarlo in seguito.</p>
+
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <button
+            type="button"
+            onClick={() => setAccountType("user")}
+            className={`rounded-lg border p-4 text-left transition-colors ${
+              accountType === "user"
+                ? "border-primary bg-primary/5"
+                : "border-border hover:border-primary/50"
+            }`}
+          >
+            <ShoppingBag className="h-5 w-5 mb-2 text-primary" />
+            <p className="font-semibold text-sm">Cliente</p>
+            <p className="text-xs text-muted-foreground mt-1">Acquisto app, giochi e licenze</p>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAccountType("vendor")}
+            className={`rounded-lg border p-4 text-left transition-colors ${
+              accountType === "vendor"
+                ? "border-primary bg-primary/5"
+                : "border-border hover:border-primary/50"
+            }`}
+          >
+            <Store className="h-5 w-5 mb-2 text-primary" />
+            <p className="font-semibold text-sm">Venditore</p>
+            <p className="text-xs text-muted-foreground mt-1">Vendo i miei prodotti (10% di commissione)</p>
+          </button>
+        </div>
+
         <form className="space-y-4" onSubmit={handleRegister}>
           <Input placeholder="Nome completo" value={name} onChange={(e) => setName(e.target.value)} required />
           <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <Input type="password" placeholder="Password (min. 6 caratteri)" value={password} onChange={(e) => setPassword(e.target.value)} required minLength={6} />
           <Button className="w-full active:scale-[0.97] transition-transform" disabled={loading}>
-            {loading ? "Creazione..." : "Crea account"}
+            {loading ? "Creazione..." : accountType === "vendor" ? "Crea account venditore" : "Crea account cliente"}
           </Button>
         </form>
         <p className="text-sm text-muted-foreground mt-6 text-center">
