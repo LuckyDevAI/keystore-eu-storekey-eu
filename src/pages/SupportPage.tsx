@@ -61,7 +61,7 @@ export default function SupportPage() {
       <section>
         <h2>Contatti</h2>
         <p>
-          Assistenza via email a <a className="text-primary underline" href="mailto:supporto@storekey.eu">supporto@storekey.eu</a>.
+          Assistenza via email a <a className="text-primary underline" href="mailto:support@mailcripty.com">support@mailcripty.com</a>.
           Indica sempre l'email del tuo account e, se riguarda un acquisto, il nome del prodotto.
         </p>
       </section>

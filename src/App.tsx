@@ -25,6 +25,8 @@ import CookiesPage from "./pages/CookiesPage";
 import SupportPage from "./pages/SupportPage";
 import DocsPage from "./pages/DocsPage";
 import NotFound from "./pages/NotFound";
+import SupportChatPage from "./pages/SupportChatPage";
+import InfoPage from "./pages/InfoPage";
 
 const queryClient = new QueryClient();
 
@@ -46,6 +48,8 @@ const App = () => (
                 <Route path="/termini" element={<TermsPage />} />
                 <Route path="/cookie" element={<CookiesPage />} />
                 <Route path="/supporto" element={<SupportPage />} />
+                <Route path="/assistente" element={<SupportChatPage />} />
+                <Route path="/info" element={<InfoPage />} />
                 <Route path="/documentazione" element={<DocsPage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
