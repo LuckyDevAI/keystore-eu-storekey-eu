@@ -105,7 +105,19 @@ export default function StorePage() {
       toast.error("Devi effettuare il login per acquistare");
       return;
     }
+    // Prima del pagamento: conferma con rinuncia al recesso (consegna immediata).
+    setWaiverAccepted(false);
+    setWaiverProduct(product);
+  };
 
+  const confirmCheckout = async () => {
+    const product = waiverProduct;
+    if (!product) return;
+    if (!waiverAccepted) {
+      toast.error(DIGITAL_WAIVER_ERROR);
+      return;
+    }
+    setWaiverProduct(null);
     setCheckingOut(product.id);
     try {
       const { data, error } = await supabase.functions.invoke("create-checkout", {
