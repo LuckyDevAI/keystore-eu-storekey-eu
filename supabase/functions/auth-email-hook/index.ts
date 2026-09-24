@@ -15,7 +15,7 @@ const corsHeaders = {
 }
 
 // Configuration
-const SITE_NAME = "KeyStore Secure"
+const SITE_NAME = "StoreKey.eu"
 const SENDER_DOMAIN = "notify.mailcripty.com"
 const ROOT_DOMAIN = "mailcripty.com"
 const FROM_DOMAIN = "notify.mailcripty.com"
