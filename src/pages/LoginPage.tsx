@@ -132,8 +132,7 @@ export default function LoginPage() {
           </Button>
         </div>
         <p className="text-sm text-muted-foreground mt-6 text-center">
-          Non hai un account?{" "}
-          <Link to="/register" className="text-primary hover:underline">Registrati</Link>
+          Nuovo cliente? Continua con Google o Apple: l'account viene creato in automatico.
         </p>
         <p className="text-sm text-muted-foreground mt-3 text-center">
           Sei un venditore?{" "}
