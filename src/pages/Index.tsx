@@ -101,18 +101,50 @@ export default function Index() {
         title="StoreKey.eu — Store europeo con il 10% di commissione"
         description="Store europeo alternativo per app, giochi, licenze software, abbonamenti e gift card: solo 10% di commissione per i venditori, pagamenti sicuri e dashboard dedicata."
         path="/"
-        jsonLd={{
-          "@context": "https://schema.org",
-          "@type": "WebSite",
-          name: "StoreKey.eu",
-          url: "https://storekey.eu/",
-          inLanguage: "it",
-          potentialAction: {
-            "@type": "SearchAction",
-            target: "https://storekey.eu/store?q={search_term_string}",
-            "query-input": "required name=search_term_string",
+        jsonLd={[
+          {
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "StoreKey.eu",
+            url: "https://storekey.eu/",
+            inLanguage: "it",
+            potentialAction: {
+              "@type": "SearchAction",
+              target: "https://storekey.eu/store?q={search_term_string}",
+              "query-input": "required name=search_term_string",
+            },
           },
-        }}
+          {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            mainEntity: [
+              {
+                "@type": "Question",
+                name: "StoreKey è un'alternativa sicura agli store tradizionali?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Sì. Ogni prodotto viene approvato manualmente dallo staff e i file caricati passano una scansione anti-malware prima della pubblicazione. Le chiavi di licenza sono consegnate con un link di ritiro monouso e registrate a nome dell'acquirente.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Quanto costa vendere su StoreKey?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "StoreKey.eu trattiene una commissione fissa del 10% su ogni vendita completata, contro il 30% degli store tradizionali. Il venditore incassa il 90%, con liquidazione a fine mese successivo al pagamento.",
+                },
+              },
+              {
+                "@type": "Question",
+                name: "Come funziona il rimborso su StoreKey?",
+                acceptedAnswer: {
+                  "@type": "Answer",
+                  text: "Hai 1 mese + 14 giorni dall'acquisto per chiedere il rimborso se la chiave non funziona o il prodotto non corrisponde alla descrizione. Le richieste sono gestite tramite la pagina Supporto con numero di pratica tracciabile.",
+                },
+              },
+            ],
+          },
+        ]}
       />
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
@@ -122,6 +154,7 @@ export default function Index() {
           <div className="hidden md:flex items-center gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.advantages")}</a>
             <a href="#categories" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.categories")}</a>
+            <a href="#confronto" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Confronto</a>
             <a href="#vendors" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.vendors")}</a>
           </div>
 
