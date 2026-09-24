@@ -53,6 +53,9 @@ const CATEGORIES = [
   { value: "streaming", label: "Streaming" },
   { value: "cloud", label: "Servizio Cloud" },
   { value: "courses", label: "Corso Digitale" },
+  { value: "dlc", label: "DLC e Contenuti" },
+  { value: "credit", label: "Crediti e Valuta Virtuale" },
+  { value: "dev", label: "Per Sviluppatori" },
 ];
 
 const mockChartData = [
