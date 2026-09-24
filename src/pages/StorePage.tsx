@@ -8,6 +8,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { DIGITAL_WAIVER_LABEL, DIGITAL_WAIVER_ERROR } from "@/lib/refund";
 import {
   Search, ShoppingCart, Star, Download, Loader2,
   CreditCard, Smartphone, Shield, Package,
@@ -67,6 +73,8 @@ export default function StorePage() {
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [checkingOut, setCheckingOut] = useState<string | null>(null);
+  const [waiverProduct, setWaiverProduct] = useState<Product | null>(null);
+  const [waiverAccepted, setWaiverAccepted] = useState(false);
 
   useEffect(() => {
     fetchProducts();
@@ -97,7 +105,19 @@ export default function StorePage() {
       toast.error("Devi effettuare il login per acquistare");
       return;
     }
+    // Prima del pagamento: conferma con rinuncia al recesso (consegna immediata).
+    setWaiverAccepted(false);
+    setWaiverProduct(product);
+  };
 
+  const confirmCheckout = async () => {
+    const product = waiverProduct;
+    if (!product) return;
+    if (!waiverAccepted) {
+      toast.error(DIGITAL_WAIVER_ERROR);
+      return;
+    }
+    setWaiverProduct(null);
     setCheckingOut(product.id);
     try {
       const { data, error } = await supabase.functions.invoke("create-checkout", {
@@ -338,6 +358,32 @@ export default function StorePage() {
           </div>
         )}
       </main>
+
+      {/* Conferma acquisto con rinuncia al recesso per consegna digitale immediata */}
+      <Dialog open={!!waiverProduct} onOpenChange={(open) => !open && setWaiverProduct(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Conferma l'acquisto</DialogTitle>
+            <DialogDescription>
+              {waiverProduct?.name} — €{waiverProduct?.price.toFixed(2)}. Consegna digitale immediata.
+            </DialogDescription>
+          </DialogHeader>
+          <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer text-sm leading-snug">
+            <Checkbox
+              checked={waiverAccepted}
+              onCheckedChange={(v) => setWaiverAccepted(v === true)}
+              className="mt-0.5"
+            />
+            <span>{DIGITAL_WAIVER_LABEL}</span>
+          </label>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setWaiverProduct(null)}>Annulla</Button>
+            <Button onClick={confirmCheckout} disabled={!waiverAccepted}>
+              Vai al pagamento
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
