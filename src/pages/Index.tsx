@@ -24,6 +24,10 @@ import {
   BadgeCheck,
   FileText,
   ShieldAlert,
+  Wifi,
+  MonitorPlay,
+  Cloud,
+  GraduationCap,
 } from "lucide-react";
 import { REFUND_WINDOW } from "@/lib/refund";
 
@@ -94,6 +98,10 @@ export default function Index() {
     { name: "cat.subscriptions" as const, desc: "catdesc.subscriptions" as const, icon: Star },
     { name: "cat.games" as const, desc: "catdesc.games" as const, icon: Download },
     { name: "cat.giftcards" as const, desc: "catdesc.giftcards" as const, icon: Gift },
+    { name: "cat.topup" as const, desc: "catdesc.topup" as const, icon: Wifi },
+    { name: "cat.streaming" as const, desc: "catdesc.streaming" as const, icon: MonitorPlay },
+    { name: "cat.cloud" as const, desc: "catdesc.cloud" as const, icon: Cloud },
+    { name: "cat.courses" as const, desc: "catdesc.courses" as const, icon: GraduationCap },
   ];
 
   return (
@@ -278,7 +286,7 @@ export default function Index() {
             <p className="text-muted-foreground mt-4 text-lg">{t("categories.subtitle")}</p>
           </RevealSection>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {categoryKeys.map((c, i) => (
               <RevealSection key={c.name} delay={i * 100}>
                 <div className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card p-8 text-center hover:border-primary/30 transition-all duration-300 cursor-pointer active:scale-[0.97] h-full">
@@ -291,6 +299,9 @@ export default function Index() {
               </RevealSection>
             ))}
           </div>
+          <RevealSection className="text-center mt-8">
+            <p className="text-sm text-muted-foreground italic">{t("categories.comingSoon")}</p>
+          </RevealSection>
         </div>
       </section>
 
