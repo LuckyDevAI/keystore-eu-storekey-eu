@@ -8,6 +8,15 @@ import { ArrowLeft, Chrome, Apple } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { toast } from "sonner";
+import { dashboardPathFor, type AppRole } from "@/hooks/useUserRole";
+
+// Dopo l'accesso, ogni tipo di account va alla propria dashboard.
+const redirectToDashboard = async (navigate: (path: string) => void) => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return navigate("/login");
+  const { data } = await supabase.from("user_roles").select("role").eq("user_id", user.id);
+  navigate(dashboardPathFor((data?.map((r) => r.role) as AppRole[]) ?? []));
+};
 
 // Blocco progressivo dei tentativi di accesso falliti (anti brute force).
 const ATTEMPTS_KEY = "storekey-login-attempts";
@@ -67,7 +76,7 @@ export default function LoginPage() {
     } else {
       writeAttempts({ count: 0, lockedUntil: 0 });
       toast.success("Accesso effettuato!");
-      navigate("/dashboard");
+      await redirectToDashboard(navigate);
     }
   };
 
@@ -82,7 +91,7 @@ export default function LoginPage() {
     if (result.redirected) return;
     // Sessione già impostata dal popup OAuth
     toast.success("Accesso effettuato!");
-    navigate("/dashboard");
+    await redirectToDashboard(navigate);
   };
 
   return (
