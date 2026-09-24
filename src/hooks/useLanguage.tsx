@@ -50,9 +50,10 @@ type TranslationKey =
   | "feat.analytics" | "feat.analyticsDesc"
   | "categories.title" | "categories.subtitle" | "categories.available"
   | "cat.mobile" | "cat.licenses" | "cat.subscriptions" | "cat.games" | "cat.giftcards"
-  | "cat.topup" | "cat.streaming" | "cat.cloud" | "cat.courses"
+  | "cat.topup" | "cat.streaming" | "cat.cloud" | "cat.courses" | "cat.dlc" | "cat.credit" | "cat.dev"
   | "catdesc.mobile" | "catdesc.licenses" | "catdesc.subscriptions" | "catdesc.games" | "catdesc.giftcards"
   | "catdesc.topup" | "catdesc.streaming" | "catdesc.cloud" | "catdesc.courses"
+  | "catdesc.dlc" | "catdesc.credit" | "catdesc.dev"
   | "categories.comingSoon"
   | "vendor.title" | "vendor.desc" | "vendor.cta"
   | "vendor.earnings" | "vendor.earningsLabel"
@@ -109,6 +110,9 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.streaming": "Streaming",
     "cat.cloud": "Servizi Cloud",
     "cat.courses": "Corsi Digitali",
+    "cat.dlc": "DLC e Contenuti",
+    "cat.credit": "Crediti e Valuta Virtuale",
+    "cat.dev": "Per Sviluppatori",
     "catdesc.mobile": "App per Android e iOS, utility e produttività",
     "catdesc.licenses": "Chiavi Windows, Office, antivirus e software",
     "catdesc.subscriptions": "Streaming, VPN, musica e servizi cloud",
@@ -118,6 +122,9 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "catdesc.streaming": "Video, musica e sport in diretta",
     "catdesc.cloud": "Storage, backup e password manager",
     "catdesc.courses": "Lingue, programmazione e formazione",
+    "catdesc.dlc": "Espansioni, pacchetti e contenuti aggiuntivi",
+    "catdesc.credit": "Crediti in-game e valuta virtuale",
+    "catdesc.dev": "Strumenti, API e servizi professionali",
     "categories.comingSoon": "In arrivo: viaggi, account digitali e servizi finanziari — in fase di valutazione normativa, non ancora in vendita.",
     "vendor.title": "Sei uno sviluppatore?\nInizia a vendere oggi.",
     "vendor.desc": "Registra il tuo account venditore, carica le tue app e inizia a guadagnare. Dashboard dedicata, analytics avanzati e pagamenti rapidi.",
@@ -189,6 +196,9 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.streaming": "Streaming",
     "cat.cloud": "Cloud Services",
     "cat.courses": "Digital Courses",
+    "cat.dlc": "DLC & Add-Ons",
+    "cat.credit": "Credits & Virtual Currency",
+    "cat.dev": "For Developers",
     "catdesc.mobile": "Android and iOS apps, utilities and productivity",
     "catdesc.licenses": "Windows, Office, antivirus and software keys",
     "catdesc.subscriptions": "Streaming, VPN, music and cloud services",
@@ -198,6 +208,9 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "catdesc.streaming": "Video, music and live sports",
     "catdesc.cloud": "Storage, backup and password managers",
     "catdesc.courses": "Languages, programming and training",
+    "catdesc.dlc": "Expansions, packs and add-on content",
+    "catdesc.credit": "In-game credits and virtual currency",
+    "catdesc.dev": "Tools, APIs and professional services",
     "categories.comingSoon": "Coming soon: travel, digital accounts and financial services — under regulatory review, not yet on sale.",
     "vendor.title": "Are you a developer?\nStart selling today.",
     "vendor.desc": "Register your vendor account, upload your apps and start earning. Dedicated dashboard, advanced analytics and fast payments.",
@@ -269,6 +282,9 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "cat.streaming": "Streaming",
     "cat.cloud": "Cloud-Dienste",
     "cat.courses": "Digitale Kurse",
+    "cat.dlc": "DLC & Zusatzinhalte",
+    "cat.credit": "Guthaben & virtuelle Währung",
+    "cat.dev": "Für Entwickler",
     "catdesc.mobile": "Apps für Android und iOS, Utilities und Produktivität",
     "catdesc.licenses": "Windows-, Office-, Antivirus- und Software-Keys",
     "catdesc.subscriptions": "Streaming, VPN, Musik und Cloud-Dienste",
@@ -278,6 +294,9 @@ const translations: Record<string, Record<TranslationKey, string>> = {
     "catdesc.streaming": "Video, Musik und Live-Sport",
     "catdesc.cloud": "Speicher, Backups und Passwort-Manager",
     "catdesc.courses": "Sprachen, Programmierung und Weiterbildung",
+    "catdesc.dlc": "Erweiterungen, Pakete und Zusatzinhalte",
+    "catdesc.credit": "In-Game-Guthaben und virtuelle Währung",
+    "catdesc.dev": "Tools, APIs und professionelle Dienste",
     "categories.comingSoon": "Demnächst: Reisen, digitale Konten und Finanzdienste — in regulatorischer Prüfung, noch nicht im Verkauf.",
     "vendor.title": "Bist du Entwickler?\nFang heute an zu verkaufen.",
     "vendor.desc": "Registriere dein Verkäuferkonto, lade deine Apps hoch und verdiene. Eigenes Dashboard, erweiterte Analytics und schnelle Zahlungen.",
