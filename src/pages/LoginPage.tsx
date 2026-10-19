@@ -80,12 +80,13 @@ export default function LoginPage() {
     }
   };
 
-  const handleOAuthLogin = async (provider: "google" | "apple") => {
+  const handleOAuthLogin = async (provider: "google" | "apple" | "microsoft") => {
     const result = await lovable.auth.signInWithOAuth(provider, {
       redirect_uri: window.location.origin,
     });
     if (result.error) {
-      toast.error(provider === "google" ? "Errore accesso con Google" : "Errore accesso con Apple");
+      const label = { google: "Google", apple: "Apple", microsoft: "Microsoft" }[provider];
+      toast.error(`Errore accesso con ${label}`);
       return;
     }
     if (result.redirected) return;
@@ -123,16 +124,22 @@ export default function LoginPage() {
             <span className="bg-background px-2 text-muted-foreground">Oppure continua con</span>
           </div>
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-3 gap-2">
           <Button type="button" variant="outline" onClick={() => handleOAuthLogin("google")}>
-            <Chrome className="mr-2 h-4 w-4" /> Google
+            <Chrome className="mr-1 h-4 w-4" /> Google
           </Button>
           <Button type="button" variant="outline" onClick={() => handleOAuthLogin("apple")}>
-            <Apple className="mr-2 h-4 w-4" /> Apple
+            <Apple className="mr-1 h-4 w-4" /> Apple
+          </Button>
+          <Button type="button" variant="outline" onClick={() => handleOAuthLogin("microsoft")}>
+            <svg className="mr-1 h-4 w-4" viewBox="0 0 23 23" aria-hidden="true">
+              <path fill="currentColor" d="M1 1h10v10H1zM12 1h10v10H12zM1 12h10v10H1zM12 12h10v10H12z" />
+            </svg>
+            Microsoft
           </Button>
         </div>
         <p className="text-sm text-muted-foreground mt-6 text-center">
-          Nuovo cliente? Continua con Google o Apple: l'account viene creato in automatico.
+          Nuovo cliente? Continua con Google, Apple o Microsoft: l'account viene creato in automatico.
         </p>
         <p className="text-sm text-muted-foreground mt-3 text-center">
           Sei un venditore?{" "}
