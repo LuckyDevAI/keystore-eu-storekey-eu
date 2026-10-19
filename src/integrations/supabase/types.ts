@@ -44,6 +44,42 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_customers: {
+        Row: {
+          created_at: string
+          stripe_customer_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          stripe_customer_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          stripe_customer_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      billing_events: {
+        Row: {
+          event_id: string
+          event_type: string
+          processed_at: string
+        }
+        Insert: {
+          event_id: string
+          event_type: string
+          processed_at?: string
+        }
+        Update: {
+          event_id?: string
+          event_type?: string
+          processed_at?: string
+        }
+        Relationships: []
+      }
       blocked_accounts: {
         Row: {
           blocked_at: string
@@ -228,6 +264,7 @@ export type Database = {
           product_id: string
           reactivated_at: string | null
           status: string
+          subscription_id: string | null
           suspended_at: string | null
           updated_at: string
           vendor_id: string
@@ -248,6 +285,7 @@ export type Database = {
           product_id: string
           reactivated_at?: string | null
           status?: string
+          subscription_id?: string | null
           suspended_at?: string | null
           updated_at?: string
           vendor_id: string
@@ -268,6 +306,7 @@ export type Database = {
           product_id?: string
           reactivated_at?: string | null
           status?: string
+          subscription_id?: string | null
           suspended_at?: string | null
           updated_at?: string
           vendor_id?: string
@@ -285,6 +324,13 @@ export type Database = {
             columns: ["product_id"]
             isOneToOne: false
             referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "licenses_subscription_id_fkey"
+            columns: ["subscription_id"]
+            isOneToOne: true
+            referencedRelation: "subscriptions"
             referencedColumns: ["id"]
           },
         ]
@@ -363,9 +409,11 @@ export type Database = {
           payout_status: string
           product_id: string
           status: string
+          stripe_invoice_id: string | null
           stripe_payment_intent_id: string | null
           stripe_session_id: string | null
           stripe_transfer_id: string | null
+          subscription_id: string | null
           vendor_id: string
         }
         Insert: {
@@ -382,9 +430,11 @@ export type Database = {
           payout_status?: string
           product_id: string
           status?: string
+          stripe_invoice_id?: string | null
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
           stripe_transfer_id?: string | null
+          subscription_id?: string | null
           vendor_id: string
         }
         Update: {
@@ -401,9 +451,11 @@ export type Database = {
           payout_status?: string
           product_id?: string
           status?: string
+          stripe_invoice_id?: string | null
           stripe_payment_intent_id?: string | null
           stripe_session_id?: string | null
           stripe_transfer_id?: string | null
+          subscription_id?: string | null
           vendor_id?: string
         }
         Relationships: [
@@ -414,14 +466,27 @@ export type Database = {
             referencedRelation: "products"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "orders_subscription_fk"
+            columns: ["subscription_id"]
+            isOneToOne: false
+            referencedRelation: "subscriptions"
+            referencedColumns: ["id"]
+          },
         ]
       }
       products: {
         Row: {
+          activation_instructions: string | null
+          activation_url: string | null
+          billing_approved: boolean
+          billing_interval: string | null
+          billing_model: string
           category: string
           category_id: string | null
           created_at: string
           currency: string
+          delivery_type: string
           description: string | null
           download_count: number | null
           file_scan_status: string | null
@@ -434,15 +499,22 @@ export type Database = {
           rating: number | null
           screenshots: string[] | null
           status: string
+          stripe_price_id: string | null
           updated_at: string
           vendor_id: string
           version: string | null
         }
         Insert: {
+          activation_instructions?: string | null
+          activation_url?: string | null
+          billing_approved?: boolean
+          billing_interval?: string | null
+          billing_model?: string
           category?: string
           category_id?: string | null
           created_at?: string
           currency?: string
+          delivery_type?: string
           description?: string | null
           download_count?: number | null
           file_scan_status?: string | null
@@ -455,15 +527,22 @@ export type Database = {
           rating?: number | null
           screenshots?: string[] | null
           status?: string
+          stripe_price_id?: string | null
           updated_at?: string
           vendor_id: string
           version?: string | null
         }
         Update: {
+          activation_instructions?: string | null
+          activation_url?: string | null
+          billing_approved?: boolean
+          billing_interval?: string | null
+          billing_model?: string
           category?: string
           category_id?: string | null
           created_at?: string
           currency?: string
+          delivery_type?: string
           description?: string | null
           download_count?: number | null
           file_scan_status?: string | null
@@ -476,6 +555,7 @@ export type Database = {
           rating?: number | null
           screenshots?: string[] | null
           status?: string
+          stripe_price_id?: string | null
           updated_at?: string
           vendor_id?: string
           version?: string | null
@@ -525,6 +605,62 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      subscriptions: {
+        Row: {
+          buyer_id: string
+          cancel_at_period_end: boolean
+          commission_rate: number
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          id: string
+          product_id: string
+          status: string
+          stripe_customer_id: string
+          stripe_session_id: string | null
+          stripe_subscription_id: string
+          vendor_id: string
+        }
+        Insert: {
+          buyer_id: string
+          cancel_at_period_end?: boolean
+          commission_rate?: number
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          product_id: string
+          status?: string
+          stripe_customer_id: string
+          stripe_session_id?: string | null
+          stripe_subscription_id: string
+          vendor_id: string
+        }
+        Update: {
+          buyer_id?: string
+          cancel_at_period_end?: boolean
+          commission_rate?: number
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          id?: string
+          product_id?: string
+          status?: string
+          stripe_customer_id?: string
+          stripe_session_id?: string | null
+          stripe_subscription_id?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       support_chat_messages: {
         Row: {
@@ -652,6 +788,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_subscription_invoice: {
+        Args: {
+          p_amount_cents: number
+          p_end: string
+          p_invoice_id: string
+          p_paid_at: string
+          p_payment_intent: string
+          p_start: string
+          p_subscription_id: string
+        }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
