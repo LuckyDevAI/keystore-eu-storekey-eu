@@ -184,7 +184,7 @@ export async function issueClaimToken(
 }
 
 /** Ricevuta d'acquisto (senza chiave). Idempotente per ordine; un errore non blocca l'ordine. */
-async function sendReceipt(
+export async function sendReceipt(
   supabaseAdmin: SupabaseClient,
   session: Stripe.Checkout.Session,
   orderId: string,

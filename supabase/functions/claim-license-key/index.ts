@@ -2,12 +2,7 @@
 // La chiave non è mai leggibile dal client prima del riscatto.
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -90,20 +85,22 @@ serve(async (req) => {
 
     const { data: license } = await supabaseAdmin
       .from("licenses")
-      .select("id, license_key, product_id, status")
+      .select("id, license_key, product_id, status, expires_at, billing_blocked")
       .eq("id", claim.license_id)
       .maybeSingle();
 
     if (!license) return json({ error: "Licenza non trovata" }, 404);
+    if (license.status !== "active" || license.billing_blocked || (license.expires_at && new Date(license.expires_at).getTime() <= Date.now())) return json({ error: "Licenza non attiva: controlla il pagamento o contatta l'assistenza" }, 403);
 
     // Consuma il token (monouso) e registra il ritiro.
-    const { error: burnError } = await supabaseAdmin
+    const { data: burned, error: burnError } = await supabaseAdmin
       .from("license_claim_tokens")
       .update({ used_at: new Date().toISOString() })
       .eq("id", claim.id)
-      .is("used_at", null);
+      .is("used_at", null).select("id").maybeSingle();
 
     if (burnError) return json({ error: "Ritiro non completato" }, 500);
+    if (!burned) return json({ error: "Questo link è già stato usato" }, 410);
 
     await supabaseAdmin.from("license_activity").insert({
       license_id: license.id,

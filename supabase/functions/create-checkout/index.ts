@@ -1,12 +1,8 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
-
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
+import { checkoutBody, subscriptionCheckout, trustedOrigin } from "../_shared/billing.ts";
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -20,7 +16,7 @@ serve(async (req) => {
     );
 
     // Verify user auth
-    const authHeader = req.headers.get("Authorization")!;
+    const authHeader = req.headers.get("Authorization") ?? "";
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: authError } = await supabaseClient.auth.getUser(token);
     if (authError || !user) {
@@ -30,13 +26,15 @@ serve(async (req) => {
       });
     }
 
-    const { product_id } = await req.json();
-    if (!product_id) {
-      return new Response(JSON.stringify({ error: "product_id obbligatorio" }), {
+    const parsed = checkoutBody.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) {
+      return new Response(JSON.stringify({ error: "Prodotto valido e consenso alla consegna digitale obbligatori" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const { product_id } = parsed.data;
+    const origin = trustedOrigin(req);
 
     // Use service role to read product and vendor info
     const supabaseAdmin = createClient(
@@ -58,8 +56,11 @@ serve(async (req) => {
       .select("id", { count: "exact", head: true })
       .eq("buyer_id", user.id)
       .gte("created_at", new Date(now - 24 * 60 * 60 * 1000).toISOString());
+    const { count: subRecent, error: subLimitError } = await supabaseAdmin.from("audit_log").select("id", { count: "exact", head: true }).eq("actor_id", user.id).eq("action", "subscription_checkout").gte("created_at", new Date(now - 10 * 60 * 1000).toISOString());
+    const { count: subDaily } = await supabaseAdmin.from("audit_log").select("id", { count: "exact", head: true }).eq("actor_id", user.id).eq("action", "subscription_checkout").gte("created_at", new Date(now - 24 * 60 * 60 * 1000).toISOString());
+    if (subLimitError) throw subLimitError;
 
-    if ((recentCount ?? 0) >= 5 || (dailyCount ?? 0) >= 15) {
+    if ((recentCount ?? 0) + (subRecent ?? 0) >= 5 || (dailyCount ?? 0) + (subDaily ?? 0) >= 15) {
       console.warn("[CHECKOUT] Velocity limit raggiunto per l'utente", user.id);
       return new Response(
         JSON.stringify({
@@ -108,6 +109,10 @@ serve(async (req) => {
     const amountCents = Math.round(product.price * 100);
     const commissionRate = vendorProfile?.commission_rate ?? 0.10;
     const platformFee = Math.round(amountCents * commissionRate);
+    if (product.billing_model === "subscription") {
+      const session = await subscriptionCheckout(stripe, supabaseAdmin, product, user, commissionRate, origin);
+      return new Response(JSON.stringify({ session_id: session.id, checkout_url: session.url }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
 
     // Build checkout session config
     const sessionConfig: Stripe.Checkout.SessionCreateParams = {
@@ -133,12 +138,13 @@ serve(async (req) => {
           quantity: 1,
         },
       ],
-      success_url: `${req.headers.get("origin")}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${req.headers.get("origin")}/store`,
+      success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${origin}/store`,
       metadata: {
         product_id: product.id,
         vendor_id: product.vendor_id,
         buyer_id: user.id,
+        digital_waiver: "true",
       },
     };
 
@@ -148,11 +154,11 @@ serve(async (req) => {
       vendorProfile?.stripe_account_id && vendorProfile?.stripe_onboarding_complete
     );
 
-    if (connectReady) {
+    if (connectReady && vendorProfile?.stripe_account_id) {
       sessionConfig.payment_intent_data = {
         application_fee_amount: platformFee,
         transfer_data: {
-          destination: vendorProfile!.stripe_account_id!,
+          destination: vendorProfile.stripe_account_id,
         },
         metadata: {
           product_id: product.id,
