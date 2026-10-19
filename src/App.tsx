@@ -14,6 +14,7 @@ import RegisterPage from "./pages/RegisterPage";
 import VendorDashboard from "./pages/VendorDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import MyLicensesPage from "./pages/MyLicensesPage";
+import AccountPage from "./pages/AccountPage";
 import VendorLicensesPage from "./pages/VendorLicensesPage";
 import CheckoutSuccessPage from "./pages/CheckoutSuccessPage";
 import ClaimKeyPage from "./pages/ClaimKeyPage";
@@ -56,6 +57,7 @@ const App = () => (
                 <Route path="/dashboard" element={<ProtectedRoute roles={["vendor", "admin", "manager"]}><VendorDashboard /></ProtectedRoute>} />
                 <Route path="/dashboard/licenses" element={<ProtectedRoute roles={["vendor", "admin", "manager"]}><VendorLicensesPage /></ProtectedRoute>} />
                 <Route path="/my-licenses" element={<ProtectedRoute><MyLicensesPage /></ProtectedRoute>} />
+                <Route path="/account" element={<ProtectedRoute><AccountPage /></ProtectedRoute>} />
                 <Route path="/checkout/success" element={<ProtectedRoute><CheckoutSuccessPage /></ProtectedRoute>} />
                 <Route path="/ritira" element={<ProtectedRoute><ClaimKeyPage /></ProtectedRoute>} />
                 <Route path="/admin" element={<ProtectedRoute><AdminDashboard /></ProtectedRoute>} />

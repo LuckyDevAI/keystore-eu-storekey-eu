@@ -44,7 +44,7 @@ export default function Footer() {
             <div>
               <p className="font-semibold mb-3">Clienti</p>
               <ul className="space-y-2 text-muted-foreground">
-                <li><Link to="/my-licenses" className="hover:text-foreground transition-colors">Dashboard</Link></li>
+                <li><Link to="/account" className="hover:text-foreground transition-colors">Dashboard</Link></li>
                 <li><Link to="/info" className="hover:text-foreground transition-colors">Informazioni</Link></li>
                 <li><Link to="/assistente" className="hover:text-foreground transition-colors">Assistente chat</Link></li>
                 <li><Link to="/supporto" className="hover:text-foreground transition-colors">Supporto</Link></li>
