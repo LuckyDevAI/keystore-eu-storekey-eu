@@ -1,7 +1,7 @@
 // Ripristino di un acquisto fatto con un altro account StoreKey.
 // Richiede codice ordine + email dell'account originale; trasferisce ordine e licenze.
 // Abbonamenti esclusi: il cliente Stripe resta legato all'account che ha pagato.
-import { createClient } from "npm:@supabase/supabase-js@2.57.2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 import { z } from "npm:zod@3.23.8";
 
