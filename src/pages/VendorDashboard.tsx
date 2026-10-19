@@ -27,11 +27,18 @@ import { Progress } from "@/components/ui/progress";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { productSchema } from "@/lib/validation";
+import { billingSuffix } from "@/lib/billing";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from "recharts";
 
 type Product = {
+  delivery_type: string;
+  billing_model: string;
+  billing_interval: string | null;
+  activation_url: string | null;
+  activation_instructions: string | null;
+  billing_approved: boolean;
   id: string;
   name: string;
   description: string | null;
@@ -88,6 +95,11 @@ export default function VendorDashboard() {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("app");
   const [price, setPrice] = useState("");
+  const [deliveryType, setDeliveryType] = useState<"file" | "saas">("file");
+  const [billingModel, setBillingModel] = useState<"one_time" | "subscription">("one_time");
+  const [billingInterval, setBillingInterval] = useState<"month" | "year">("month");
+  const [activationUrl, setActivationUrl] = useState("");
+  const [activationInstructions, setActivationInstructions] = useState("");
   const [platforms, setPlatforms] = useState<string[]>(["android", "ios"]);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isBlocked, setIsBlocked] = useState(false);
@@ -169,6 +181,8 @@ export default function VendorDashboard() {
   };
 
   const resetForm = () => {
+    setDeliveryType("file"); setBillingModel("one_time"); setBillingInterval("month");
+    setActivationUrl(""); setActivationInstructions("");
     setName("");
     setDescription("");
     setCategory("app");
@@ -189,6 +203,11 @@ export default function VendorDashboard() {
     });
 
   const openEdit = (p: Product) => {
+    setDeliveryType(p.delivery_type === "saas" ? "saas" : "file");
+    setBillingModel(p.billing_model === "subscription" ? "subscription" : "one_time");
+    setBillingInterval(p.billing_interval === "year" ? "year" : "month");
+    setActivationUrl(p.activation_url ?? ""); setActivationInstructions(p.activation_instructions ?? "");
+    setSelectedFile(null);
     setEditingProduct(p);
     setName(p.name);
     setDescription(p.description || "");
@@ -202,7 +221,7 @@ export default function VendorDashboard() {
     e.preventDefault();
     if (!user) return;
 
-    const parsed = productSchema.safeParse({ name, description, category, price, platforms });
+    const parsed = productSchema.safeParse({ name, description, category, price, platforms, deliveryType, billingModel, billingInterval, activationUrl, activationInstructions });
     if (!parsed.success) {
       const fieldErrors: Record<string, string> = {};
       for (const issue of parsed.error.issues) {
@@ -223,6 +242,11 @@ export default function VendorDashboard() {
       price: parseFloat(parsed.data.price),
       platform: parsed.data.platforms,
       vendor_id: user.id,
+      delivery_type: parsed.data.deliveryType,
+      billing_model: parsed.data.billingModel,
+      billing_interval: parsed.data.billingModel === "subscription" ? parsed.data.billingInterval : null,
+      activation_url: parsed.data.deliveryType === "saas" ? parsed.data.activationUrl : null,
+      activation_instructions: parsed.data.deliveryType === "saas" ? parsed.data.activationInstructions : null,
     };
 
     let productId = editingProduct?.id;
@@ -246,7 +270,7 @@ export default function VendorDashboard() {
     }
 
     // Upload file and scan if selected
-    if (selectedFile && productId && user) {
+    if (deliveryType === "file" && selectedFile && productId && user) {
       await uploadAndScan(selectedFile, productId, user.id);
     }
 
@@ -378,7 +402,7 @@ export default function VendorDashboard() {
                 <Plus className="mr-2 h-4 w-4" /> Nuovo prodotto
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-md">
+            <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle>{editingProduct ? "Modifica prodotto" : "Nuovo prodotto"}</DialogTitle>
               </DialogHeader>
@@ -419,10 +443,33 @@ export default function VendorDashboard() {
                   <Input type="number" step="0.01" min="0.01" max="10000" placeholder="Prezzo (EUR)" value={price} onChange={(e) => { setPrice(e.target.value); clearError("price"); }} required />
                   {errors.price && <p className="mt-1 text-xs text-destructive">{errors.price}</p>}
                 </div>
+                <fieldset className="space-y-3">
+                  <legend className="text-sm font-medium mb-2">Consegna</legend>
+                  <div className="flex gap-2">
+                    <Button type="button" variant={deliveryType === "file" ? "default" : "outline"} onClick={() => { setDeliveryType("file"); setBillingModel("one_time"); }}>File / Software</Button>
+                    <Button type="button" variant={deliveryType === "saas" ? "default" : "outline"} onClick={() => { setDeliveryType("saas"); setSelectedFile(null); }}>SaaS</Button>
+                  </div>
+                  {deliveryType === "saas" && <>
+                    <label className="block text-sm">Modello di prezzo
+                      <select aria-label="Modello di prezzo" value={billingModel} onChange={e => setBillingModel(e.target.value === "subscription" ? "subscription" : "one_time")} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3">
+                        <option value="one_time">Acquisto singolo</option><option value="subscription">Abbonamento</option>
+                      </select>
+                    </label>
+                    {billingModel === "subscription" && <label className="block text-sm">Periodicità
+                      <select aria-label="Periodicità" value={billingInterval} onChange={e => setBillingInterval(e.target.value === "year" ? "year" : "month")} className="mt-1 h-10 w-full rounded-md border border-input bg-background px-3">
+                        <option value="month">Mensile</option><option value="year">Annuale</option>
+                      </select>
+                    </label>}
+                    <Input aria-label="URL HTTPS di attivazione" type="url" placeholder="URL HTTPS di attivazione" value={activationUrl} maxLength={2048} onChange={e => { setActivationUrl(e.target.value); clearError("activationUrl"); }} required />
+                    {errors.activationUrl && <p className="text-xs text-destructive">{errors.activationUrl}</p>}
+                    <textarea aria-label="Istruzioni di attivazione" placeholder="Istruzioni di attivazione" value={activationInstructions} maxLength={2000} onChange={e => setActivationInstructions(e.target.value)} className="min-h-[80px] w-full rounded-md border border-input bg-background p-3 text-sm" />
+                    <p className="text-xs text-muted-foreground">Chiave StoreKey individuale per acquisto. Nessuna chiave master o credenziale API. L'attivazione del servizio esterno richiede la procedura del venditore. Pubblicazione dopo approvazione dello staff.</p>
+                  </>}
+                </fieldset>
                 <div>
                   <p className="text-sm font-medium mb-2">Piattaforme</p>
                   <div className="flex flex-wrap gap-2">
-                    {["android", "ios", "windows", "macos"].map((p) => (
+                    {["android", "ios", "windows", "macos", "web"].map((p) => (
                       <button
                         key={p}
                         type="button"
@@ -440,7 +487,7 @@ export default function VendorDashboard() {
                   {errors.platforms && <p className="mt-1 text-xs text-destructive">{errors.platforms}</p>}
                 </div>
                 {/* File upload */}
-                <div>
+                {deliveryType === "file" && <div>
                   <p className="text-sm font-medium mb-2">File applicazione</p>
                   <div className="flex items-center gap-2">
                     <label className="flex-1 flex items-center gap-2 px-3 py-2 rounded-md border border-input bg-background text-sm cursor-pointer hover:border-primary/50 transition-colors">
@@ -477,7 +524,7 @@ export default function VendorDashboard() {
                       <p className="text-xs font-semibold">Malware rilevato! Account bloccato.</p>
                     </div>
                   )}
-                </div>
+                </div>}
                 <Button type="submit" className="w-full" disabled={isBlocked || scanStatus === "scanning"}>
                   {scanStatus === "scanning" ? (
                     <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Scansione...</>
@@ -607,14 +654,14 @@ export default function VendorDashboard() {
                             {CATEGORIES.find((c) => c.value === p.category)?.label || p.category}
                           </Badge>
                         </TableCell>
-                        <TableCell className="tabular-nums">€{p.price.toFixed(2)}</TableCell>
+                        <TableCell className="tabular-nums">€{p.price.toFixed(2)}{billingSuffix(p)}<p className="text-xs text-muted-foreground">{p.delivery_type === "saas" ? "SaaS" : "File"}</p></TableCell>
                         <TableCell>
                           <Badge
                             variant={p.status === "published" ? "default" : "secondary"}
                             className="text-xs cursor-pointer"
-                            onClick={() => handlePublish(p.id, p.status)}
+                            onClick={() => { if (p.delivery_type === "saas" && !p.billing_approved) { toast.info("In attesa di approvazione dello staff"); return; } handlePublish(p.id, p.status); }}
                           >
-                            {p.status === "published" ? "Pubblicato" : "Bozza"}
+                            {p.status === "published" ? "Pubblicato" : p.delivery_type === "saas" && !p.billing_approved ? "In revisione" : "Bozza"}
                           </Badge>
                         </TableCell>
                         <TableCell>

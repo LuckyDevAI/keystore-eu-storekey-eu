@@ -19,8 +19,13 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
+import SubscriptionDetails from "@/components/SubscriptionDetails";
+import { effectiveLicenseStatus } from "@/lib/billing";
+import type { Tables } from "@/integrations/supabase/types";
 
 type License = {
+  subscription_id: string | null;
+  billing_blocked: boolean;
   id: string;
   license_key: string;
   license_type: string;
@@ -40,6 +45,9 @@ type License = {
 };
 
 type Product = {
+  activation_url: string | null;
+  activation_instructions: string | null;
+  delivery_type: string;
   id: string;
   name: string;
   category: string;
@@ -80,9 +88,15 @@ export default function MyLicensesPage() {
   const [selectedLicense, setSelectedLicense] = useState<License | null>(null);
   const [activityLog, setActivityLog] = useState<ActivityLog[]>([]);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [subscriptions, setSubscriptions] = useState<Record<string, Tables<"subscriptions">>>({});
 
   useEffect(() => {
-    if (user) fetchLicenses();
+    if (!user) return;
+    fetchLicenses();
+    const interval = window.setInterval(fetchLicenses, 60_000);
+    const refresh = () => fetchLicenses();
+    window.addEventListener("focus", refresh);
+    return () => { window.clearInterval(interval); window.removeEventListener("focus", refresh); };
   }, [user]);
 
   const fetchLicenses = async () => {
@@ -99,15 +113,17 @@ export default function MyLicensesPage() {
       return;
     }
 
-    const licenseList = data || [];
+    const licenseList = (data || []).map(l => ({ ...l, status: effectiveLicenseStatus(l) }));
     setLicenses(licenseList);
+    const { data: subs } = await supabase.from("subscriptions").select("*").eq("buyer_id", user.id);
+    setSubscriptions(Object.fromEntries((subs ?? []).map(s => [s.id, s])));
 
     // Fetch product names
     const productIds = [...new Set(licenseList.map((l) => l.product_id))];
     if (productIds.length > 0) {
       const { data: prods } = await supabase
         .from("products")
-        .select("id, name, category, icon_url")
+        .select("id, name, category, icon_url, delivery_type, activation_url, activation_instructions")
         .in("id", productIds);
       const map: Record<string, Product> = {};
       prods?.forEach((p) => { map[p.id] = p; });
@@ -132,6 +148,7 @@ export default function MyLicensesPage() {
 
   const handleRestore = async (license: License) => {
     if (!user) return;
+    if (license.subscription_id) { toast.error("Contatta l'assistenza per le licenze sospese"); return; }
     setActionLoading(license.id);
 
     const { error } = await supabase
@@ -164,18 +181,14 @@ export default function MyLicensesPage() {
 
   const handleReactivate = async (license: License) => {
     if (!user) return;
+    if (license.license_type === "subscription") { toast.info("Gestisci il pagamento dell'abbonamento: la scadenza viene aggiornata solo dopo il pagamento"); return; }
     setActionLoading(license.id);
-
-    const newExpiry = license.license_type === "subscription"
-      ? new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
-      : null;
 
     const { error } = await supabase
       .from("licenses")
       .update({
         status: "active",
         reactivated_at: new Date().toISOString(),
-        expires_at: newExpiry,
         suspended_at: null,
       })
       .eq("id", license.id);
@@ -187,13 +200,9 @@ export default function MyLicensesPage() {
         license_id: license.id,
         action: "reactivated",
         performed_by: user.id,
-        notes: license.license_type === "subscription"
-          ? "Abbonamento riattivato per 30 giorni"
-          : "Licenza riattivata",
+        notes: "Licenza riattivata",
       });
-      toast.success(license.license_type === "subscription"
-        ? "Abbonamento riattivato per 30 giorni!"
-        : "Licenza riattivata!");
+      toast.success("Licenza riattivata!");
       fetchLicenses();
       if (selectedLicense?.id === license.id) {
         fetchActivity(license.id);
@@ -311,8 +320,8 @@ export default function MyLicensesPage() {
                   const product = products[l.product_id];
                   const statusConf = STATUS_CONFIG[l.status] || STATUS_CONFIG.active;
                   const StatusIcon = statusConf.icon;
-                  const canRestore = l.status === "suspended";
-                  const canReactivate = l.status === "expired" || l.status === "revoked";
+                  const canRestore = !l.subscription_id && l.status === "suspended";
+                  const canReactivate = l.license_type !== "subscription" && (l.status === "expired" || l.status === "revoked");
 
                   return (
                     <TableRow key={l.id}>
@@ -407,8 +416,8 @@ export default function MyLicensesPage() {
           {selectedLicense && (() => {
             const statusConf = STATUS_CONFIG[selectedLicense.status] || STATUS_CONFIG.active;
             const StatusIcon = statusConf.icon;
-            const canRestore = selectedLicense.status === "suspended";
-            const canReactivate = selectedLicense.status === "expired" || selectedLicense.status === "revoked";
+            const canRestore = !selectedLicense.subscription_id && selectedLicense.status === "suspended";
+            const canReactivate = selectedLicense.license_type !== "subscription" && (selectedLicense.status === "expired" || selectedLicense.status === "revoked");
 
             return (
               <div className="space-y-5 mt-2">
@@ -467,6 +476,12 @@ export default function MyLicensesPage() {
                   </div>
                 </div>
 
+                {selectedLicense.subscription_id && subscriptions[selectedLicense.subscription_id] && <SubscriptionDetails subscription={subscriptions[selectedLicense.subscription_id]} />}
+                {selectedLicense.status === "active" && products[selectedLicense.product_id]?.delivery_type === "saas" && <section className="space-y-2 border-t border-border pt-4 text-sm">
+                  <p className="font-medium">Attivazione del servizio</p>
+                  <Button asChild variant="outline"><a href={products[selectedLicense.product_id]?.activation_url ?? undefined} target="_blank" rel="noopener noreferrer">Apri il servizio</a></Button>
+                  <p className="whitespace-pre-wrap">{products[selectedLicense.product_id]?.activation_instructions}</p>
+                </section>}
                 {/* Devices */}
                 {selectedLicense.device_ids && selectedLicense.device_ids.length > 0 && (
                   <div>

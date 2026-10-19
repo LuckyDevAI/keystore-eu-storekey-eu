@@ -20,8 +20,12 @@ import {
   CreditCard, Smartphone, Shield, Package,
 } from "lucide-react";
 import { toast } from "sonner";
+import { billingSuffix } from "@/lib/billing";
 
 type Product = {
+  delivery_type?: string;
+  billing_model?: string;
+  billing_interval?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -123,7 +127,7 @@ export default function StorePage() {
     setCheckingOut(product.id);
     try {
       const { data, error } = await supabase.functions.invoke("create-checkout", {
-        body: { product_id: product.id },
+        body: { product_id: product.id, digital_waiver: true },
       });
 
       if (error) throw error;
@@ -341,6 +345,7 @@ export default function StorePage() {
                 <CardFooter className="pt-0 flex items-center justify-between">
                   <span className="text-lg font-bold">
                     €{product.price.toFixed(2)}
+                    <span className="text-xs font-normal">{billingSuffix(product)}</span>
                   </span>
                   <Button
                     size="sm"
@@ -352,7 +357,7 @@ export default function StorePage() {
                     ) : (
                       <>
                         <ShoppingCart className="mr-1.5 h-3.5 w-3.5" />
-                        Acquista
+                        {product.billing_model === "subscription" ? "Abbonati" : "Acquista"}
                       </>
                     )}
                   </Button>
@@ -369,7 +374,8 @@ export default function StorePage() {
           <DialogHeader>
             <DialogTitle>Conferma l'acquisto</DialogTitle>
             <DialogDescription>
-              {waiverProduct?.name} — €{waiverProduct?.price.toFixed(2)}. Consegna digitale immediata.
+              {waiverProduct?.name} — €{waiverProduct?.price.toFixed(2)}{billingSuffix(waiverProduct ?? undefined)}. Consegna digitale immediata.
+              {waiverProduct?.billing_model === "subscription" && " Rinnovo automatico; disdetta alla fine del periodo pagato dalle tue licenze."}
             </DialogDescription>
           </DialogHeader>
           <label className="flex items-start gap-3 rounded-md border border-border p-3 cursor-pointer text-sm leading-snug">
