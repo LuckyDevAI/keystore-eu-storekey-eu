@@ -27,6 +27,23 @@ export const productSchema = z.object({
   platforms: z
     .array(z.string())
     .min(1, "Seleziona almeno una piattaforma"),
+  deliveryType: z.enum(["file", "saas"]).default("file"),
+  billingModel: z.enum(["one_time", "subscription"]).default("one_time"),
+  billingInterval: z.enum(["month", "year"]).default("month"),
+  activationUrl: z.string().trim().max(2048).default(""),
+  activationInstructions: z.string().trim().max(2000).default(""),
+}).superRefine((value, ctx) => {
+  if (value.billingModel === "subscription" && value.deliveryType !== "saas") {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["billingModel"], message: "Gli abbonamenti richiedono la consegna SaaS" });
+  }
+  if (value.deliveryType === "saas") {
+    try {
+      const url = new URL(value.activationUrl);
+      if (url.protocol !== "https:" || url.username || url.password) throw new Error();
+    } catch {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["activationUrl"], message: "Inserisci un collegamento HTTPS senza credenziali" });
+    }
+  }
 });
 
 export type ProductFormValues = z.infer<typeof productSchema>;

@@ -47,6 +47,11 @@ type UserRole = {
 };
 
 type Product = {
+  delivery_type?: string;
+  billing_model?: string;
+  billing_interval?: string | null;
+  activation_url?: string | null;
+  activation_instructions?: string | null;
   id: string;
   name: string;
   description: string | null;
@@ -480,7 +485,7 @@ export default function AdminDashboard() {
                         <TableCell>
                           <Badge variant="outline" className="text-xs">{p.category}</Badge>
                         </TableCell>
-                        <TableCell className="tabular-nums">€{p.price.toFixed(2)}</TableCell>
+                        <TableCell className="tabular-nums">€{p.price.toFixed(2)}{p.billing_model === "subscription" ? p.billing_interval === "year" ? " / anno" : " / mese" : ""}<p className="text-xs text-muted-foreground">{p.delivery_type === "saas" ? "SaaS" : "File"}</p></TableCell>
                         <TableCell>
                           <div className="flex gap-1">
                             {p.platform?.map((pl) => (
@@ -812,7 +817,7 @@ export default function AdminDashboard() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Prezzo</p>
-                  <p className="text-sm mt-1 tabular-nums">€{selectedProduct.price.toFixed(2)}</p>
+                  <p className="text-sm mt-1 tabular-nums">€{selectedProduct.price.toFixed(2)}{selectedProduct.billing_model === "subscription" ? selectedProduct.billing_interval === "year" ? " / anno" : " / mese" : ""}</p>
                 </div>
                 <div>
                   <p className="text-sm font-medium text-muted-foreground">Piattaforme</p>
@@ -827,6 +832,11 @@ export default function AdminDashboard() {
                   <p className="text-sm mt-1">{new Date(selectedProduct.created_at).toLocaleDateString("it-IT")}</p>
                 </div>
               </div>
+              {selectedProduct.delivery_type === "saas" && <section className="space-y-2 text-sm border-t border-border pt-3">
+                <p className="font-medium">Attivazione SaaS</p>
+                <p className="break-all">{selectedProduct.activation_url}</p>
+                <p className="whitespace-pre-wrap">{selectedProduct.activation_instructions}</p>
+              </section>}
               <div className="flex gap-3 pt-4">
                 <Button className="flex-1 bg-green-600 hover:bg-green-700" onClick={() => handleApprove(selectedProduct.id)}>
                   <CheckCircle className="mr-2 h-4 w-4" /> Approva

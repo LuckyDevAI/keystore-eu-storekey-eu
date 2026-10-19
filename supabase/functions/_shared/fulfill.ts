@@ -137,7 +137,7 @@ export async function fulfillSession(
  * La chiave non viene mai esposta al client prima del riscatto del token.
  * Se esiste già un token valido e non usato, lo riutilizza.
  */
-async function issueClaimToken(
+export async function issueClaimToken(
   supabaseAdmin: SupabaseClient,
   orderId: string,
   buyerId: string,
@@ -184,7 +184,7 @@ async function issueClaimToken(
 }
 
 /** Ricevuta d'acquisto (senza chiave). Idempotente per ordine; un errore non blocca l'ordine. */
-async function sendReceipt(
+export async function sendReceipt(
   supabaseAdmin: SupabaseClient,
   session: Stripe.Checkout.Session,
   orderId: string,

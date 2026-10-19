@@ -76,6 +76,7 @@ export default function VendorLicensesPage() {
 
   const updateStatus = async (license: License, newStatus: string, action: string, note: string) => {
     if (!user) return;
+    if (license.license_type === "subscription" && newStatus === "active" && license.expires_at && new Date(license.expires_at).getTime() <= Date.now()) { toast.error("Il rinnovo richiede un pagamento confermato"); return; }
     setActionLoading(license.id);
 
     const updates: TablesUpdate<"licenses"> = { status: newStatus };
@@ -83,9 +84,6 @@ export default function VendorLicensesPage() {
     if (newStatus === "active") {
       updates.reactivated_at = new Date().toISOString();
       updates.suspended_at = null;
-      if (license.license_type === "subscription") {
-        updates.expires_at = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-      }
     }
 
     const { error } = await supabase.from("licenses").update(updates).eq("id", license.id);
