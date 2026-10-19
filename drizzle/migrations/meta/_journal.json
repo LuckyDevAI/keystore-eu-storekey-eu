@@ -15,6 +15,13 @@
       "when": 1792394987528,
       "tag": "0001_saas_recurring_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1792395216049,
+      "tag": "0002_billing_access_and_reversal_guards",
+      "breakpoints": true
     }
   ]
 }

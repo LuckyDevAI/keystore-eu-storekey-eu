@@ -44,6 +44,24 @@ export type Database = {
         }
         Relationships: []
       }
+      billing_charge_states: {
+        Row: {
+          payment_intent_id: string
+          reversal_status: string | null
+          updated_at: string
+        }
+        Insert: {
+          payment_intent_id: string
+          reversal_status?: string | null
+          updated_at?: string
+        }
+        Update: {
+          payment_intent_id?: string
+          reversal_status?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       billing_customers: {
         Row: {
           created_at: string
@@ -250,6 +268,7 @@ export type Database = {
       licenses: {
         Row: {
           activated_at: string | null
+          billing_blocked: boolean
           buyer_id: string
           created_at: string
           current_activations: number | null
@@ -271,6 +290,7 @@ export type Database = {
         }
         Insert: {
           activated_at?: string | null
+          billing_blocked?: boolean
           buyer_id: string
           created_at?: string
           current_activations?: number | null
@@ -292,6 +312,7 @@ export type Database = {
         }
         Update: {
           activated_at?: string | null
+          billing_blocked?: boolean
           buyer_id?: string
           created_at?: string
           current_activations?: number | null
@@ -397,6 +418,8 @@ export type Database = {
       orders: {
         Row: {
           amount: number
+          billing_period_end: string | null
+          billing_period_start: string | null
           buyer_id: string
           commission: number
           commission_rate: number
@@ -418,6 +441,8 @@ export type Database = {
         }
         Insert: {
           amount: number
+          billing_period_end?: string | null
+          billing_period_start?: string | null
           buyer_id: string
           commission: number
           commission_rate?: number
@@ -439,6 +464,8 @@ export type Database = {
         }
         Update: {
           amount?: number
+          billing_period_end?: string | null
+          billing_period_start?: string | null
           buyer_id?: string
           commission?: number
           commission_rate?: number
@@ -806,6 +833,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      reconcile_billing_charge: {
+        Args: { p_payment_intent: string; p_status: string }
+        Returns: undefined
       }
     }
     Enums: {
