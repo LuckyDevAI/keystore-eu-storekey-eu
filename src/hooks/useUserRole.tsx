@@ -44,5 +44,5 @@ export function useUserRole() {
 export function dashboardPathFor(roles: AppRole[]): string {
   if (roles.includes("admin") || roles.includes("manager")) return "/admin";
   if (roles.includes("vendor")) return "/dashboard";
-  return "/my-licenses";
+  return "/account";
 }

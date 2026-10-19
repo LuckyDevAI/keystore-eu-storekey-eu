@@ -21,6 +21,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { billingSuffix } from "@/lib/billing";
+import { useWishlist } from "@/hooks/useWishlist";
+import { Heart } from "lucide-react";
 
 type Product = {
   delivery_type?: string;
@@ -73,6 +75,7 @@ const DEMO_PRODUCTS: Product[] = [
 
 export default function StorePage() {
   const { user } = useAuth();
+  const wishlist = useWishlist();
   const { isVendor } = useUserRole();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -316,6 +319,9 @@ export default function StorePage() {
                         </Badge>
                       </div>
                     </div>
+                    <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label="Lista desideri" onClick={() => wishlist.toggle(product.id)}>
+                      <Heart className={`h-4 w-4 ${wishlist.ids.has(product.id) ? "fill-current text-destructive" : ""}`} />
+                    </Button>
                   </div>
                 </CardHeader>
                 <CardContent className="flex-1 pb-3">
