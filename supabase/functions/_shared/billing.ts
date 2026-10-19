@@ -2,15 +2,8 @@ import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 import type { SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { z } from "npm:zod@3.25.76";
 import { issueClaimToken, sendReceipt } from "./fulfill.ts";
-
-export const checkoutBody = z.object({ product_id: z.string().uuid(), digital_waiver: z.literal(true) });
-export const trustedOrigin = (req: Request) => {
-  const origin = req.headers.get("origin") ?? "https://storekey.eu";
-  const parsed = new URL(origin);
-  if (parsed.origin !== origin || !(parsed.hostname === "storekey.eu" || parsed.hostname === "www.storekey.eu" || parsed.hostname === "storekey.lovable.app" || parsed.hostname === "localhost" || /^id-preview--[a-f0-9-]+\.lovable\.app$/.test(parsed.hostname))) throw new Error("Origine non consentita");
-  if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("HTTPS obbligatorio");
-  return origin;
-};
+import { paidAccess } from "./billing-rules.ts";
+export { checkoutBody, trustedOrigin } from "./billing-rules.ts";
 
 export async function subscriptionCheckout(stripe: Stripe, db: SupabaseClient, product: any, user: { id: string; email?: string }, rate: number, origin: string) {
   z.object({ price: z.coerce.number().min(0.01).max(10000), currency: z.string().regex(/^[a-z]{3}$/i), vendor_id: z.string().uuid() }).parse(product);
@@ -77,8 +70,7 @@ export async function paidInvoice(stripe: Stripe, db: SupabaseClient, invoice: S
   const { data: orderId, error } = await db.rpc("apply_subscription_invoice", { p_subscription_id: stored.id, p_invoice_id: invoice.id, p_amount_cents: invoice.amount_paid, p_payment_intent: paymentIntent, p_start: new Date(period.start * 1000).toISOString(), p_end: new Date(period.end * 1000).toISOString(), p_paid_at: new Date((invoice.status_transitions.paid_at ?? invoice.created) * 1000).toISOString() });
   if (error) throw error;
   const { data: license } = await db.from("licenses").select("id,status,expires_at,billing_blocked").eq("subscription_id", stored.id).single();
-  const accessible = license?.status === "active" && !license.billing_blocked && license.expires_at && new Date(license.expires_at).getTime() > Date.now();
-  const claimToken = accessible ? await issueClaimToken(db, orderId, stored.buyer_id, license.id) : null;
+  const claimToken = license && paidAccess(license) ? await issueClaimToken(db, orderId, stored.buyer_id, license.id) : null;
   await sendReceipt(db, { customer_details: { email: invoice.customer_email }, currency: invoice.currency, amount_total: invoice.amount_paid } as Stripe.Checkout.Session, orderId, stored.product_id, stored.buyer_id);
   return { orderId, claimToken };
 }
