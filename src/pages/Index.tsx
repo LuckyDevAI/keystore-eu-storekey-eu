@@ -28,6 +28,13 @@ import {
   MonitorPlay,
   Cloud,
   GraduationCap,
+  Gamepad2,
+  Apple,
+  Monitor,
+  KeyRound,
+  Repeat,
+  CreditCard,
+  Ticket,
   Puzzle,
   Coins,
   Code2,
@@ -108,6 +115,24 @@ export default function Index() {
     { name: "cat.dlc" as const, desc: "catdesc.dlc" as const, icon: Puzzle },
     { name: "cat.credit" as const, desc: "catdesc.credit" as const, icon: Coins },
     { name: "cat.dev" as const, desc: "catdesc.dev" as const, icon: Code2 },
+  ];
+
+  const buyCategories = [
+    { label: "Giochi", icon: Gamepad2 },
+    { label: "App Apple", icon: Apple },
+    { label: "App Android", icon: Smartphone },
+    { label: "Software", icon: Monitor },
+    { label: "Licenze", icon: KeyRound },
+    { label: "Abbonamenti", icon: Repeat },
+    { label: "Gift Card", icon: CreditCard },
+    { label: "Buoni", icon: Ticket },
+    { label: "Ricariche", icon: Wifi },
+    { label: "Streaming", icon: MonitorPlay },
+    { label: "Cloud", icon: Cloud },
+    { label: "Corsi", icon: GraduationCap },
+    { label: "DLC", icon: Puzzle },
+    { label: "Crediti gioco", icon: Coins },
+    { label: "Sviluppatori", icon: Code2 },
   ];
 
   return (
@@ -206,6 +231,21 @@ export default function Index() {
                   {t("hero.title1")}
                   <span className="text-primary">low cost</span>{t("hero.title2")}
                 </h1>
+              </RevealSection>
+
+              <RevealSection className="mt-8" delay={100}>
+                <div className="grid grid-cols-5 gap-2 max-w-lg" aria-label="Categorie acquistabili">
+                  {buyCategories.map((c) => (
+                    <Link
+                      key={c.label}
+                      to="/store"
+                      className="group flex flex-col items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-1 py-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-colors"
+                    >
+                      <c.icon className="h-5 w-5 text-primary group-hover:scale-110 transition-transform" />
+                      <span className="text-[11px] font-medium leading-tight">{c.label}</span>
+                    </Link>
+                  ))}
+                </div>
               </RevealSection>
 
               <RevealSection className="mt-6" delay={150}>
