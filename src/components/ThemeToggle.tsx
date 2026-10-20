@@ -1,24 +1,42 @@
 import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "storekey-theme";
+const EVENT = "storekey-theme-change";
 
-export default function ThemeToggle() {
-  const [dark, setDark] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.localStorage.getItem(STORAGE_KEY) === "dark";
-  });
+const readDark = () =>
+  typeof window !== "undefined" && window.localStorage.getItem(STORAGE_KEY) === "dark";
+
+export default function ThemeToggle({ className }: { className?: string }) {
+  const [dark, setDark] = useState<boolean>(readDark);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    window.localStorage.setItem(STORAGE_KEY, dark ? "dark" : "light");
-  }, [dark]);
+    const sync = () => setDark(readDark());
+    window.addEventListener(EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const toggle = () => {
+    const next = !dark;
+    document.documentElement.classList.toggle("dark", next);
+    window.localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
+    setDark(next);
+    window.dispatchEvent(new Event(EVENT));
+  };
 
   return (
     <button
       type="button"
-      onClick={() => setDark((d) => !d)}
-      className="flex h-9 w-9 items-center justify-center rounded-md border border-border/60 bg-card text-foreground/80 hover:bg-accent hover:text-accent-foreground transition-colors"
+      onClick={toggle}
+      className={cn(
+        "flex h-9 w-9 items-center justify-center rounded-md border border-border/60 bg-card text-accent hover:bg-muted transition-colors",
+        className,
+      )}
       aria-label={dark ? "Attiva tema chiaro" : "Attiva tema scuro"}
       title={dark ? "Tema chiaro" : "Tema scuro"}
     >
