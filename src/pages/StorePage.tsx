@@ -50,7 +50,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   topup: "Ricarica",
   streaming: "Streaming",
   cloud: "Cloud",
-  courses: "Corso",
+  courses: "Corsi",
   dlc: "DLC",
   credit: "Crediti",
   dev: "Sviluppatori",
