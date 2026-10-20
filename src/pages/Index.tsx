@@ -8,6 +8,7 @@ import categoriesGrid from "@/assets/categories-grid.png.asset.json";
 import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import LanguageSelector from "@/components/LanguageSelector";
+import ThemeToggle from "@/components/ThemeToggle";
 import { useLanguage } from "@/hooks/useLanguage";
 import {
   ShieldCheck,
@@ -206,6 +207,7 @@ export default function Index() {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <LanguageSelector />
             <Link to="/login">
               <Button variant="ghost" size="sm">{t("nav.login")}</Button>
