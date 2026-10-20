@@ -260,7 +260,7 @@ export default function Index() {
                     )}
                   </div>
                 </div>
-                <p className="mt-3 mx-auto max-w-lg text-center text-xs md:text-sm text-primary dark:text-accent font-medium">
+                <p className="mt-3 max-w-lg text-center text-xs md:text-sm text-primary dark:text-accent font-medium">
                   Tutti i marchi appartengono ai legittimi proprietari.
                 </p>
               </RevealSection>
