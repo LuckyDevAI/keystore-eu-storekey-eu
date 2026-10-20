@@ -120,9 +120,9 @@ export default function Index() {
   ];
 
   const gridLabels = [
-    "PC Game Keys", "Console Keys", "App Store", "Play Store", "DLC & Currency",
-    "Windows", "Office & Tools", "Cyber Security", "Creative Suite", "Cloud & VPN",
-    "Streaming Pass", "Gaming Pass", "Gift Cards", "Voucher & Cash", "Crypto Wallets",
+    "PC Game Keys", "PlayStation", "Console Keys", "Apple World", "MacOS World", "Android Play",
+    "Windows", "Linux OS", "Office & Tools", "Cyber Security", "Creative Suite", "Cloud & VPS",
+    "DLC & Currency", "Streaming Pass", "Unlimited Access", "Gift Cards", "Voucher & Cash", "Crypto Wallets",
   ];
 
   const buyCategories = [
@@ -246,13 +246,13 @@ export default function Index() {
                 <div className="relative max-w-lg overflow-hidden rounded-2xl" aria-label="Categorie acquistabili">
                   <img
                     src={categoriesGrid.url}
-                    alt="Categorie: PC game keys, console keys, App Store, Play Store, DLC e valute, Windows, Office, cybersecurity, creative suite, cloud e VPN, streaming, gaming pass, gift card, voucher, crypto wallet (in arrivo)"
+                    alt="Categorie: PC game keys, PlayStation, console keys, Apple World, MacOS World, Play Store, Windows, Linux, Office, cybersecurity, creative suite, cloud e VPS, DLC e valute, streaming, gift card, voucher, crypto wallet (in arrivo)"
                     className="w-full h-auto block"
                     loading="eager"
                   />
-                  <div className="absolute inset-0 grid grid-cols-5 grid-rows-3">
+                  <div className="absolute inset-0 grid grid-cols-6 grid-rows-3">
                     {gridLabels.map((label, i) =>
-                      i === 14 ? (
+                      i === 17 ? (
                         <span key={label} title="In arrivo" className="cursor-not-allowed" aria-label={`${label} (in arrivo)`} />
                       ) : (
                         <Link key={label} to="/store" aria-label={label} title={label} className="rounded-xl hover:bg-primary/10 transition-colors" />
@@ -260,6 +260,9 @@ export default function Index() {
                     )}
                   </div>
                 </div>
+                <p className="mt-3 text-center text-xs md:text-sm text-accent font-medium">
+                  Tutti i marchi appartengono ai legittimi proprietari.
+                </p>
               </RevealSection>
 
               <RevealSection className="mt-6" delay={150}>
