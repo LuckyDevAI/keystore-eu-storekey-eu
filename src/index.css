@@ -106,3 +106,8 @@
     font-family: 'Space Grotesk', system-ui, sans-serif;
   }
 }
+
+/* Automatic translation: hide Google toolbar/tooltips */
+.goog-te-banner-frame, .skiptranslate iframe, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
+body { top: 0 !important; }
+.goog-text-highlight { background: none !important; box-shadow: none !important; }
