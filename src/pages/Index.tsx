@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
+import categoriesGrid from "@/assets/categories-grid.png.asset.json";
 import Logo from "@/components/Logo";
 import Seo from "@/components/Seo";
 import LanguageSelector from "@/components/LanguageSelector";
@@ -115,6 +116,12 @@ export default function Index() {
     { name: "cat.dlc" as const, desc: "catdesc.dlc" as const, icon: Puzzle },
     { name: "cat.credit" as const, desc: "catdesc.credit" as const, icon: Coins },
     { name: "cat.dev" as const, desc: "catdesc.dev" as const, icon: Code2 },
+  ];
+
+  const gridLabels = [
+    "PC Game Keys", "Console Keys", "App Store", "Play Store", "DLC & Currency",
+    "Windows", "Office & Tools", "Cyber Security", "Creative Suite", "Cloud & VPN",
+    "Streaming Pass", "Gaming Pass", "Gift Cards", "Voucher & Cash", "Crypto Wallets",
   ];
 
   const buyCategories = [
@@ -234,17 +241,22 @@ export default function Index() {
               </RevealSection>
 
               <RevealSection className="mt-8" delay={100}>
-                <div className="grid grid-cols-5 gap-2 max-w-lg" aria-label="Categorie acquistabili">
-                  {buyCategories.map((c) => (
-                    <Link
-                      key={c.label}
-                      to="/store"
-                      className="group flex flex-col items-center justify-center gap-1.5 rounded-xl border border-border/60 bg-card px-1 py-3 text-center hover:border-primary/40 hover:bg-primary/5 transition-colors"
-                    >
-                      <c.icon className="h-5 w-5 text-primary group-hover:scale-110 transition-transform" />
-                      <span className="text-[11px] font-medium leading-tight">{c.label}</span>
-                    </Link>
-                  ))}
+                <div className="relative max-w-lg overflow-hidden rounded-2xl" aria-label="Categorie acquistabili">
+                  <img
+                    src={categoriesGrid.url}
+                    alt="Categorie: PC game keys, console keys, App Store, Play Store, DLC e valute, Windows, Office, cybersecurity, creative suite, cloud e VPN, streaming, gaming pass, gift card, voucher, crypto wallet (in arrivo)"
+                    className="w-full h-auto block"
+                    loading="eager"
+                  />
+                  <div className="absolute inset-0 grid grid-cols-5 grid-rows-3">
+                    {gridLabels.map((label, i) =>
+                      i === 14 ? (
+                        <span key={label} title="In arrivo" className="cursor-not-allowed" aria-label={`${label} (in arrivo)`} />
+                      ) : (
+                        <Link key={label} to="/store" aria-label={label} title={label} className="rounded-xl hover:bg-primary/10 transition-colors" />
+                      ),
+                    )}
+                  </div>
                 </div>
               </RevealSection>
 
