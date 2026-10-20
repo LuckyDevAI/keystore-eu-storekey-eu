@@ -1,4 +1,19 @@
-import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useEffect, ReactNode } from "react";
+
+// Automatic full-page translation (source language: Italian)
+function applyAutoTranslateCookie(lang: string) {
+  const host = window.location.hostname;
+  const expire = "expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  if (lang === "it") {
+    document.cookie = `googtrans=; ${expire}; path=/`;
+    document.cookie = `googtrans=; ${expire}; path=/; domain=${host}`;
+    document.cookie = `googtrans=; ${expire}; path=/; domain=.${host}`;
+    return;
+  }
+  const v = `/it/${lang}`;
+  document.cookie = `googtrans=${v}; path=/`;
+  document.cookie = `googtrans=${v}; path=/; domain=.${host}`;
+}
 
 export type LangCode =
   | "it" | "en" | "de" | "fr" | "es" | "pt" | "nl" | "pl" | "ro" | "el"
@@ -521,9 +536,35 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   });
 
   const setLang = useCallback((l: LangCode) => {
+    const prev = localStorage.getItem("storekey-lang");
     setLangState(l);
     localStorage.setItem("storekey-lang", l);
+    applyAutoTranslateCookie(l);
+    // Reload so the automatic translation covers every page section
+    if (prev !== l) window.location.reload();
   }, []);
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    applyAutoTranslateCookie(lang);
+    if (lang === "it") return;
+    if (document.getElementById("gt-script")) return;
+    const holder = document.createElement("div");
+    holder.id = "google_translate_element";
+    holder.style.display = "none";
+    document.body.appendChild(holder);
+    (window as any).googleTranslateElementInit = () => {
+      new (window as any).google.translate.TranslateElement(
+        { pageLanguage: "it", autoDisplay: false },
+        "google_translate_element"
+      );
+    };
+    const s = document.createElement("script");
+    s.id = "gt-script";
+    s.src = "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+    s.async = true;
+    document.body.appendChild(s);
+  }, [lang]);
 
   const t = useCallback(
     (key: TranslationKey) => {
