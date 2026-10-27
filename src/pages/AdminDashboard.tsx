@@ -1,3 +1,5 @@
+import MarketingAgent from "@/components/MarketingAgent";
+import { Megaphone } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
@@ -317,6 +319,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="customers"><Users className="mr-1.5 h-3.5 w-3.5" />Clienti</TabsTrigger>
             <TabsTrigger value="payments"><Euro className="mr-1.5 h-3.5 w-3.5" />Pagamenti</TabsTrigger>
             <TabsTrigger value="qwen"><MessageSquare className="mr-1.5 h-3.5 w-3.5" />Agente Capo</TabsTrigger>
+            <TabsTrigger value="marketing"><Megaphone className="mr-1.5 h-3.5 w-3.5" />Agente Marketing</TabsTrigger>
             <TabsTrigger value="approval"><Package className="mr-1.5 h-3.5 w-3.5" />Approvazione ({pendingProducts.length})</TabsTrigger>
             {isAdmin && (
               <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
@@ -332,6 +335,7 @@ export default function AdminDashboard() {
           <TabsContent value="customers" className="mt-6"><AdminDirectory kind="customers" profiles={profiles} roles={userRoles} orders={orders} products={products} /></TabsContent>
           <TabsContent value="payments" className="mt-6"><AdminPayments orders={orders} profiles={profiles} products={products} /></TabsContent>
           <TabsContent value="qwen" className="mt-6"><AgentsPage embedded /></TabsContent>
+          <TabsContent value="marketing" className="mt-6"><MarketingAgent /></TabsContent>
 
           <TabsContent value="support" className="mt-6">
             <AdminSupportTickets />
