@@ -4,11 +4,16 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Copy, Loader2, Megaphone } from "lucide-react";
+import { Copy, Linkedin, Loader2, Mail, Megaphone, Twitter } from "lucide-react";
 import { toast } from "sonner";
 
-type Assets = { social: string; email: string; pitch: string };
-const labels: [keyof Assets, string][] = [["social", "Post social"], ["email", "Email newsletter"], ["pitch", "Pitch commerciale"]];
+type Assets = { linkedin: string; thread: string[]; email: string };
+const labels = [
+  { k: "linkedin", label: "Post LinkedIn", Icon: Linkedin },
+  { k: "thread", label: "Thread X / Twitter", Icon: Twitter },
+  { k: "email", label: "Email Outreach", Icon: Mail },
+] as const;
+const asText = (a: Assets, k: keyof Assets) => (k === "thread" ? a.thread.map((t, i) => `${i + 1}/3 ${t}`).join("\n\n") : a[k]);
 
 export default function MarketingAgent() {
   const [topic, setTopic] = useState("");
@@ -47,19 +52,21 @@ export default function MarketingAgent() {
           </Select>
           <Textarea value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={500} placeholder="Es. Sconto primo anno MailCripty" />
           <Button onClick={generate} disabled={loading || topic.trim().length < 3}>
-            {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />L'agente sta scrivendo...</> : "Genera 3 testi"}
+            {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />L'agente sta scrivendo...</> : "Genera LinkedIn, X ed email"}
           </Button>
         </CardContent>
       </Card>
       {assets && (
         <div className="grid gap-4 lg:grid-cols-3">
-          {labels.map(([k, label]) => (
-            <Card key={k}>
+          {labels.map(({ k, label, Icon }) => (
+            <Card key={k} className="animate-fade-in">
               <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-base">{label}</CardTitle>
-                <Button size="icon" variant="ghost" aria-label={`Copia ${label}`} onClick={() => { navigator.clipboard.writeText(assets[k]); toast.success("Copiato"); }}><Copy className="h-4 w-4" /></Button>
+                <CardTitle className="flex items-center gap-2 text-base"><Icon className="h-4 w-4 text-primary" />{label}</CardTitle>
+                <Button size="icon" variant="ghost" aria-label={`Copia ${label}`} onClick={() => { navigator.clipboard.writeText(asText(assets, k)); toast.success("Copiato"); }}><Copy className="h-4 w-4" /></Button>
               </CardHeader>
-              <CardContent><p className="whitespace-pre-wrap text-sm">{assets[k]}</p></CardContent>
+              <CardContent>{k === "thread"
+                ? <ul className="list-disc space-y-2 pl-4 text-sm">{assets.thread.map((t, i) => <li key={i} className="whitespace-pre-wrap">{t}</li>)}</ul>
+                : <p className="whitespace-pre-wrap text-sm">{assets[k]}</p>}</CardContent>
             </Card>
           ))}
         </div>
