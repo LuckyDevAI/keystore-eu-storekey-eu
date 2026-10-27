@@ -61,7 +61,7 @@ export default function SecurePaymentsPage() {
   return (
     <div className="min-h-screen bg-background">
       <Seo
-        title="Pagamenti sicuri: carte, Apple Pay e 3D Secure | StoreKey.eu"
+        title="Pagamenti sicuri: carte, Apple Pay, Google Pay e 3D Secure | StoreKey.eu"
         description="Come funzionano i pagamenti su StoreKey.eu: metodi accettati, commissioni, autenticazione 3D Secure 2.0, crittografia e politica di rimborso."
         path="/pagamenti-sicuri"
       />
