@@ -46,7 +46,7 @@ export default function MarketingAgent() {
             <SelectContent>
               <SelectItem value="storekey">StoreKey.eu</SelectItem>
               <SelectItem value="mailcripty">MailCripty</SelectItem>
-              <SelectItem value="gemellodigitale">Gemello 3AI</SelectItem>
+              <SelectItem value="gemellodigitale">Gemello AGI</SelectItem>
               <SelectItem value="tutti">Tutti i prodotti</SelectItem>
             </SelectContent>
           </Select>
