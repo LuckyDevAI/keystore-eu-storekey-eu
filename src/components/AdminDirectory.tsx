@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import type { AdminOrder } from "@/lib/admin-statistics";
 
@@ -42,7 +43,7 @@ export function AdminPayments({ orders, profiles, products }: { orders: AdminOrd
   const name = (id: string) => profiles.find(profile => profile.user_id === id)?.display_name ?? id.slice(0, 8);
   return <section className="min-w-0 space-y-4">
     <div className="flex flex-wrap items-center justify-between gap-4"><h2 className="text-xl font-semibold">Pagamenti ({visible.length})</h2>
-      <select aria-label="Stato pagamento" value={filter} onChange={event => setFilter(event.target.value)} className="h-10 rounded-md border border-input bg-background px-3 text-sm"><option value="all">Tutti gli stati</option>{Object.entries(statuses).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select>
+      <Select value={filter} onValueChange={setFilter}><SelectTrigger aria-label="Stato pagamento" className="w-full sm:w-56"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">Tutti gli stati</SelectItem>{Object.entries(statuses).map(([key, value]) => <SelectItem key={key} value={key}>{value}</SelectItem>)}</SelectContent></Select>
     </div>
     <Table><TableHeader><TableRow><TableHead>Data</TableHead><TableHead>Prodotto</TableHead><TableHead>Cliente / Venditore</TableHead><TableHead className="text-right">Importo</TableHead><TableHead className="text-right">Commissione</TableHead><TableHead>Pagamento</TableHead><TableHead>Liquidazione</TableHead></TableRow></TableHeader>
       <TableBody>{visible.map(order => <TableRow key={order.id}><TableCell className="whitespace-nowrap">{new Date(order.paid_at ?? order.created_at).toLocaleDateString("it-IT")}<p className="text-xs text-muted-foreground">{order.id.slice(0, 8)}</p></TableCell><TableCell>{products.find(product => product.id === order.product_id)?.name ?? "Prodotto"}</TableCell>
