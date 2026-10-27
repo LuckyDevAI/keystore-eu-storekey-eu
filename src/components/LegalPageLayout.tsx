@@ -3,6 +3,7 @@ import Logo from "@/components/Logo";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Seo from "@/components/Seo";
+import LanguageSelector from "@/components/LanguageSelector";
 
 type LegalPageLayoutProps = {
   title: string;
@@ -28,12 +29,15 @@ export default function LegalPageLayout({
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-6">
           <Logo />
-          <Link to="/">
-            <Button variant="ghost" size="sm" className="text-xs">
-              <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
-              Home
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2">
+            <LanguageSelector />
+            <Link to="/">
+              <Button variant="ghost" size="sm" className="text-xs">
+                <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
+                Home
+              </Button>
+            </Link>
+          </div>
         </div>
       </header>
 

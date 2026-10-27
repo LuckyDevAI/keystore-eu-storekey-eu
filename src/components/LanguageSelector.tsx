@@ -24,22 +24,23 @@ export default function LanguageSelector() {
         aria-label="Select language"
       >
         <span className="text-base leading-none">{current.flag}</span>
-        <span className="hidden sm:inline text-xs font-medium text-muted-foreground">{current.code.toUpperCase()}</span>
+        <span className="text-xs font-medium text-muted-foreground">{current.code.toUpperCase()}</span>
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full mt-2 w-56 max-h-80 overflow-y-auto rounded-xl border border-border/60 bg-card shadow-xl z-50">
+        <div className="absolute right-0 top-full mt-2 w-28 max-h-80 overflow-y-auto rounded-xl border border-border/60 bg-card shadow-xl z-50">
           <div className="p-1.5 grid grid-cols-1">
             {languages.map((l) => (
               <button
                 key={l.code}
+                title={l.name}
                 onClick={() => { setLang(l.code); setOpen(false); }}
-                className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent ${
+                className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors hover:bg-accent ${
                   l.code === lang ? "bg-primary/10 text-primary font-medium" : "text-foreground"
                 }`}
               >
                 <span className="text-lg leading-none">{l.flag}</span>
-                <span>{l.name}</span>
+                <span className="text-xs font-medium">{l.code.toUpperCase()}</span>
               </button>
             ))}
           </div>
