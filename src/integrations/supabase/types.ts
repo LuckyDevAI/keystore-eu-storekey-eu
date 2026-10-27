@@ -14,6 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_messages: {
+        Row: {
+          created_at: string
+          id: string
+          message: Json
+          sdk_message_id: string
+          thread_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: Json
+          sdk_message_id: string
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: Json
+          sdk_message_id?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "agent_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_threads: {
+        Row: {
+          created_at: string
+          id: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_log: {
         Row: {
           action: string
@@ -176,6 +235,36 @@ export type Database = {
           message?: string
           name?: string
           subject?: string
+        }
+        Relationships: []
+      }
+      knowledge_base: {
+        Row: {
+          argomento: string
+          contenuto: string
+          created_at: string
+          id: string
+          prodotto: string
+          source_note: string | null
+          verified: boolean
+        }
+        Insert: {
+          argomento: string
+          contenuto: string
+          created_at?: string
+          id?: string
+          prodotto: string
+          source_note?: string | null
+          verified?: boolean
+        }
+        Update: {
+          argomento?: string
+          contenuto?: string
+          created_at?: string
+          id?: string
+          prodotto?: string
+          source_note?: string | null
+          verified?: boolean
         }
         Relationships: []
       }

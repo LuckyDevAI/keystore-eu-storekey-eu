@@ -29,6 +29,13 @@
       "when": 1792396837904,
       "tag": "0003_customer_wishlist",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1793063092054,
+      "tag": "0004_qwen_agent_threads_knowledge",
+      "breakpoints": true
     }
   ]
 }
