@@ -15,7 +15,7 @@ const json = (error: string, status: number) => new Response(JSON.stringify({ er
 });
 // Client state may contain non-text parts (step-start, reasoning); accept them and keep only text.
 const messageSchema = z.object({
-  id: z.string().min(1).max(200), role: z.enum(["user", "assistant", "system"]),
+  id: z.string().max(200), role: z.enum(["user", "assistant", "system"]),
   parts: z.array(z.object({ type: z.string(), text: z.string().max(20000).optional() }).passthrough()),
 }).passthrough();
 const bodySchema = z.object({ threadId: z.string().uuid(), messages: z.array(messageSchema).min(1).max(500) }).passthrough();
@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
     if (!parsed.success) return json("Messaggio o conversazione non validi", 400);
     const { threadId, messages: incoming } = parsed.data;
     const raw = incoming.at(-1);
-    if (!raw || raw.role !== "user") return json("Scrivi un messaggio", 400);
+    if (!raw || raw.role !== "user" || !raw.id) return json("Scrivi un messaggio", 400);
     const last = { id: raw.id, role: "user" as const, parts: raw.parts
       .filter((p) => p.type === "text" && typeof p.text === "string")
       .map((p) => ({ type: "text" as const, text: p.text as string })) };
@@ -71,7 +71,7 @@ Deno.serve(async (req) => {
       messages: await convertToModelMessages(messages), abortSignal: req.signal, maxRetries: 0,
     });
     return result.toUIMessageStreamResponse({
-      originalMessages: messages, headers: corsHeaders,
+      originalMessages: messages, headers: corsHeaders, generateMessageId: () => crypto.randomUUID(),
       onError: (error) => providerError((error as { statusCode?: number })?.statusCode),
       onFinish: async ({ responseMessage, isAborted }) => {
         if (isAborted || !responseMessage.parts.some((p) => p.type === "text" && p.text.trim())) return;
