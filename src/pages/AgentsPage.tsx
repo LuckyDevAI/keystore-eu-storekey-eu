@@ -74,7 +74,7 @@ export default function AgentsPage({ embedded = false }: { embedded?: boolean })
     if (id === threadId) openThread(undefined, true);
     await loadThreads();
   };
-  return <div className="bg-background text-foreground">
+  return <div className="notranslate bg-background text-foreground" translate="no">
     {!embedded && <><Seo title="Agenti AI | StoreKey.eu" description="Conversazioni riservate con Qwen per StoreKey, Gemello e MailCripty." path="/agenti" noindex />
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
