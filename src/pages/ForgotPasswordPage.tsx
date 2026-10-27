@@ -1,3 +1,4 @@
+import { authRedirectUrl } from "@/lib/auth-redirect";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
@@ -17,7 +18,7 @@ export default function ForgotPasswordPage() {
     e.preventDefault();
     setLoading(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: authRedirectUrl("/reset-password"),
     });
     setLoading(false);
     if (error) return toast.error(error.message);
