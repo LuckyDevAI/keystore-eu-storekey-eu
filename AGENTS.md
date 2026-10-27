@@ -1,4 +1,5 @@
 # Project rules
+- Keep /admi-dashboard and /admin on the same protected admin dashboard to preserve existing staff workflows.
 - Extend the existing vendor, catalog and license pages rather than replacing established workflows, to preserve historical purchases.
 - Separate product category, delivery and billing metadata; validate SaaS activation links as HTTPS without fetching vendor-provided URLs, to avoid leaking credentials or SSRF.
 - Recurring Checkout uses platform charges and persisted offer-version Stripe prices; payouts remain owed until the existing maturity workflow, to preserve seller holding rules.
