@@ -1,6 +1,6 @@
 # SaaS e abbonamenti
 # Accesso amministratore
-- [ ] Collegare /admi-dashboard alla dashboard amministratore esistente.
+- [x] Collegare /admi-dashboard alla dashboard amministratore esistente; verificato il reindirizzamento al login senza accesso.
 - [ ] Assegnare il ruolo admin ad admin.dev.ai@mailcripty.com: account non ancora registrato.
 # Assistente Qwen
 - [ ] Knowledge base verificata per StoreKey, Gemello e MailCripty; nessun dato commerciale inventato.
