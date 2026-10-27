@@ -295,6 +295,7 @@ export default function AdminDashboard() {
             <Link to="/dashboard">
               <Button variant="ghost" size="sm" className="text-xs">Dashboard Venditore</Button>
             </Link>
+            <Button asChild variant="outline" size="sm"><Link to="/agenti">Agenti AI</Link></Button>
             <Button variant="ghost" size="icon" onClick={handleLogout}>
               <LogOut className="h-4 w-4" />
             </Button>
