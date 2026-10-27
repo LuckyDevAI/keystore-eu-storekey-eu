@@ -14,4 +14,4 @@
 - Store knowledge with explicit verification provenance; only verified rows enter AI commercial context, so uploaded draft claims cannot become promises.
 - Keep edge CORS headers local in agent-router because SDK subpath exports are not guaranteed in deployed runtimes.
 - Serve flag graphics as local SVGs under src/assets/flags imported through the bundler, because the dev server blocks files inside node_modules, so package CSS background flags never render.
-- Mark the language selector markup notranslate so automatic page translation cannot rewrite language codes or break the widget.
+- Mark the language selector markup notranslate so automatic page translation cannot rewrite language codes or break the widget.- Marketing copy generation lives in the admin/manager-only agente-marketing function, uses only verified knowledge and returns drafts without publishing, so generated claims stay reviewable.
