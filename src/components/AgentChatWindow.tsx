@@ -3,6 +3,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { supabase } from "@/integrations/supabase/client";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
+import { AssistantText } from "@/components/SalesOfferCard";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
 import { Shimmer } from "@/components/ai-elements/shimmer";
@@ -49,7 +50,7 @@ export default function AgentChatWindow({ threadId, initial, onSaved }: {
         {messages.map((message) => <Message key={message.id} from={message.role}>
           <MessageContent className={message.role === "user" ? "group-[.is-user]:bg-primary group-[.is-user]:text-primary-foreground" : "w-full"}>
             {message.parts.map((part, i) => part.type === "text" ?
-              message.role === "assistant" ? <MessageResponse key={i}>{part.text}</MessageResponse> :
+              message.role === "assistant" ? <AssistantText key={i} text={part.text} /> :
                 <p key={i} className="whitespace-pre-wrap break-words">{part.text}</p> : null)}
           </MessageContent>
         </Message>)}
