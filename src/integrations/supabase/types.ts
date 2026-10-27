@@ -722,6 +722,39 @@ export type Database = {
         }
         Relationships: []
       }
+      sales_leads: {
+        Row: {
+          created_at: string
+          cta_label: string
+          id: string
+          pitch: string
+          product: string
+          status: string
+          thread_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          cta_label: string
+          id?: string
+          pitch: string
+          product: string
+          status?: string
+          thread_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          cta_label?: string
+          id?: string
+          pitch?: string
+          product?: string
+          status?: string
+          thread_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           buyer_id: string
