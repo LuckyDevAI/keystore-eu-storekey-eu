@@ -84,8 +84,8 @@ export default function AgentsPage({ embedded = false }: { embedded?: boolean })
     </header></>}
     <div className={embedded ? "min-w-0" : "mx-auto max-w-6xl px-4 py-6 sm:px-6"}>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-2xl font-bold">{embedded ? "Chat con Qwen" : "Agenti AI"}</h2>
-        <span className="text-sm font-medium text-primary dark:text-accent">Qwen · StoreKey.eu</span>
+        <h2 className="text-2xl font-bold">{embedded ? "Agente Capo" : "Agente Capo"}</h2>
+        <span className="text-sm font-medium text-primary dark:text-accent">Agente Capo · Qwen Max</span>
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
         <aside className="min-w-0 md:border-r md:border-border md:pr-4">
@@ -99,7 +99,7 @@ export default function AgentsPage({ embedded = false }: { embedded?: boolean })
             </div>)}
           </nav>
         </aside>
-        <section className="min-w-0" aria-label="Chat Qwen">
+        <section className="min-w-0" aria-label="Agente Capo">
           {error ? <p role="alert" className="text-destructive">{error}</p> : loading ? <Shimmer>Caricamento…</Shimmer> :
             threadId ? initial?.id === threadId ? <AgentChatWindow key={threadId} threadId={threadId} initial={initial.messages} onSaved={() => void loadThreads()} /> :
               <Shimmer>Caricamento conversazione…</Shimmer> : <div className="flex min-h-64 items-center justify-center">

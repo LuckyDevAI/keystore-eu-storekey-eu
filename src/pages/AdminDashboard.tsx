@@ -295,7 +295,7 @@ export default function AdminDashboard() {
               <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>
             </Link>
             <Button asChild variant="ghost" size="icon" title="Dashboard venditore"><Link to="/dashboard" aria-label="Dashboard venditore"><Store className="h-4 w-4" /></Link></Button>
-            <Button asChild variant="outline" size="icon" title="Chat con Qwen"><Link to="?tab=qwen" aria-label="Chat con Qwen"><MessageSquare className="h-4 w-4" /></Link></Button>
+            <Button asChild variant="outline" size="icon" title="Agente Capo"><Link to="?tab=qwen" aria-label="Agente Capo"><MessageSquare className="h-4 w-4" /></Link></Button>
             <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Esci" title="Esci">
               <LogOut className="h-4 w-4" />
             </Button>
@@ -316,7 +316,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="vendors"><Store className="mr-1.5 h-3.5 w-3.5" />Venditori</TabsTrigger>
             <TabsTrigger value="customers"><Users className="mr-1.5 h-3.5 w-3.5" />Clienti</TabsTrigger>
             <TabsTrigger value="payments"><Euro className="mr-1.5 h-3.5 w-3.5" />Pagamenti</TabsTrigger>
-            <TabsTrigger value="qwen"><MessageSquare className="mr-1.5 h-3.5 w-3.5" />Chat Qwen</TabsTrigger>
+            <TabsTrigger value="qwen"><MessageSquare className="mr-1.5 h-3.5 w-3.5" />Agente Capo</TabsTrigger>
             <TabsTrigger value="approval"><Package className="mr-1.5 h-3.5 w-3.5" />Approvazione ({pendingProducts.length})</TabsTrigger>
             {isAdmin && (
               <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
