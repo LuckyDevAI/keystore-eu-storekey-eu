@@ -80,6 +80,9 @@ Deno.serve(async (req) => {
           message: { ...responseMessage, parts: responseMessage.parts.filter((p) => p.type === "text") },
         }, { onConflict: "thread_id,sdk_message_id" });
         if (error) throw new Error("Risposta ricevuta ma non salvata. Non chiudere la pagina.");
+        const full = responseMessage.parts.map((p) => p.type === "text" ? p.text : "").join("");
+        const lead = full.match(/\[\[VENDITA:(storekey|mailcripty|gemello)\|([^|\]]{1,60})\|([^\]]{1,400})\]\]\s*$/);
+        if (lead) await admin.from("sales_leads").insert({ user_id: user.id, thread_id: threadId, product: lead[1], cta_label: lead[2].trim(), pitch: lead[3].trim() });
         const title = last.parts.map((p) => p.text).join(" ").slice(0, 70);
         const { error: updateError } = await admin.from("agent_threads").update({ title })
           .eq("id", threadId).eq("user_id", user.id).eq("title", "Nuova conversazione");
