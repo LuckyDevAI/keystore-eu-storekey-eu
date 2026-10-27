@@ -52,7 +52,7 @@ export default function MarketingAgent() {
           </Select>
           <Textarea value={topic} onChange={(e) => setTopic(e.target.value)} maxLength={500} placeholder="Es. Sconto primo anno MailCripty" />
           <Button onClick={generate} disabled={loading || topic.trim().length < 3}>
-            {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />L'agente sta scrivendo...</> : "Genera 3 testi"}
+            {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />L'agente sta scrivendo...</> : "Genera LinkedIn, X ed email"}
           </Button>
         </CardContent>
       </Card>
