@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import type { UIMessage } from "ai";
 import { ArrowLeft, MessageSquare, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -12,10 +12,20 @@ import Seo from "@/components/Seo";
 import Logo from "@/components/Logo";
 
 type Thread = { id: string; title: string; updated_at: string };
-export default function AgentsPage() {
+export default function AgentsPage({ embedded = false }: { embedded?: boolean }) {
   const { user } = useAuth();
-  const { threadId } = useParams();
+  const { threadId: routeThreadId } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const threadId = embedded ? searchParams.get("conversation") ?? undefined : routeThreadId;
   const navigate = useNavigate();
+  const openThread = useCallback((id?: string, replace = false) => {
+    if (!embedded) { navigate(id ? `/agenti/${id}` : "/agenti", { replace }); return; }
+    setSearchParams(previous => {
+      const next = new URLSearchParams(previous);
+      if (id) next.set("conversation", id); else next.delete("conversation");
+      return next;
+    }, { replace });
+  }, [embedded, navigate, setSearchParams]);
   const [threads, setThreads] = useState<Thread[]>([]);
   const [initial, setInitial] = useState<{ id: string; messages: UIMessage[] } | null>(null);
   const [loading, setLoading] = useState(true);
@@ -30,8 +40,8 @@ export default function AgentsPage() {
   }, [user]);
   useEffect(() => { void loadThreads(); }, [loadThreads]);
   useEffect(() => {
-    if (!threadId && threads.length > 0) navigate(`/agenti/${threads[0].id}`, { replace: true });
-  }, [navigate, threadId, threads]);
+    if (!threadId && threads.length > 0) openThread(threads[0].id, true);
+  }, [openThread, threadId, threads]);
   useEffect(() => {
     if (!threadId || !user) return;
     let cancelled = false;
@@ -55,26 +65,26 @@ export default function AgentsPage() {
     const { data, error } = await supabase.from("agent_threads").insert({ user_id: user.id }).select("id").single();
     setCreating(false);
     if (error || !data) { toast.error("Impossibile creare la conversazione."); return; }
-    await loadThreads(); navigate(`/agenti/${data.id}`);
+    await loadThreads(); openThread(data.id);
   };
   const removeThread = async (id: string) => {
     if (!user || !window.confirm("Eliminare questa conversazione e i suoi messaggi?")) return;
     const { error } = await supabase.from("agent_threads").delete().eq("id", id).eq("user_id", user.id);
     if (error) { toast.error("Impossibile eliminare la conversazione."); return; }
-    if (id === threadId) navigate("/agenti", { replace: true });
+    if (id === threadId) openThread(undefined, true);
     await loadThreads();
   };
-  return <div className="bg-background text-foreground">
-    <Seo title="Agenti AI | StoreKey.eu" description="Conversazioni riservate con Qwen per StoreKey, Gemello e MailCripty." path="/agenti" noindex />
+  return <div className="notranslate bg-background text-foreground" translate="no">
+    {!embedded && <><Seo title="Agenti AI | StoreKey.eu" description="Conversazioni riservate con Qwen per StoreKey, Gemello e MailCripty." path="/agenti" noindex />
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Logo />
         <Button asChild variant="ghost" size="sm"><Link to="/account"><ArrowLeft className="mr-2 h-4 w-4" />Il mio account</Link></Button>
       </div>
-    </header>
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+    </header></>}
+    <div className={embedded ? "min-w-0" : "mx-auto max-w-6xl px-4 py-6 sm:px-6"}>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Agenti AI</h1>
+        <h2 className="text-2xl font-bold">{embedded ? "Chat con Qwen" : "Agenti AI"}</h2>
         <span className="text-sm font-medium text-primary dark:text-accent">Qwen · StoreKey.eu</span>
       </div>
       <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[240px_minmax(0,1fr)]">
@@ -82,8 +92,8 @@ export default function AgentsPage() {
           <Button className="w-full" onClick={() => void createThread()} disabled={creating}><Plus className="mr-2 h-4 w-4" />Nuova conversazione</Button>
           <nav aria-label="Conversazioni" className="mt-4 max-h-40 space-y-1 overflow-y-auto md:max-h-[60dvh]">
             {threads.map((thread) => <div key={thread.id} className="flex min-w-0 items-center gap-1">
-              <Button asChild variant={thread.id === threadId ? "secondary" : "ghost"} className="min-w-0 flex-1 justify-start">
-                <Link to={`/agenti/${thread.id}`}><MessageSquare className="mr-2 h-4 w-4 shrink-0" /><span className="truncate">{thread.title}</span></Link>
+              <Button onClick={() => openThread(thread.id)} variant={thread.id === threadId ? "secondary" : "ghost"} className="min-w-0 flex-1 justify-start">
+                <MessageSquare className="mr-2 h-4 w-4 shrink-0" /><span className="truncate">{thread.title}</span>
               </Button>
               <Button variant="ghost" size="icon-sm" title="Elimina conversazione" aria-label={`Elimina ${thread.title}`} onClick={() => void removeThread(thread.id)}><Trash2 className="h-4 w-4" /></Button>
             </div>)}
@@ -97,6 +107,6 @@ export default function AgentsPage() {
               </div>}
         </section>
       </div>
-    </main>
+    </div>
   </div>;
 }

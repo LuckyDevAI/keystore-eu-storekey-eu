@@ -1,5 +1,6 @@
 # SaaS e abbonamenti
 # Accesso amministratore
+- [ ] Aggiungere statistiche reali, venditori, clienti, pagamenti e chat Qwen nella dashboard; verificare le sezioni con accesso admin.
 - [x] Collegare /admi-dashboard alla dashboard amministratore esistente; verificato il reindirizzamento al login senza accesso.
 - [x] Assegnare il ruolo admin ad admin.dev.ai@mailcripty.com; ruolo verificato e accesso autenticato confermato su /admi-dashboard e /admin.
 # Assistente Qwen

@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import AdminPayouts from "@/components/AdminPayouts";
+import { AdminDirectory, AdminPayments } from "@/components/AdminDirectory";
+import { adminStatistics, type AdminOrder } from "@/lib/admin-statistics";
+import AgentsPage from "@/pages/AgentsPage";
 import AuditLog from "@/components/AuditLog";
 import HealthMonitor from "@/components/HealthMonitor";
 import AdminSupportTickets from "@/components/AdminSupportTickets";
@@ -24,9 +27,9 @@ import {
 } from "@/components/ui/select";
 import {
   BarChart3, Users, Package, LogOut, Home, ShieldCheck, CheckCircle, XCircle,
-  TrendingUp, Euro, ShoppingCart, Eye, Shield, ShieldAlert, Ban, Unlock, ScrollText, Activity,
+  TrendingUp, Euro, ShoppingCart, Eye, Shield, ShieldAlert, Ban, Unlock, ScrollText, Activity, MessageSquare, Store,
 } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -102,20 +105,15 @@ const ROLE_COLORS: Record<string, string> = {
   user: "bg-gray-100 text-gray-800 border-gray-200",
 };
 
-const PIE_COLORS = ["hsl(220, 80%, 36%)", "hsl(48, 100%, 50%)", "hsl(152, 55%, 40%)", "hsl(0, 72%, 51%)"];
-
-const mockMonthlyData = [
-  { month: "Gen", vendite: 145, utenti: 23 },
-  { month: "Feb", vendite: 210, utenti: 31 },
-  { month: "Mar", vendite: 178, utenti: 18 },
-  { month: "Apr", vendite: 295, utenti: 42 },
-  { month: "Mag", vendite: 340, utenti: 38 },
-  { month: "Giu", vendite: 312, utenti: 29 },
-];
+const PIE_COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--muted-foreground))", "hsl(var(--destructive))"];
 
 export default function AdminDashboard() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get("tab") ?? "overview";
+  const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [dataError, setDataError] = useState(false);
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [userRoles, setUserRoles] = useState<UserRole[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -160,12 +158,13 @@ export default function AdminDashboard() {
   };
 
   const fetchAll = async () => {
-    const [profilesRes, rolesRes, productsRes, scansRes, blockedRes] = await Promise.all([
+    const [profilesRes, rolesRes, productsRes, scansRes, blockedRes, ordersRes] = await Promise.all([
       supabase.from("profiles").select("*").order("created_at", { ascending: false }),
       supabase.from("user_roles").select("*"),
       supabase.from("products").select("*").order("created_at", { ascending: false }),
       supabase.from("malware_scans").select("*").order("created_at", { ascending: false }),
       supabase.from("blocked_accounts").select("*").order("blocked_at", { ascending: false }),
+      supabase.from("orders").select("id,product_id,buyer_id,vendor_id,amount,commission,status,payout_status,paid_at,created_at").order("created_at", { ascending: false }),
     ]);
 
     setProfiles(profilesRes.data || []);
@@ -173,6 +172,8 @@ export default function AdminDashboard() {
     setProducts(productsRes.data || []);
     setMalwareScans(scansRes.data || []);
     setBlockedAccounts(blockedRes.data || []);
+    setOrders(ordersRes.data || []);
+    setDataError(Boolean(profilesRes.error || rolesRes.error || productsRes.error || ordersRes.error));
     setLoading(false);
   };
 
@@ -258,6 +259,7 @@ export default function AdminDashboard() {
   const pendingProducts = products.filter((p) => p.status === "draft");
   const publishedProducts = products.filter((p) => p.status === "published");
   const totalDownloads = products.reduce((sum, p) => sum + (p.download_count || 0), 0);
+  const statistics = adminStatistics(orders, profiles);
 
   const categoryData = [
     { name: "App", value: products.filter((p) => p.category === "app").length },
@@ -275,43 +277,46 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="notranslate min-h-screen bg-background" translate="no">
       <Seo title="Dashboard amministrazione | StoreKey.eu" description="Area riservata allo staff per approvare prodotti e gestire venditori." path="/admin" noindex />
       {/* Top bar */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-4">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
+          <div className="flex items-center gap-2 sm:gap-4">
             <Logo />
             <Badge className="text-xs bg-red-100 text-red-800 border-red-200 hover:bg-red-100">
               <ShieldCheck className="mr-1 h-3 w-3" />
               {isAdmin ? "Admin" : "Manager"}
             </Badge>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 sm:gap-3">
             <span className="text-sm text-muted-foreground hidden sm:inline">{user?.email}</span>
             <Link to="/">
               <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>
             </Link>
-            <Link to="/dashboard">
-              <Button variant="ghost" size="sm" className="text-xs">Dashboard Venditore</Button>
-            </Link>
-            <Button asChild variant="outline" size="sm"><Link to="/agenti">Agenti AI</Link></Button>
-            <Button variant="ghost" size="icon" onClick={handleLogout}>
+            <Button asChild variant="ghost" size="icon" title="Dashboard venditore"><Link to="/dashboard" aria-label="Dashboard venditore"><Store className="h-4 w-4" /></Link></Button>
+            <Button asChild variant="outline" size="icon" title="Chat con Qwen"><Link to="?tab=qwen" aria-label="Chat con Qwen"><MessageSquare className="h-4 w-4" /></Link></Button>
+            <Button variant="ghost" size="icon" onClick={handleLogout} aria-label="Esci" title="Esci">
               <LogOut className="h-4 w-4" />
             </Button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
+      <main className="mx-auto min-w-0 max-w-7xl px-4 py-8 sm:px-6">
         <div className="mb-8">
           <h1 className="text-2xl font-bold">Dashboard {isAdmin ? "Admin" : "Manager"}</h1>
           <p className="text-sm text-muted-foreground mt-1">Gestione utenti, approvazione prodotti e statistiche globali.</p>
         </div>
 
-        <Tabs defaultValue="overview">
-          <TabsList>
-            <TabsTrigger value="overview"><BarChart3 className="mr-1.5 h-3.5 w-3.5" />Panoramica</TabsTrigger>
+        {dataError && <p role="alert" className="mb-4 text-sm text-destructive">Alcuni dati non sono disponibili. <Button variant="link" onClick={() => void fetchAll()}>Riprova</Button></p>}
+        <Tabs value={activeTab} onValueChange={tab => setSearchParams(previous => { const next = new URLSearchParams(previous); next.set("tab", tab); return next; })}>
+          <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
+            <TabsTrigger value="overview"><BarChart3 className="mr-1.5 h-3.5 w-3.5" />Statistiche</TabsTrigger>
+            <TabsTrigger value="vendors"><Store className="mr-1.5 h-3.5 w-3.5" />Venditori</TabsTrigger>
+            <TabsTrigger value="customers"><Users className="mr-1.5 h-3.5 w-3.5" />Clienti</TabsTrigger>
+            <TabsTrigger value="payments"><Euro className="mr-1.5 h-3.5 w-3.5" />Pagamenti</TabsTrigger>
+            <TabsTrigger value="qwen"><MessageSquare className="mr-1.5 h-3.5 w-3.5" />Chat Qwen</TabsTrigger>
             <TabsTrigger value="approval"><Package className="mr-1.5 h-3.5 w-3.5" />Approvazione ({pendingProducts.length})</TabsTrigger>
             {isAdmin && (
               <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
@@ -322,6 +327,11 @@ export default function AdminDashboard() {
             <TabsTrigger value="health"><Activity className="mr-1.5 h-3.5 w-3.5" />Monitoraggio</TabsTrigger>
             <TabsTrigger value="support"><LifeBuoy className="mr-1.5 h-3.5 w-3.5" />Assistenza</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="vendors" className="mt-6"><AdminDirectory kind="vendors" profiles={profiles} roles={userRoles} orders={orders} products={products} /></TabsContent>
+          <TabsContent value="customers" className="mt-6"><AdminDirectory kind="customers" profiles={profiles} roles={userRoles} orders={orders} products={products} /></TabsContent>
+          <TabsContent value="payments" className="mt-6"><AdminPayments orders={orders} profiles={profiles} products={products} /></TabsContent>
+          <TabsContent value="qwen" className="mt-6"><AgentsPage embedded /></TabsContent>
 
           <TabsContent value="support" className="mt-6">
             <AdminSupportTickets />
@@ -384,18 +394,19 @@ export default function AdminDashboard() {
                 <CardHeader className="pb-2">
                   <CardDescription>Commissioni (EUR)</CardDescription>
                   <CardTitle className="text-3xl tabular-nums flex items-center gap-1">
-                    <Euro className="h-5 w-5" />0.00
+                    <Euro className="h-5 w-5" />{statistics.commission.toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
-                    <ShoppingCart className="h-3 w-3" /> 10% su ogni vendita
+                    <ShoppingCart className="h-3 w-3" /> {statistics.count} vendite completate
                   </p>
                 </CardContent>
               </Card>
             </div>
 
-            <div className="grid lg:grid-cols-3 gap-6">
+            <p className="mb-6 text-sm text-muted-foreground">Vendite completate: <span className="font-semibold text-foreground">{statistics.revenue.toLocaleString("it-IT", { style: "currency", currency: "EUR" })}</span></p>
+            <div className="grid min-w-0 lg:grid-cols-3 gap-6">
               <Card className="lg:col-span-2">
                 <CardHeader>
                   <CardTitle className="text-lg">Attività mensile</CardTitle>
@@ -403,13 +414,13 @@ export default function AdminDashboard() {
                 <CardContent>
                   <div className="h-[280px]">
                     <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={mockMonthlyData}>
+                      <BarChart data={statistics.monthly}>
                         <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
                         <XAxis dataKey="month" className="text-xs" />
                         <YAxis className="text-xs" />
                         <Tooltip />
-                        <Bar dataKey="vendite" fill="hsl(220, 80%, 36%)" radius={[4, 4, 0, 0]} name="Vendite" />
-                        <Bar dataKey="utenti" fill="hsl(48, 100%, 50%)" radius={[4, 4, 0, 0]} name="Nuovi utenti" />
+                        <Bar dataKey="vendite" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} name="Vendite" />
+                        <Bar dataKey="utenti" fill="hsl(var(--accent))" radius={[4, 4, 0, 0]} name="Nuovi utenti" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>

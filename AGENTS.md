@@ -1,5 +1,7 @@
 # Project rules
 - Keep /admi-dashboard and /admin on the same protected admin dashboard to preserve existing staff workflows.
+- Admin statistics use persisted completed orders and payment dates, not demonstration values; payments remain read-only alongside the existing payout workflow.
+- Keep the live staff dashboard outside automatic DOM translation to prevent React node-removal failures when switching sections.
 - Extend the existing vendor, catalog and license pages rather than replacing established workflows, to preserve historical purchases.
 - Separate product category, delivery and billing metadata; validate SaaS activation links as HTTPS without fetching vendor-provided URLs, to avoid leaking credentials or SSRF.
 - Recurring Checkout uses platform charges and persisted offer-version Stripe prices; payouts remain owed until the existing maturity workflow, to preserve seller holding rules.
@@ -7,7 +9,7 @@
 - Apply paid invoices transactionally through service-only RPCs with unique invoice IDs and subscription row locks; license periods come only from verified invoices, to prevent duplicate revenue or client-created access.
 - Reconcile webhook events with current Stripe state, reject unsigned events and preserve manual license suspensions, to tolerate delayed and out-of-order delivery.
 - Keep recurring license mutations server-controlled and distinguish billing blocks from manual suspension, to allow payment recovery without overriding staff decisions.
-- Keep the Qwen agent separate from existing customer support; route-derived threads and server-authoritative message history are owner-scoped to prevent conversation leaks.
+- Keep the Qwen agent separate from existing customer support; route- or query-derived threads and server-authoritative message history are owner-scoped, including the embedded admin chat, to prevent conversation leaks.
 - Use the AI SDK OpenAI-compatible adapter server-side for direct Qwen calls; never expose provider keys or substitute providers on failures.
 - Store knowledge with explicit verification provenance; only verified rows enter AI commercial context, so uploaded draft claims cannot become promises.
 - Keep edge CORS headers local in agent-router because SDK subpath exports are not guaranteed in deployed runtimes.
