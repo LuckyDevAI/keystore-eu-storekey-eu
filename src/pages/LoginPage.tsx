@@ -112,6 +112,9 @@ export default function LoginPage() {
         <form className="space-y-4" onSubmit={handleLogin}>
           <Input type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           <Input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          <div className="text-right -mt-2">
+            <Link to="/password-dimenticata" className="text-sm text-primary hover:underline">Password dimenticata?</Link>
+          </div>
           <Button className="w-full active:scale-[0.97] transition-transform" disabled={loading}>
             {loading ? "Accesso..." : "Accedi"}
           </Button>

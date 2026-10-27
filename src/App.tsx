@@ -29,6 +29,8 @@ import NotFound from "./pages/NotFound";
 import SupportChatPage from "./pages/SupportChatPage";
 import InfoPage from "./pages/InfoPage";
 import AgentsPage from "./pages/AgentsPage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import ResetPasswordPage from "./pages/ResetPasswordPage";
 
 const queryClient = new QueryClient();
 
@@ -56,6 +58,8 @@ const App = () => (
                 <Route path="/info" element={<InfoPage />} />
                 <Route path="/documentazione" element={<DocsPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/password-dimenticata" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/dashboard" element={<ProtectedRoute roles={["vendor", "admin", "manager"]}><VendorDashboard /></ProtectedRoute>} />
                 <Route path="/dashboard/licenses" element={<ProtectedRoute roles={["vendor", "admin", "manager"]}><VendorLicensesPage /></ProtectedRoute>} />
