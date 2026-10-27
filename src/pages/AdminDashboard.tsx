@@ -277,7 +277,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="notranslate min-h-screen bg-background" translate="no">
       <Seo title="Dashboard amministrazione | StoreKey.eu" description="Area riservata allo staff per approvare prodotti e gestire venditori." path="/admin" noindex />
       {/* Top bar */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
