@@ -65,7 +65,7 @@ export default function AgentChatWindow({ threadId, initial, onSaved }: {
         void sendMessage({ text }); textarea.current?.focus();
       }}>
         <PromptInputTextarea ref={textarea} autoFocus value={input} onChange={(e) => setInput(e.target.value)}
-          maxLength={20000} placeholder="Scrivi a Qwen…" aria-label="Messaggio a Qwen" />
+          maxLength={20000} placeholder="Scrivi all'Agente Capo…" aria-label="Messaggio all'Agente Capo" />
         <PromptInputFooter className="justify-end">
           <PromptInputSubmit status={status} onStop={() => { void stop(); textarea.current?.focus(); }}
             disabled={!busy && !input.trim()} aria-label={busy ? "Interrompi risposta" : "Invia messaggio"} title={busy ? "Interrompi risposta" : "Invia messaggio"} />
