@@ -13,11 +13,12 @@ const corsHeaders = {
 const json = (error: string, status: number) => new Response(JSON.stringify({ error }), {
   status, headers: { ...corsHeaders, "Content-Type": "application/json" },
 });
+// Client state may contain non-text parts (step-start, reasoning); accept them and keep only text.
 const messageSchema = z.object({
-  id: z.string().min(1).max(200), role: z.enum(["user", "assistant"]),
-  parts: z.array(z.object({ type: z.literal("text"), text: z.string().max(20000) })).min(1),
-});
-const bodySchema = z.object({ threadId: z.string().uuid(), messages: z.array(messageSchema).min(1).max(500) });
+  id: z.string().min(1).max(200), role: z.enum(["user", "assistant", "system"]),
+  parts: z.array(z.object({ type: z.string(), text: z.string().max(20000).optional() }).passthrough()),
+}).passthrough();
+const bodySchema = z.object({ threadId: z.string().uuid(), messages: z.array(messageSchema).min(1).max(500) }).passthrough();
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -35,8 +36,12 @@ Deno.serve(async (req) => {
     const parsed = bodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json("Messaggio o conversazione non validi", 400);
     const { threadId, messages: incoming } = parsed.data;
-    const last = incoming.at(-1);
-    if (!last || last.role !== "user" || !last.parts.some((p) => p.text.trim())) return json("Scrivi un messaggio", 400);
+    const raw = incoming.at(-1);
+    if (!raw || raw.role !== "user") return json("Scrivi un messaggio", 400);
+    const last = { id: raw.id, role: "user" as const, parts: raw.parts
+      .filter((p) => p.type === "text" && typeof p.text === "string")
+      .map((p) => ({ type: "text" as const, text: p.text as string })) };
+    if (!last.parts.some((p) => p.text.trim())) return json("Scrivi un messaggio", 400);
     const admin = createClient(url, serviceKey);
     const { data: thread, error: threadError } = await admin.from("agent_threads").select("user_id").eq("id", threadId).maybeSingle();
     if (threadError) return json("Impossibile leggere la conversazione", 500);
