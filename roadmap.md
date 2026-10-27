@@ -1,4 +1,9 @@
 # SaaS e abbonamenti
+# Assistente Qwen
+- [ ] Knowledge base verificata per StoreKey, Gemello e MailCripty; nessun dato commerciale inventato.
+- [ ] Conversazioni separate salvate nell'account, pagina dedicata e chiamate Qwen protette.
+- [ ] Test di accesso, isolamento conversazioni e risposta reale Qwen; segnalare eventuali blocchi.
+
 - [x] Metadati prodotto e dati abbonamenti protetti, elaborazione fatture idempotente.
 - [x] Checkout, rinnovi, disdetta e ritiro chiavi con verifiche server implementati.
 - [x] Form venditore, periodicità nello store e gestione cliente.

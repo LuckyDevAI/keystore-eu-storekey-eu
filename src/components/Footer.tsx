@@ -47,6 +47,7 @@ export default function Footer() {
                 <li><Link to="/account" className="hover:text-foreground transition-colors">Dashboard</Link></li>
                 <li><Link to="/info" className="hover:text-foreground transition-colors">Informazioni</Link></li>
                 <li><Link to="/assistente" className="hover:text-foreground transition-colors">Assistente chat</Link></li>
+                <li><Link to="/agenti" className="hover:text-foreground transition-colors">Agenti AI · Qwen</Link></li>
                 <li><Link to="/supporto" className="hover:text-foreground transition-colors">Supporto</Link></li>
               </ul>
             </div>

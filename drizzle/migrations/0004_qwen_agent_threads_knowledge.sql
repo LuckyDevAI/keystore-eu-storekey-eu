@@ -1,0 +1,18 @@
+CREATE TABLE public.agent_threads (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, title text NOT NULL DEFAULT 'Nuova conversazione', created_at timestamptz NOT NULL DEFAULT now(), updated_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.agent_threads TO authenticated;
+GRANT ALL ON public.agent_threads TO service_role;
+ALTER TABLE public.agent_threads ENABLE ROW LEVEL SECURITY;
+CREATE POLICY agent_threads_owner ON public.agent_threads FOR ALL TO authenticated USING (user_id=auth.uid()) WITH CHECK (user_id=auth.uid());
+CREATE TABLE public.agent_messages (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), thread_id uuid NOT NULL REFERENCES public.agent_threads(id) ON DELETE CASCADE, user_id uuid NOT NULL, sdk_message_id text NOT NULL, message jsonb NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(thread_id,sdk_message_id));
+GRANT SELECT ON public.agent_messages TO authenticated;
+GRANT ALL ON public.agent_messages TO service_role;
+ALTER TABLE public.agent_messages ENABLE ROW LEVEL SECURITY;
+CREATE POLICY agent_messages_owner_read ON public.agent_messages FOR SELECT TO authenticated USING(user_id=auth.uid() AND EXISTS(SELECT 1 FROM public.agent_threads t WHERE t.id=thread_id AND t.user_id=auth.uid()));
+CREATE INDEX agent_messages_thread_created ON public.agent_messages(thread_id,created_at);
+CREATE TABLE public.knowledge_base (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), prodotto text NOT NULL, argomento text NOT NULL, contenuto text NOT NULL, verified boolean NOT NULL DEFAULT false, source_note text, created_at timestamptz NOT NULL DEFAULT now(), UNIQUE(prodotto,argomento));
+GRANT SELECT ON public.knowledge_base TO authenticated;
+GRANT ALL ON public.knowledge_base TO service_role;
+ALTER TABLE public.knowledge_base ENABLE ROW LEVEL SECURITY;
+CREATE POLICY knowledge_verified_read ON public.knowledge_base FOR SELECT TO authenticated USING(verified=true);
+CREATE INDEX knowledge_product ON public.knowledge_base(prodotto);
+CREATE TRIGGER agent_threads_updated BEFORE UPDATE ON public.agent_threads FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
