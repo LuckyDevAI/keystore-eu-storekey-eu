@@ -504,6 +504,33 @@ export type Database = {
           },
         ]
       }
+      onboarding_steps: {
+        Row: {
+          attivo: boolean
+          id: number
+          obiettivo: string
+          prodotto: string
+          prompt_ai: string
+          step_numero: number
+        }
+        Insert: {
+          attivo?: boolean
+          id?: never
+          obiettivo: string
+          prodotto: string
+          prompt_ai: string
+          step_numero: number
+        }
+        Update: {
+          attivo?: boolean
+          id?: never
+          obiettivo?: string
+          prodotto?: string
+          prompt_ai?: string
+          step_numero?: number
+        }
+        Relationships: []
+      }
       orders: {
         Row: {
           amount: number
@@ -590,6 +617,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      outbox_messages: {
+        Row: {
+          corpo_messaggio: string | null
+          creato_il: string
+          id: number
+          oggetto: string | null
+          prodotto: string
+          stato: string
+          step_numero: number | null
+          user_email: string
+        }
+        Insert: {
+          corpo_messaggio?: string | null
+          creato_il?: string
+          id?: never
+          oggetto?: string | null
+          prodotto: string
+          stato?: string
+          step_numero?: number | null
+          user_email: string
+        }
+        Update: {
+          corpo_messaggio?: string | null
+          creato_il?: string
+          id?: never
+          oggetto?: string | null
+          prodotto?: string
+          stato?: string
+          step_numero?: number | null
+          user_email?: string
+        }
+        Relationships: []
       }
       products: {
         Row: {
@@ -929,6 +989,36 @@ export type Database = {
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           user_id?: string
+        }
+        Relationships: []
+      }
+      users_onboarding: {
+        Row: {
+          created_at: string
+          id: number
+          prodotto: string
+          stato: string
+          step_corrente: number
+          updated_at: string
+          user_email: string
+        }
+        Insert: {
+          created_at?: string
+          id?: never
+          prodotto: string
+          stato?: string
+          step_corrente?: number
+          updated_at?: string
+          user_email: string
+        }
+        Update: {
+          created_at?: string
+          id?: never
+          prodotto?: string
+          stato?: string
+          step_corrente?: number
+          updated_at?: string
+          user_email?: string
         }
         Relationships: []
       }
