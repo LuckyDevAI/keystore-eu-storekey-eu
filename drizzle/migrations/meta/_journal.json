@@ -64,6 +64,13 @@
       "when": 1793284370888,
       "tag": "0008_cron_secrets",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1793284615876,
+      "tag": "0009_publisher_agent",
+      "breakpoints": true
     }
   ]
 }
