@@ -3,7 +3,7 @@ export const checkoutBody = z.object({ product_id: z.string().uuid(), digital_wa
 export const trustedOrigin = (req: Request) => {
   const origin = req.headers.get("origin") ?? "https://storekey.eu";
   const parsed = new URL(origin);
-  if (parsed.origin !== origin || !(parsed.hostname === "storekey.eu" || parsed.hostname === "www.storekey.eu" || parsed.hostname === "storekey.lovable.app" || parsed.hostname === "localhost" || /^id-preview--[a-f0-9-]+\.lovable\.app$/.test(parsed.hostname))) throw new Error("Origine non consentita");
+  if (parsed.origin !== origin || !(parsed.hostname === "storekey.eu" || parsed.hostname === "www.storekey.eu" || parsed.hostname === "storekey.lovable.app" || parsed.hostname === "localhost" || ["eurokey.store","www.eurokey.store"].includes(parsed.hostname) || /^(id-preview--|preview--)?[a-z0-9-]+\.lovable\.app$/.test(parsed.hostname) || /^[a-f0-9-]+\.lovableproject\.com$/.test(parsed.hostname))) throw new Error("Origine non consentita");
   if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("HTTPS obbligatorio");
   return origin;
 };
