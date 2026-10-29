@@ -81,7 +81,7 @@ Deno.serve(async (req) => {
     if (!digest.success) return json({ error: "Qwen ha risposto in un formato inatteso. Riprova." }, 502);
 
     const { data: saved, error } = await db.from("reports_digest")
-      .insert({ periodo_giorni: giorni, metriche, digest: digest.data, created_by: user.id }).select("*").single();
+      .insert({ periodo_giorni: giorni, metriche, digest: digest.data, created_by: user?.id ?? null }).select("*").single();
     if (error) throw error;
     return json({ successo: true, report: saved });
   } catch (error) {
