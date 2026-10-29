@@ -211,6 +211,75 @@ export type Database = {
         }
         Relationships: []
       }
+      compliance_checklist: {
+        Row: {
+          ambito: string
+          attiva: boolean
+          codice: string
+          created_at: string
+          gravita: string
+          id: number
+          regola: string
+        }
+        Insert: {
+          ambito: string
+          attiva?: boolean
+          codice: string
+          created_at?: string
+          gravita?: string
+          id?: never
+          regola: string
+        }
+        Update: {
+          ambito?: string
+          attiva?: boolean
+          codice?: string
+          created_at?: string
+          gravita?: string
+          id?: never
+          regola?: string
+        }
+        Relationships: []
+      }
+      compliance_reviews: {
+        Row: {
+          bozza_risposta: string | null
+          contenuto: string
+          created_at: string
+          created_by: string | null
+          id: number
+          problemi: Json
+          prodotto: string | null
+          punteggio: number | null
+          tipo: string
+          verdetto: string
+        }
+        Insert: {
+          bozza_risposta?: string | null
+          contenuto: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          problemi?: Json
+          prodotto?: string | null
+          punteggio?: number | null
+          tipo: string
+          verdetto: string
+        }
+        Update: {
+          bozza_risposta?: string | null
+          contenuto?: string
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          problemi?: Json
+          prodotto?: string | null
+          punteggio?: number | null
+          tipo?: string
+          verdetto?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           created_at: string

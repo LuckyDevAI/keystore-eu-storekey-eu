@@ -78,6 +78,13 @@
       "when": 1793285030750,
       "tag": "0010_guardian_agent",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1793285411518,
+      "tag": "0011_compliance_agent",
+      "breakpoints": true
     }
   ]
 }
