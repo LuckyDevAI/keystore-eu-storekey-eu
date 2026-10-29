@@ -128,24 +128,37 @@ export default function StorePage() {
     }
     setWaiverProduct(null);
     setCheckingOut(product.id);
+    // Stripe Checkout refuses to load inside frames (editor preview). Open the tab
+    // synchronously during the click so browsers don't block it as a popup, then
+    // point it at Stripe once the session exists. Never navigate the frame itself.
+    const inFrame = window.self !== window.top;
+    const popup = inFrame ? window.open("", "_blank") : null;
     try {
       const { data, error } = await supabase.functions.invoke("create-checkout", {
         body: { product_id: product.id, digital_waiver: true },
       });
 
       if (error) throw error;
-      if (data?.checkout_url) {
-        // Stripe Checkout refuses to load inside frames (editor preview): open a new tab there.
-        if (window.self !== window.top) {
-          const win = window.open(data.checkout_url, "_blank", "noopener");
-          if (!win) window.location.href = data.checkout_url;
-        } else {
-          window.location.href = data.checkout_url;
-        }
+      if (!data?.checkout_url) throw new Error("URL checkout non disponibile");
+
+      if (!inFrame) {
+        window.location.href = data.checkout_url;
+      } else if (popup && !popup.closed) {
+        popup.opener = null;
+        popup.location.href = data.checkout_url;
+        toast.success("Pagamento aperto in una nuova scheda");
       } else {
-        throw new Error("URL checkout non disponibile");
+        toast("Apri il pagamento", {
+          description: "Il browser ha bloccato la nuova scheda.",
+          action: {
+            label: "Apri",
+            onClick: () => window.open(data.checkout_url, "_blank", "noopener,noreferrer"),
+          },
+          duration: 30000,
+        });
       }
     } catch (err: any) {
+      popup?.close();
       toast.error(err.message || "Errore durante il checkout");
     } finally {
       setCheckingOut(null);
