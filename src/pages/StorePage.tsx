@@ -135,7 +135,13 @@ export default function StorePage() {
 
       if (error) throw error;
       if (data?.checkout_url) {
-        window.location.href = data.checkout_url;
+        // Stripe Checkout refuses to load inside frames (editor preview): open a new tab there.
+        if (window.self !== window.top) {
+          const win = window.open(data.checkout_url, "_blank", "noopener");
+          if (!win) window.location.href = data.checkout_url;
+        } else {
+          window.location.href = data.checkout_url;
+        }
       } else {
         throw new Error("URL checkout non disponibile");
       }
