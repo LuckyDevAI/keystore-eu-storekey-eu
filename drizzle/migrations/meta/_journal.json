@@ -71,6 +71,13 @@
       "when": 1793284615876,
       "tag": "0009_publisher_agent",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1793285030750,
+      "tag": "0010_guardian_agent",
+      "breakpoints": true
     }
   ]
 }
