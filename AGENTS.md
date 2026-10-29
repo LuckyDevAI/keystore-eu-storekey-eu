@@ -18,3 +18,4 @@
 - Onboarding AI generates queued emails via agente-onboarding (admin/manager only); default steps self-seed from the function because the data tools are read-only; sending is simulated until a mail provider is wired.
 - Agente Analista (agente-analista, admin/manager only) aggregates metrics in code and makes one Qwen call; digests are stored in reports_digest, so numbers stay factual.
 - Agente Publisher (agente-publisher, admin/manager only) optimizes library content with one Qwen call into content_calendar; real social posting is not wired and samples self-seed with confirmed facts only.
+- Agente Guardiano (agente-guardiano, admin/manager or x-cron-secret) runs five deterministic checks plus one optional Qwen summary into guardian_checks; thresholds live in system_settings so staff can tune them without code.

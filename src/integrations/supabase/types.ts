@@ -324,6 +324,36 @@ export type Database = {
         }
         Relationships: []
       }
+      guardian_checks: {
+        Row: {
+          azione_prioritaria: string | null
+          checks: Json
+          created_at: string
+          created_by: string | null
+          id: number
+          riassunto: string | null
+          severita: string
+        }
+        Insert: {
+          azione_prioritaria?: string | null
+          checks?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          riassunto?: string | null
+          severita?: string
+        }
+        Update: {
+          azione_prioritaria?: string | null
+          checks?: Json
+          created_at?: string
+          created_by?: string | null
+          id?: never
+          riassunto?: string | null
+          severita?: string
+        }
+        Relationships: []
+      }
       knowledge_base: {
         Row: {
           argomento: string
@@ -1086,6 +1116,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      system_settings: {
+        Row: {
+          chiave: string
+          descrizione: string | null
+          updated_at: string
+          valore: number
+        }
+        Insert: {
+          chiave: string
+          descrizione?: string | null
+          updated_at?: string
+          valore: number
+        }
+        Update: {
+          chiave?: string
+          descrizione?: string | null
+          updated_at?: string
+          valore?: number
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {

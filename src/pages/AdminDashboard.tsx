@@ -3,6 +3,7 @@ import SalesLeads from "@/components/SalesLeads";
 import OnboardingManager from "@/components/OnboardingManager";
 import CeoDashboard from "@/components/CeoDashboard";
 import SocialPublisher from "@/components/SocialPublisher";
+import ControlRoom from "@/components/ControlRoom";
 import { Megaphone } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -328,6 +329,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="onboarding"><Users className="mr-1.5 h-3.5 w-3.5" />Onboarding AI</TabsTrigger>
             <TabsTrigger value="ceo"><Activity className="mr-1.5 h-3.5 w-3.5" />CEO Dashboard</TabsTrigger>
             <TabsTrigger value="publisher"><Megaphone className="mr-1.5 h-3.5 w-3.5" />Social Publisher</TabsTrigger>
+            <TabsTrigger value="guardiano"><Shield className="mr-1.5 h-3.5 w-3.5" />Control Room</TabsTrigger>
             <TabsTrigger value="approval"><Package className="mr-1.5 h-3.5 w-3.5" />Approvazione ({pendingProducts.length})</TabsTrigger>
             {isAdmin && (
               <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
@@ -348,6 +350,7 @@ export default function AdminDashboard() {
           <TabsContent value="onboarding" className="mt-6"><OnboardingManager /></TabsContent>
           <TabsContent value="ceo" className="mt-6"><CeoDashboard /></TabsContent>
           <TabsContent value="publisher" className="mt-6"><SocialPublisher /></TabsContent>
+          <TabsContent value="guardiano" className="mt-6"><ControlRoom /></TabsContent>
 
           <TabsContent value="support" className="mt-6">
             <AdminSupportTickets />
