@@ -1,6 +1,7 @@
 import MarketingAgent from "@/components/MarketingAgent";
 import SalesLeads from "@/components/SalesLeads";
 import OnboardingManager from "@/components/OnboardingManager";
+import CeoDashboard from "@/components/CeoDashboard";
 import { Megaphone } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
@@ -324,6 +325,7 @@ export default function AdminDashboard() {
             <TabsTrigger value="marketing"><Megaphone className="mr-1.5 h-3.5 w-3.5" />Agente Marketing</TabsTrigger>
             <TabsTrigger value="leads"><Euro className="mr-1.5 h-3.5 w-3.5" />Pipeline Vendite</TabsTrigger>
             <TabsTrigger value="onboarding"><Users className="mr-1.5 h-3.5 w-3.5" />Onboarding AI</TabsTrigger>
+            <TabsTrigger value="ceo"><Activity className="mr-1.5 h-3.5 w-3.5" />CEO Dashboard</TabsTrigger>
             <TabsTrigger value="approval"><Package className="mr-1.5 h-3.5 w-3.5" />Approvazione ({pendingProducts.length})</TabsTrigger>
             {isAdmin && (
               <TabsTrigger value="users"><Users className="mr-1.5 h-3.5 w-3.5" />Utenti</TabsTrigger>
@@ -342,6 +344,7 @@ export default function AdminDashboard() {
           <TabsContent value="marketing" className="mt-6"><MarketingAgent /></TabsContent>
           <TabsContent value="leads" className="mt-6"><SalesLeads /></TabsContent>
           <TabsContent value="onboarding" className="mt-6"><OnboardingManager /></TabsContent>
+          <TabsContent value="ceo" className="mt-6"><CeoDashboard /></TabsContent>
 
           <TabsContent value="support" className="mt-6">
             <AdminSupportTickets />
