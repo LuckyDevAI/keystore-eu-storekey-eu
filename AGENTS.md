@@ -19,3 +19,4 @@
 - Agente Analista (agente-analista, admin/manager only) aggregates metrics in code and makes one Qwen call; digests are stored in reports_digest, so numbers stay factual.
 - Agente Publisher (agente-publisher, admin/manager only) optimizes library content with one Qwen call into content_calendar; real social posting is not wired and samples self-seed with confirmed facts only.
 - Agente Guardiano (agente-guardiano, admin/manager or x-cron-secret) runs five deterministic checks plus one optional Qwen summary into guardian_checks; thresholds live in system_settings so staff can tune them without code.
+- Agente Compliance (agente-compliance, admin/manager only) reviews text against DB-editable rules with one Qwen call; code forces "respinto" on any critical issue; rules self-seed from the function.
