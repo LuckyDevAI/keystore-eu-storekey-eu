@@ -14,6 +14,26 @@ window.addEventListener("vite:preloadError", (event) => {
   }
 });
 
+// Automatic page translators (Google Translate) wrap text nodes, so React's
+// removeChild/insertBefore can target nodes that moved. Make those calls tolerant.
+if (typeof Node === "function" && Node.prototype) {
+  const originalRemoveChild = Node.prototype.removeChild;
+  Node.prototype.removeChild = function <T extends Node>(this: Node, child: T): T {
+    if (child.parentNode !== this) {
+      if (child.parentNode) child.parentNode.removeChild(child);
+      return child;
+    }
+    return originalRemoveChild.call(this, child) as T;
+  };
+  const originalInsertBefore = Node.prototype.insertBefore;
+  Node.prototype.insertBefore = function <T extends Node>(this: Node, newNode: T, ref: Node | null): T {
+    if (ref && ref.parentNode !== this) {
+      return this.appendChild(newNode) as T;
+    }
+    return originalInsertBefore.call(this, newNode, ref) as T;
+  };
+}
+
 createRoot(document.getElementById("root")!).render(
   <HelmetProvider>
     <App />
