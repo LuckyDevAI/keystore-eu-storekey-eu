@@ -27,13 +27,21 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Metodo non consentito" }, 405);
   try {
     const url = Deno.env.get("SUPABASE_URL")!;
-    const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
-    if (!token) return json({ error: "Accedi per usare l'Agente Analista" }, 401);
-    const { data: { user } } = await createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!).auth.getUser(token);
-    if (!user) return json({ error: "Accedi per usare l'Agente Analista" }, 401);
     const db = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    const { data: roles } = await db.from("user_roles").select("role").eq("user_id", user.id);
-    if (!roles?.some((r) => r.role === "admin" || r.role === "manager")) return json({ error: "Riservato ad admin e manager" }, 403);
+    let user: { id: string } | null = null;
+    const cronHeader = req.headers.get("x-cron-secret");
+    if (cronHeader) {
+      const { data: s } = await db.from("cron_secrets").select("secret").eq("name", "agente-analista").maybeSingle();
+      if (!s?.secret || s.secret.length !== cronHeader.length || s.secret !== cronHeader) return json({ error: "Non autorizzato" }, 401);
+    } else {
+      const token = req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "");
+      if (!token) return json({ error: "Accedi per usare l'Agente Analista" }, 401);
+      const { data: { user: u } } = await createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!).auth.getUser(token);
+      if (!u) return json({ error: "Accedi per usare l'Agente Analista" }, 401);
+      const { data: roles } = await db.from("user_roles").select("role").eq("user_id", u.id);
+      if (!roles?.some((r) => r.role === "admin" || r.role === "manager")) return json({ error: "Riservato ad admin e manager" }, 403);
+      user = u;
+    }
 
     const parsed = bodySchema.safeParse(await req.json().catch(() => ({})));
     if (!parsed.success) return json({ error: "Periodo non valido (1-90 giorni)" }, 400);
