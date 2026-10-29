@@ -238,6 +238,74 @@ export type Database = {
         }
         Relationships: []
       }
+      content_calendar: {
+        Row: {
+          content_library_id: number | null
+          data_pubblicazione: string
+          id: number
+          piattaforma: string
+          pubblicato_il: string | null
+          stato: string
+          testo_finale: string
+        }
+        Insert: {
+          content_library_id?: number | null
+          data_pubblicazione?: string
+          id?: never
+          piattaforma: string
+          pubblicato_il?: string | null
+          stato?: string
+          testo_finale: string
+        }
+        Update: {
+          content_library_id?: number | null
+          data_pubblicazione?: string
+          id?: never
+          piattaforma?: string
+          pubblicato_il?: string | null
+          stato?: string
+          testo_finale?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_calendar_content_library_id_fkey"
+            columns: ["content_library_id"]
+            isOneToOne: false
+            referencedRelation: "content_library"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      content_library: {
+        Row: {
+          argomento: string
+          created_at: string
+          email_outreach: string | null
+          id: number
+          linkedin_post: string | null
+          prodotto: string
+          x_thread: Json | null
+        }
+        Insert: {
+          argomento: string
+          created_at?: string
+          email_outreach?: string | null
+          id?: never
+          linkedin_post?: string | null
+          prodotto: string
+          x_thread?: Json | null
+        }
+        Update: {
+          argomento?: string
+          created_at?: string
+          email_outreach?: string | null
+          id?: never
+          linkedin_post?: string | null
+          prodotto?: string
+          x_thread?: Json | null
+        }
+        Relationships: []
+      }
       cron_secrets: {
         Row: {
           created_at: string
