@@ -16,3 +16,4 @@
 - Serve flag graphics as local SVGs under src/assets/flags imported through the bundler, because the dev server blocks files inside node_modules, so package CSS background flags never render.
 - Mark the language selector markup notranslate so automatic page translation cannot rewrite language codes or break the widget.- Marketing copy generation lives in the admin/manager-only agente-marketing function, uses only verified knowledge and returns drafts without publishing, so generated claims stay reviewable.
 - Onboarding AI generates queued emails via agente-onboarding (admin/manager only); default steps self-seed from the function because the data tools are read-only; sending is simulated until a mail provider is wired.
+- Agente Analista (agente-analista, admin/manager only) aggregates metrics in code and makes one Qwen call; digests are stored in reports_digest, so numbers stay factual.

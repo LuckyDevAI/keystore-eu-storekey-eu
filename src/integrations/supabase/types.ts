@@ -782,6 +782,33 @@ export type Database = {
         }
         Relationships: []
       }
+      reports_digest: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          digest: Json
+          id: number
+          metriche: Json
+          periodo_giorni: number
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          digest: Json
+          id?: never
+          metriche: Json
+          periodo_giorni: number
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          digest?: Json
+          id?: never
+          metriche?: Json
+          periodo_giorni?: number
+        }
+        Relationships: []
+      }
       sales_leads: {
         Row: {
           created_at: string
