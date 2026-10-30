@@ -1,7 +1,7 @@
 # SaaS e abbonamenti
 # Carrello e Preferiti
-- [ ] Carrello globale nell’intestazione, preferiti separati e azioni sui prodotti.
-- [ ] Persistenza, integrazione acquisto esistente e verifica del flusso senza addebiti.
+- [x] Carrello globale nell’intestazione, preferiti separati e azioni sui prodotti.
+- [x] Persistenza e spostamento articoli verificati, sei test superati; apertura Stripe autenticata senza addebiti e verifica visiva desktop/telefono.
 # Selettore lingue
 - [x] Bandiera e sigla nel selettore lingue di tutte le pagine; bandiere locali in src/assets/flags, verifica visiva su desktop e telefono.
 # Accesso amministratore
