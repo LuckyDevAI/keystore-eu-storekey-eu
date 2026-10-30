@@ -1,4 +1,38 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.2";
+import { createOpenAICompatible } from "npm:@ai-sdk/openai-compatible@3.0.79";
+import { generateText } from "npm:ai@7.0.113";
+
+const QWEN_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1";
+const EXECUTABLE_EXT = /\.(exe|msi|apk|aab|xapk|apks|ipa|dmg|pkg|appx|msix|deb|rpm|appimage)$/i;
+
+// Parole che indicano software pirata o malevolo nel nome del file.
+const RED_FLAGS = /(crack|keygen|patch|loader|activator|warez|hack|cheat|inject|rat|stealer|miner|bypass)/i;
+
+type Coherence = { coerente: boolean; motivo: string; fonte: "regola" | "qwen" | "non_disponibile" };
+
+/** Confronta nome file e descrizione del prodotto: regola fissa + una chiamata Qwen. */
+async function coherenceCheck(fileName: string, product: { name: string; description: string | null; category: string }): Promise<Coherence> {
+  const base = fileName.split(/[\\/]/).pop() ?? fileName;
+  if (RED_FLAGS.test(base.replace(/\.[^.]+$/, ""))) {
+    return { coerente: false, motivo: `Il nome del file "${base}" contiene termini tipici di software pirata o malevolo.`, fonte: "regola" };
+  }
+  const key = Deno.env.get("QWEN_API_KEY");
+  if (!key) return { coerente: true, motivo: "Controllo AI non disponibile: revisione manuale.", fonte: "non_disponibile" };
+  try {
+    const qwen = createOpenAICompatible({ name: "qwen", apiKey: key, baseURL: QWEN_URL });
+    const { text } = await generateText({
+      model: qwen.chatModel("qwen-max"), maxRetries: 0, temperature: 0, abortSignal: AbortSignal.timeout(30000),
+      system: `Sei il controllo di sicurezza dei caricamenti di StoreKey.eu. Valuta SOLO se il nome del file è coerente con il prodotto dichiarato dal venditore. Segnala incoerenze evidenti (es. file "game_crack.exe" descritto come utility di sistema, file per un'altra piattaforma rispetto alla categoria, nome di un marchio diverso). Nel dubbio considera coerente. Rispondi SOLO con JSON {"coerente":true|false,"motivo":"breve frase in italiano"}.`,
+      prompt: `File: ${base.slice(0, 200)}\nProdotto: ${product.name.slice(0, 200)}\nCategoria: ${product.category}\nDescrizione: ${(product.description ?? "").slice(0, 1500)}`,
+    });
+    const m = text.match(/\{[\s\S]*\}/);
+    const p = m ? JSON.parse(m[0]) : {};
+    return { coerente: p.coerente !== false, motivo: String(p.motivo ?? "").slice(0, 300) || "Nessuna osservazione", fonte: "qwen" };
+  } catch (e) {
+    console.error("Qwen coherence error", e);
+    return { coerente: true, motivo: "Controllo AI non riuscito: revisione manuale.", fonte: "non_disponibile" };
+  }
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -276,11 +310,53 @@ Deno.serve(async (req) => {
       completed_at: new Date().toISOString(),
     }).eq("id", scan_id);
 
-    // Update product scan status
+    // Controlli aggiuntivi per eseguibili: sandbox (se configurata) e coerenza AI.
+    let reviewStatus: "clean" | "manual_review" | "blocked_incoherent" = "clean";
+    let coherence: Coherence | null = null;
+    const sandboxEnabled = Boolean(Deno.env.get("SANDBOX_API_KEY"));
+    let product: { name: string; description: string | null; category: string; vendor_id: string } | null = null;
     if (product_id) {
+      const { data } = await supabaseAdmin.from("products").select("name, description, category, vendor_id").eq("id", product_id).maybeSingle();
+      product = data && data.vendor_id === user.id ? data : null;
+    }
+    if (!isMalware && EXECUTABLE_EXT.test(file_name)) {
+      // Senza sandbox attiva il file non si considera mai sicuro: decide lo staff.
+      reviewStatus = "manual_review";
+      if (product) {
+        coherence = await coherenceCheck(file_name, product);
+        if (!coherence.coerente) reviewStatus = "blocked_incoherent";
+      }
+      await supabaseAdmin.from("guardian_checks").insert({
+        severita: reviewStatus === "blocked_incoherent" ? "critico" : "attenzione",
+        checks: [{
+          tipo: "caricamento_file", file: file_name, prodotto_id: product_id ?? null, venditore_id: user.id,
+          sandbox: sandboxEnabled ? "chiave presente, analisi dinamica non ancora collegata" : "non configurata",
+          coerenza: coherence,
+        }],
+        riassunto: reviewStatus === "blocked_incoherent"
+          ? `Caricamento bloccato: ${coherence?.motivo}`
+          : `Nuovo eseguibile "${file_name}" in attesa di revisione manuale.`,
+        azione_prioritaria: reviewStatus === "blocked_incoherent"
+          ? "Verificare il venditore e il file prima di qualsiasi approvazione."
+          : "Rivedere il file prima di approvare il prodotto.",
+        created_by: user.id,
+      });
+    }
+
+    await supabaseAdmin.from("malware_scans").update({
+      internal_result: { ...internalResult, review_status: reviewStatus, coherence, sandbox_enabled: sandboxEnabled },
+    }).eq("id", scan_id);
+
+    // Update product scan status
+    if (product) {
       await supabaseAdmin.from("products").update({
-        file_scan_status: isMalware ? "malware_detected" : "clean",
+        file_scan_status: isMalware ? "malware_detected" : reviewStatus,
+        ...(reviewStatus === "blocked_incoherent" || isMalware ? {} : { file_url: file_path }),
       }).eq("id", product_id);
+    }
+
+    if (reviewStatus === "blocked_incoherent") {
+      await supabaseAdmin.storage.from("product-files").remove([file_path]);
     }
 
     // Block account if malware detected
@@ -299,6 +375,8 @@ Deno.serve(async (req) => {
       scan_id,
       is_malware: isMalware,
       threat_name: threatName,
+      review_status: reviewStatus,
+      coherence_reason: coherence?.coerente === false ? coherence.motivo : null,
       internal_checks: internalResult.checks,
       file_hash: fileHash,
     }), {
