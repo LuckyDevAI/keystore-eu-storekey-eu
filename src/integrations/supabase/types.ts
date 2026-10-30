@@ -630,6 +630,24 @@ export type Database = {
           },
         ]
       }
+      login_attempts: {
+        Row: {
+          created_at: string
+          email_hash: string
+          id: number
+        }
+        Insert: {
+          created_at?: string
+          email_hash: string
+          id?: number
+        }
+        Update: {
+          created_at?: string
+          email_hash?: string
+          id?: number
+        }
+        Relationships: []
+      }
       malware_scans: {
         Row: {
           completed_at: string | null
@@ -1301,6 +1319,7 @@ export type Database = {
         }
         Returns: string
       }
+      clear_login_failures: { Args: { p_email: string }; Returns: undefined }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1308,10 +1327,12 @@ export type Database = {
         }
         Returns: boolean
       }
+      login_lock_minutes: { Args: { p_email: string }; Returns: number }
       reconcile_billing_charge: {
         Args: { p_payment_intent: string; p_status: string }
         Returns: undefined
       }
+      record_login_failure: { Args: { p_email: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "manager" | "vendor" | "user"
