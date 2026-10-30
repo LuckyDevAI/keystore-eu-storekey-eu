@@ -112,14 +112,15 @@ export function useFileUpload() {
       if (result.is_malware) {
         setStatus("malware_detected");
         toast.error(`⚠️ MALWARE RILEVATO: ${result.threat_name}. Il tuo account è stato bloccato.`);
+      } else if (result.review_status === "blocked_incoherent") {
+        setStatus("error");
+        toast.error(`Caricamento bloccato: ${result.coherence_reason}. Lo staff è stato avvisato.`);
       } else {
         setStatus("clean");
-        // Update product file_url
-        await supabase.from("products").update({
-          file_url: filePath,
-          file_scan_status: "clean",
-        }).eq("id", productId);
-        toast.success("✅ File scansionato e pulito!");
+        // Nome file e stato di revisione sono salvati dal controllo sul server.
+        toast.success(result.review_status === "manual_review"
+          ? "✅ Nessuna minaccia trovata. Il file sarà controllato dallo staff prima della pubblicazione."
+          : "✅ File scansionato e pulito!");
       }
 
       return scanResult;
