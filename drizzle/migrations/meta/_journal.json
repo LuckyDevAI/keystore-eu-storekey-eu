@@ -85,6 +85,13 @@
       "when": 1793285411518,
       "tag": "0011_compliance_agent",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1793385655107,
+      "tag": "0012_login_rate_limit",
+      "breakpoints": true
     }
   ]
 }

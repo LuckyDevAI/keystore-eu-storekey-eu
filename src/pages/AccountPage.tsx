@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import MfaSetup from "@/components/MfaSetup";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { billingSuffix } from "@/lib/billing";
 
@@ -261,6 +262,7 @@ export default function AccountPage() {
           </TabsContent>
 
           <TabsContent value="profile" className="grid md:grid-cols-2 gap-4">
+            <MfaSetup />
             <Card>
               <CardHeader><CardTitle className="text-base">Dati personali</CardTitle></CardHeader>
               <CardContent className="space-y-3">

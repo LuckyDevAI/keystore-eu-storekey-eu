@@ -2,6 +2,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUserRole, type AppRole } from "@/hooks/useUserRole";
 import { Navigate } from "react-router-dom";
 import { ReactNode } from "react";
+import MfaGate from "@/components/MfaGate";
 
 interface ProtectedRouteProps {
   children: ReactNode;
@@ -32,5 +33,7 @@ export default function ProtectedRoute({ children, roles }: ProtectedRouteProps)
     return <Navigate to="/my-licenses" replace />;
   }
 
-  return <>{children}</>;
+  if (rolesLoading) return <Spinner />;
+  const required = userRoles.some((r) => r === "admin" || r === "manager" || r === "vendor");
+  return <MfaGate required={required}>{children}</MfaGate>;
 }
