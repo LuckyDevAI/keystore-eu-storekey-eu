@@ -6,6 +6,7 @@ import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
 import categoriesGrid from "@/assets/categories-grid.png.asset.json";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
 import LanguageSelector from "@/components/LanguageSelector";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -196,17 +197,18 @@ export default function Index() {
       />
       {/* Nav */}
       <nav className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-[10px] px-6">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <Logo />
 
-          <div className="hidden md:flex items-center gap-6 lg:gap-8">
+          <div className="hidden lg:flex items-center gap-6 lg:gap-8">
             <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.advantages")}</a>
             <a href="#categories" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.categories")}</a>
             <a href="#confronto" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Confronto</a>
             <a href="#vendors" className="text-sm text-muted-foreground hover:text-foreground transition-colors">{t("nav.vendors")}</a>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <CartButton />
             <ThemeToggle />
             <LanguageSelector />
             <Link to="/login">

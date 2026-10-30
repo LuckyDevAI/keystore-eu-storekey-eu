@@ -9,6 +9,7 @@ import { Megaphone } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -298,6 +299,7 @@ export default function AdminDashboard() {
             </Badge>
           </div>
           <div className="flex items-center gap-1 sm:gap-3">
+            <CartButton />
             <span className="text-sm text-muted-foreground hidden sm:inline">{user?.email}</span>
             <Link to="/">
               <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>

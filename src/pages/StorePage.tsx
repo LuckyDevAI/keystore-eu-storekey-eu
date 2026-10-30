@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -21,7 +22,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { billingSuffix } from "@/lib/billing";
-import { useWishlist } from "@/hooks/useWishlist";
+import { useShopping } from "@/hooks/useShopping";
 import { Heart } from "lucide-react";
 
 type Product = {
@@ -75,7 +76,7 @@ const DEMO_PRODUCTS: Product[] = [
 
 export default function StorePage() {
   const { user } = useAuth();
-  const wishlist = useWishlist();
+  const shopping = useShopping();
   const { isVendor } = useUserRole();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -221,9 +222,10 @@ export default function StorePage() {
 
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <Logo />
           <div className="flex items-center gap-3">
+            <CartButton />
             {user ? (
               <>
                 <Link to="/my-licenses">
@@ -338,9 +340,6 @@ export default function StorePage() {
                         </Badge>
                       </div>
                     </div>
-                    <Button size="icon" variant="ghost" className="h-8 w-8 shrink-0" aria-label="Lista desideri" onClick={() => wishlist.toggle(product.id)}>
-                      <Heart className={`h-4 w-4 ${wishlist.ids.has(product.id) ? "fill-current text-destructive" : ""}`} />
-                    </Button>
                   </div>
                 </CardHeader>
                 <CardContent className="flex-1 pb-3">
@@ -367,7 +366,8 @@ export default function StorePage() {
                     ))}
                   </div>
                 </CardContent>
-                <CardFooter className="pt-0 flex items-center justify-between">
+                <CardFooter className="notranslate pt-0 flex flex-col items-stretch gap-2" translate="no">
+                  <div className="flex items-center justify-between gap-2">
                   <span className="text-lg font-bold">
                     €{product.price.toFixed(2)}
                     <span className="text-xs font-normal">{billingSuffix(product)}</span>
@@ -385,6 +385,14 @@ export default function StorePage() {
                         {product.billing_model === "subscription" ? "Abbonati" : "Acquista"}
                       </>
                     )}
+                  </Button>
+                  </div>
+                  <Button variant="outline" size="sm" className="w-full" onClick={() => shopping.add(product)}>
+                    <ShoppingCart className="mr-1.5 h-4 w-4" />+ Aggiungi al Carrello
+                  </Button>
+                  <Button variant="ghost" size="sm" className="w-full" aria-pressed={shopping.favorites.some(p => p.id === product.id)} onClick={() => shopping.toggleFavorite(product)}>
+                    <Heart className={`mr-1.5 h-4 w-4 ${shopping.favorites.some(p => p.id === product.id) ? "fill-current text-destructive" : ""}`} />
+                    {shopping.favorites.some(p => p.id === product.id) ? "Nei Preferiti" : "+ Preferiti"}
                   </Button>
                 </CardFooter>
               </Card>

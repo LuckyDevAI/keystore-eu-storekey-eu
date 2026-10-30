@@ -1,4 +1,5 @@
 # Project rules
+- Keep cart and favorites in a shared ShoppingProvider with browser storage scoped per user (guest separately), preserve existing account wishlist rows, and use the existing single-product checkout without client-authoritative pricing or fulfillment.
 - Keep /admi-dashboard and /admin on the same protected admin dashboard to preserve existing staff workflows.
 - Admin statistics use persisted completed orders and payment dates, not demonstration values; payments remain read-only alongside the existing payout workflow.
 - Keep the live staff dashboard outside automatic DOM translation to prevent React node-removal failures when switching sections.

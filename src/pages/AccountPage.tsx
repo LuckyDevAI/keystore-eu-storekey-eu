@@ -4,10 +4,11 @@ import { z } from "zod";
 import { toast } from "sonner";
 import { ArrowLeft, Copy, Download, Heart, History, KeyRound, LogOut, RotateCcw, Search, ShieldCheck, Smartphone, User as UserIcon } from "lucide-react";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { useWishlist } from "@/hooks/useWishlist";
+import { useShopping } from "@/hooks/useShopping";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -40,12 +41,12 @@ const PROVIDER_LABEL: Record<string, string> = { google: "Google", apple: "Apple
 export default function AccountPage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const wishlist = useWishlist();
+  const shopping = useShopping();
 
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [statusFilter, setStatusFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [wishProducts, setWishProducts] = useState<any[]>([]);
+  const wishProducts = shopping.favorites;
   const [displayName, setDisplayName] = useState("");
   const [restore, setRestore] = useState({ order_id: "", email: "" });
   const [busy, setBusy] = useState(false);
@@ -65,12 +66,6 @@ export default function AccountPage() {
       .then(({ data }) => setDisplayName(data?.display_name ?? ""));
   }, [user]);
 
-  useEffect(() => {
-    const ids = [...wishlist.ids];
-    if (ids.length === 0) { setWishProducts([]); return; }
-    supabase.from("products").select("id, name, price, currency, billing_model, billing_interval, icon_url")
-      .in("id", ids).then(({ data }) => setWishProducts(data ?? []));
-  }, [wishlist.ids]);
 
   const filteredOrders = useMemo(() => orders.filter((o) =>
     (statusFilter === "all" || o.status === statusFilter) &&
@@ -137,6 +132,7 @@ export default function AccountPage() {
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Logo size="sm" linkTo="/" />
           <div className="flex items-center gap-2">
+            <CartButton />
             <Button asChild variant="ghost" size="sm"><Link to="/store"><ArrowLeft className="mr-1 h-4 w-4" />Store</Link></Button>
             <Button variant="outline" size="sm" onClick={async () => { await signOut(); navigate("/"); }}>
               <LogOut className="mr-1 h-4 w-4" />Esci
@@ -165,7 +161,7 @@ export default function AccountPage() {
         <Tabs defaultValue="orders">
           <TabsList className="flex flex-wrap h-auto">
             <TabsTrigger value="orders"><History className="mr-1 h-4 w-4" />Acquisti</TabsTrigger>
-            <TabsTrigger value="wishlist"><Heart className="mr-1 h-4 w-4" />Desideri</TabsTrigger>
+            <TabsTrigger value="wishlist"><Heart className="mr-1 h-4 w-4" />Preferiti</TabsTrigger>
             <TabsTrigger value="restore"><RotateCcw className="mr-1 h-4 w-4" />Ripristina</TabsTrigger>
             <TabsTrigger value="profile"><UserIcon className="mr-1 h-4 w-4" />Profilo</TabsTrigger>
           </TabsList>
@@ -228,9 +224,9 @@ export default function AccountPage() {
                         <p className="font-medium">{p.name}</p>
                         <p className="text-sm">€{Number(p.price).toFixed(2)}<span className="text-xs">{billingSuffix(p)}</span></p>
                       </div>
-                      <div className="flex gap-2">
-                        <Button asChild size="sm"><Link to="/store">Vai allo store</Link></Button>
-                        <Button size="icon" variant="ghost" aria-label="Rimuovi" onClick={() => wishlist.toggle(p.id)}>
+                      <div className="flex flex-wrap gap-2">
+                        <Button size="sm" onClick={() => shopping.moveToCart(p)}>+ Aggiungi al Carrello</Button>
+                        <Button size="icon" variant="ghost" aria-label="Rimuovi" onClick={() => shopping.toggleFavorite(p)}>
                           <Heart className="h-4 w-4 fill-current text-destructive" />
                         </Button>
                       </div>
