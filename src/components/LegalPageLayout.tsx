@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import Seo from "@/components/Seo";
@@ -30,6 +31,7 @@ export default function LegalPageLayout({
         <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-6">
           <Logo />
           <div className="flex items-center gap-2">
+            <CartButton />
             <LanguageSelector />
             <Link to="/">
               <Button variant="ghost" size="sm" className="text-xs">

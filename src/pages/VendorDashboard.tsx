@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import type { TablesInsert, TablesUpdate } from "@/integrations/supabase/types";
@@ -316,12 +317,13 @@ export default function VendorDashboard() {
       <Seo title="Dashboard venditore | StoreKey.eu" description="Area riservata ai venditori StoreKey.eu per gestire prodotti, prezzi e pubblicazioni." path="/dashboard" noindex />
       {/* Top bar */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-4">
             <Logo />
             <Badge variant="secondary" className="text-xs">Venditore</Badge>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <CartButton />
             <span className="text-sm text-muted-foreground hidden sm:inline">{user?.email}</span>
             <Link to="/">
               <Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button>

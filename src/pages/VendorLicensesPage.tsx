@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import type { TablesUpdate } from "@/integrations/supabase/types";
@@ -106,12 +107,13 @@ export default function VendorLicensesPage() {
     <div className="min-h-screen bg-background">
       <Seo title="Licenze vendute | StoreKey.eu" description="Area riservata: gestisci le licenze emesse per i tuoi prodotti." path="/dashboard/licenses" noindex />
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-4">
             <Logo />
             <Badge variant="secondary" className="text-xs">Gestione licenze vendute</Badge>
           </div>
           <div className="flex items-center gap-3">
+            <CartButton />
             <Link to="/dashboard"><Button variant="ghost" size="sm" className="text-xs">Dashboard</Button></Link>
             <Link to="/"><Button variant="ghost" size="icon"><Home className="h-4 w-4" /></Button></Link>
             <Button variant="ghost" size="icon" onClick={async () => { await signOut(); navigate("/"); }}>

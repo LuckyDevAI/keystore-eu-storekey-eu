@@ -10,6 +10,7 @@ import { Shimmer } from "@/components/ai-elements/shimmer";
 import AgentChatWindow from "@/components/AgentChatWindow";
 import Seo from "@/components/Seo";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 
 type Thread = { id: string; title: string; updated_at: string };
 export default function AgentsPage({ embedded = false }: { embedded?: boolean }) {
@@ -79,6 +80,7 @@ export default function AgentsPage({ embedded = false }: { embedded?: boolean })
     <header className="border-b border-border">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
         <Logo />
+        <CartButton />
         <Button asChild variant="ghost" size="sm"><Link to="/account"><ArrowLeft className="mr-2 h-4 w-4" />Il mio account</Link></Button>
       </div>
     </header></>}

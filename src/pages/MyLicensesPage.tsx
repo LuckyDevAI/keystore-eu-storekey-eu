@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
 import Logo from "@/components/Logo";
+import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -237,7 +238,7 @@ export default function MyLicensesPage() {
       <Seo title="Le mie licenze | StoreKey.eu" description="Area riservata: consulta e scarica le licenze e i prodotti che hai acquistato." path="/my-licenses" noindex />
       {/* Top bar */}
       <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-lg">
-        <div className="mx-auto flex h-14 max-w-7xl items-center justify-between px-6">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
           <div className="flex items-center gap-4">
             <Logo />
             <Badge variant="secondary" className="text-xs">
@@ -245,6 +246,7 @@ export default function MyLicensesPage() {
             </Badge>
           </div>
           <div className="flex items-center gap-3">
+            <CartButton />
             {isVendor && (
               <Link to="/dashboard">
                 <Button variant="ghost" size="sm" className="text-xs">Dashboard venditore</Button>

@@ -7,6 +7,8 @@ import { AuthProvider } from "@/hooks/useAuth";
 import { LanguageProvider } from "@/hooks/useLanguage";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import Layout from "@/components/Layout";
+import { ShoppingProvider } from "@/hooks/useShopping";
+import ShoppingPanel from "@/components/ShoppingPanel";
 import Index from "./pages/Index";
 import StorePage from "./pages/StorePage";
 import LoginPage from "./pages/LoginPage";
@@ -42,6 +44,8 @@ const App = () => (
       <AuthProvider>
         <LanguageProvider>
           <BrowserRouter>
+            <ShoppingProvider>
+            <ShoppingPanel />
             <Layout>
               <Routes>
                 <Route path="/" element={<Index />} />
@@ -72,6 +76,7 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </Layout>
+            </ShoppingProvider>
           </BrowserRouter>
         </LanguageProvider>
       </AuthProvider>
