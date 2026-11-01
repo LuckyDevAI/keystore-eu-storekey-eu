@@ -6,7 +6,7 @@ const QWEN_URL = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1";
 const EXECUTABLE_EXT = /\.(exe|msi|apk|aab|xapk|apks|ipa|dmg|pkg|appx|msix|deb|rpm|appimage)$/i;
 
 // Parole che indicano software pirata o malevolo nel nome del file.
-const RED_FLAGS = /(crack|keygen|patch|loader|activator|warez|hack|cheat|inject|rat|stealer|miner|bypass)/i;
+const RED_FLAGS = /(?<![a-z0-9])(crack(ed)?|keygen|patch(er)?|loader|activator|warez|hacks?|cheats?|inject(or|ion)?|rats?|stealer|miner|bypass)(?![a-z0-9])/i;
 
 type Coherence = { coerente: boolean; motivo: string; fonte: "regola" | "qwen" | "non_disponibile" };
 
