@@ -1,4 +1,6 @@
 # SaaS e abbonamenti
+# Passkey
+- [ ] Verificare il supporto dell'accesso con Passkey su Lovable Cloud prima di modificare login e account; mantenere la verifica TOTP obbligatoria per staff e venditori.
 # Carrello e Preferiti
 - [x] Carrello globale nell’intestazione, preferiti separati e azioni sui prodotti.
 - [x] Persistenza e spostamento articoli verificati, sei test superati; apertura Stripe autenticata senza addebiti e verifica visiva desktop/telefono.
