@@ -1,6 +1,7 @@
 # SaaS e abbonamenti
 # Passkey
-- [ ] Verificare il supporto dell'accesso con Passkey su Lovable Cloud prima di modificare login e account; mantenere la verifica TOTP obbligatoria per staff e venditori.
+- [x] Verificato il supporto: la documentazione Lovable Cloud non conferma l'accesso Passkey nativo; le API WebAuthn del client installato riguardano MFA, non l'accesso primario.
+- [ ] Aggiungere l'accesso Passkey solo quando Lovable Cloud ne consente l'abilitazione verificabile; blocco attuale: metodo non documentato né configurabile con gli strumenti Cloud disponibili. Login e TOTP esistenti invariati.
 # Carrello e Preferiti
 - [x] Carrello globale nell’intestazione, preferiti separati e azioni sui prodotti.
 - [x] Persistenza e spostamento articoli verificati, sei test superati; apertura Stripe autenticata senza addebiti e verifica visiva desktop/telefono.
