@@ -16,6 +16,7 @@ const json = (body: unknown, status = 200) =>
 const Body = z.object({
   order_id: z.string().uuid(),
   email: z.string().trim().email().max(255),
+  password: z.string().min(1).max(200),
 });
 
 const GENERIC = "Codice ordine o email non corrispondono.";
@@ -50,6 +51,11 @@ Deno.serve(async (req) => {
     const { data: owner } = await admin.auth.admin.getUserById(order.buyer_id);
     const ownerEmail = owner?.user?.email?.toLowerCase();
     if (!ownerEmail || ownerEmail !== parsed.data.email.toLowerCase()) return json({ error: GENERIC }, 404);
+    // Prova di possesso: password dell'account originale (verificata e poi disconnessa).
+    const proof = createClient(url, Deno.env.get("SUPABASE_ANON_KEY")!, { auth: { persistSession: false } });
+    const { data: signIn, error: signErr } = await proof.auth.signInWithPassword({ email: ownerEmail, password: parsed.data.password });
+    if (signErr || signIn.user?.id !== order.buyer_id) return json({ error: GENERIC }, 404);
+    await proof.auth.signOut().catch(() => {});
 
     if (order.subscription_id) {
       return json({ error: "Gli abbonamenti non si possono trasferire: apri un ticket di assistenza." }, 422);

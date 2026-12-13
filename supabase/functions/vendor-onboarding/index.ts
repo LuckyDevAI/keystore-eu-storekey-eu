@@ -61,6 +61,11 @@ serve(async (req) => {
       }
 
       const account = await stripe.accounts.retrieve(profile.stripe_account_id);
+      if (account.metadata?.user_id !== user.id) {
+        return new Response(JSON.stringify({ error: "Conto pagamenti non valido" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
       const isComplete = account.charges_enabled && account.payouts_enabled;
 
       if (isComplete && !profile.stripe_onboarding_complete) {
@@ -83,6 +88,14 @@ serve(async (req) => {
 
     // Create or get Stripe Connect account
     let stripeAccountId = profile?.stripe_account_id;
+    if (stripeAccountId) {
+      const existing = await stripe.accounts.retrieve(stripeAccountId);
+      if (existing.metadata?.user_id !== user.id) {
+        return new Response(JSON.stringify({ error: "Conto pagamenti non valido" }), {
+          status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     if (!stripeAccountId) {
       const account = await stripe.accounts.create({

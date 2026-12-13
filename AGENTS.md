@@ -26,3 +26,5 @@
 - First-login consent and tutorial live in ConsentGate (profiles.terms_* / tutorial_seen_at, TERMS_VERSION in src/lib/consent.ts); bump the version to force re-acceptance.
 - delete-account deletes the auth user, or anonymizes and bans it when retained fiscal orders block deletion, because orders must be kept for tax law.
 - Seller plan prices and the free-product rule live only in src/lib/sellerPlans.ts.
+- Staff role checks (has_role admin/manager) require an aal2 session; new sign-ups always get the user role and staff grant vendor; billing profile fields, product publishing and license status are guarded by DB triggers, so the browser cannot self-grant money or access.
+- restore-order requires the original account's password as proof of ownership, never an email match alone.

@@ -268,7 +268,29 @@ Deno.serve(async (req) => {
       });
     }
 
-    const { scan_id, file_path, file_name, file_size, product_id } = await req.json();
+    const body = await req.json().catch(() => ({}));
+    const scan_id = typeof body.scan_id === "string" ? body.scan_id : "";
+    const { data: scanRow } = await supabaseAdmin.from("malware_scans")
+      .select("id, uploaded_by, file_path, file_name, file_size, product_id, scan_status")
+      .eq("id", scan_id).maybeSingle();
+    if (!scanRow || scanRow.uploaded_by !== user.id || !String(scanRow.file_path).startsWith(`${user.id}/`)
+        || (typeof body.file_path === "string" && body.file_path !== scanRow.file_path)) {
+      return new Response(JSON.stringify({ error: "Scan not found" }), {
+        status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (scanRow.product_id) {
+      const { data: prod } = await supabaseAdmin.from("products").select("vendor_id").eq("id", scanRow.product_id).maybeSingle();
+      if (!prod || prod.vendor_id !== user.id) {
+        return new Response(JSON.stringify({ error: "Scan not found" }), {
+          status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
+    const file_path: string = scanRow.file_path;
+    const file_name: string = scanRow.file_name;
+    const file_size: number = Number(scanRow.file_size);
+    const product_id: string | null = scanRow.product_id;
 
     // Download file from storage for scanning
     const { data: fileData, error: downloadError } = await supabaseAdmin.storage

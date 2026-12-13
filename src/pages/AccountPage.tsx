@@ -36,6 +36,7 @@ const STATUS: Record<string, { label: string; variant: "default" | "secondary" |
 const restoreSchema = z.object({
   order_id: z.string().trim().uuid("Il codice ordine non è valido"),
   email: z.string().trim().email("Inserisci un'email valida"),
+  password: z.string().min(1, "Inserisci la password dell'account originale").max(200),
 });
 
 const PROVIDER_LABEL: Record<string, string> = { google: "Google", apple: "Apple", azure: "Microsoft", email: "Email" };
@@ -50,7 +51,7 @@ export default function AccountPage() {
   const [query, setQuery] = useState("");
   const wishProducts = shopping.favorites;
   const [displayName, setDisplayName] = useState("");
-  const [restore, setRestore] = useState({ order_id: "", email: "" });
+  const [restore, setRestore] = useState({ order_id: "", email: "", password: "" });
   const [busy, setBusy] = useState(false);
 
   const loadOrders = async () => {
@@ -95,7 +96,7 @@ export default function AccountPage() {
     const msg = (data as any)?.error ?? (error ? await (error as any).context?.json?.().then((j: any) => j?.error).catch(() => null) : null);
     if (error || (data as any)?.error) return toast.error(msg ?? "Ripristino non riuscito");
     toast.success("Acquisto ripristinato: lo trovi in Le mie licenze.");
-    setRestore({ order_id: "", email: "" });
+    setRestore({ order_id: "", email: "", password: "" });
     loadOrders();
   };
 
@@ -249,6 +250,7 @@ export default function AccountPage() {
                 <form className="space-y-3" onSubmit={doRestore}>
                   <Input placeholder="Codice ordine" value={restore.order_id} onChange={(e) => setRestore({ ...restore, order_id: e.target.value })} />
                   <Input type="email" placeholder="Email dell'account originale" value={restore.email} onChange={(e) => setRestore({ ...restore, email: e.target.value })} />
+                  <Input type="password" autoComplete="off" placeholder="Password dell'account originale" value={restore.password} onChange={(e) => setRestore({ ...restore, password: e.target.value })} />
                   <Button className="w-full" disabled={busy}>{busy ? "Verifica..." : "Ripristina acquisto"}</Button>
                   <p className="text-xs text-muted-foreground">Massimo 5 tentativi ogni 10 minuti. Gli abbonamenti si trasferiscono solo tramite assistenza.</p>
                 </form>
