@@ -92,6 +92,13 @@
       "when": 1793385655107,
       "tag": "0012_login_rate_limit",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797155869979,
+      "tag": "0013_restrict_contact_messages_insert",
+      "breakpoints": true
     }
   ]
 }
