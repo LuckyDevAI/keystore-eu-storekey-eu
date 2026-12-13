@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import MfaSetup from "@/components/MfaSetup";
+import DeleteAccountCard from "@/components/DeleteAccountCard";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { billingSuffix } from "@/lib/billing";
 
@@ -287,6 +288,7 @@ export default function AccountPage() {
                 </p>
               </CardContent>
             </Card>
+            <DeleteAccountCard />
           </TabsContent>
         </Tabs>
       </main>

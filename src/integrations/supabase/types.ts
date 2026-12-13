@@ -981,8 +981,12 @@ export type Database = {
           created_at: string
           display_name: string | null
           id: string
+          no_refund_policy_accepted_at: string | null
           stripe_account_id: string | null
           stripe_onboarding_complete: boolean
+          terms_accepted_at: string | null
+          terms_version: string | null
+          tutorial_seen_at: string | null
           updated_at: string
           user_id: string
         }
@@ -993,8 +997,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          no_refund_policy_accepted_at?: string | null
           stripe_account_id?: string | null
           stripe_onboarding_complete?: boolean
+          terms_accepted_at?: string | null
+          terms_version?: string | null
+          tutorial_seen_at?: string | null
           updated_at?: string
           user_id: string
         }
@@ -1004,8 +1012,12 @@ export type Database = {
           created_at?: string
           display_name?: string | null
           id?: string
+          no_refund_policy_accepted_at?: string | null
           stripe_account_id?: string | null
           stripe_onboarding_complete?: boolean
+          terms_accepted_at?: string | null
+          terms_version?: string | null
+          tutorial_seen_at?: string | null
           updated_at?: string
           user_id?: string
         }

@@ -7,6 +7,7 @@ import Seo from "@/components/Seo";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { NO_REFUND_DELETION_EN, NO_REFUND_DELETION_IT } from "@/lib/consent";
 import { Conversation, ConversationContent, ConversationScrollButton } from "@/components/ai-elements/conversation";
 import { Message, MessageContent, MessageResponse } from "@/components/ai-elements/message";
 import { PromptInput, PromptInputFooter, PromptInputSubmit, PromptInputTextarea } from "@/components/ai-elements/prompt-input";
@@ -119,6 +120,12 @@ export default function SupportChatPage() {
       ) : (
         <ChatWindow initial={initial} token={session.access_token} />
       )}
+      <section className="mt-8 rounded-xl border border-border/60 bg-card p-5 text-sm space-y-2">
+        <h2 className="font-semibold">Domande frequenti · FAQ</h2>
+        <p className="font-medium">Se elimino l'account ho diritto a un rimborso? · If I delete my account, do I get a refund?</p>
+        <p className="text-muted-foreground">{NO_REFUND_DELETION_IT}</p>
+        <p className="text-muted-foreground italic">{NO_REFUND_DELETION_EN}</p>
+      </section>
       <div className="mt-4 text-sm">
         <Link to="/supporto"><Button variant="outline" size="sm"><LifeBuoy className="h-4 w-4 mr-1" />Non risolto? Contatta il supporto</Button></Link>
       </div>

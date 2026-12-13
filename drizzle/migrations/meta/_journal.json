@@ -99,6 +99,13 @@
       "when": 1797155869979,
       "tag": "0013_restrict_contact_messages_insert",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797170988480,
+      "tag": "0014_consent_tutorial_profiles",
+      "breakpoints": true
     }
   ]
 }

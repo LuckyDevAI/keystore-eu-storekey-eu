@@ -10,7 +10,7 @@ function applyAutoTranslateCookie(lang: string) {
     document.cookie = `googtrans=; ${expire}; path=/; domain=.${host}`;
     return;
   }
-  const v = `/it/${lang}`;
+  const v = `/it/${lang === "zh" ? "zh-CN" : lang}`;
   document.cookie = `googtrans=${v}; path=/`;
   document.cookie = `googtrans=${v}; path=/; domain=.${host}`;
 }
@@ -18,7 +18,8 @@ function applyAutoTranslateCookie(lang: string) {
 export type LangCode =
   | "it" | "en" | "de" | "fr" | "es" | "pt" | "nl" | "pl" | "ro" | "el"
   | "cs" | "hu" | "sv" | "da" | "fi" | "sk" | "bg" | "hr" | "sl" | "lt"
-  | "lv" | "et" | "mt" | "ga" | "uk" | "no";
+  | "lv" | "et" | "mt" | "ga" | "uk" | "no"
+  | "tr" | "ru" | "zh" | "ar";
 
 export const languages: { code: LangCode; flag: string; flagCode: string; name: string }[] = [
   { code: "it", flag: "🇮🇹", flagCode: "it", name: "Italiano" },
@@ -47,6 +48,10 @@ export const languages: { code: LangCode; flag: string; flagCode: string; name: 
   { code: "ga", flag: "🇮🇪", flagCode: "ie", name: "Gaeilge" },
   { code: "uk", flag: "🇺🇦", flagCode: "ua", name: "Українська" },
   { code: "no", flag: "🇳🇴", flagCode: "no", name: "Norsk" },
+  { code: "tr", flag: "🇹🇷", flagCode: "tr", name: "Türkçe" },
+  { code: "ru", flag: "🇷🇺", flagCode: "ru", name: "Русский" },
+  { code: "zh", flag: "🇨🇳", flagCode: "cn", name: "中文" },
+  { code: "ar", flag: "🇸🇦", flagCode: "sa", name: "العربية" },
 ];
 
 type TranslationKey =
@@ -546,6 +551,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
     applyAutoTranslateCookie(lang);
     if (lang === "it") return;
     if (document.getElementById("gt-script")) return;

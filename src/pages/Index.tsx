@@ -1,3 +1,4 @@
+import { NO_REFUND_DELETION_IT } from "@/lib/consent";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -190,6 +191,11 @@ export default function Index() {
                   "@type": "Answer",
                   text: `Hai ${REFUND_WINDOW} dall'acquisto per chiedere il rimborso se la chiave non funziona o il prodotto non corrisponde alla descrizione. Le richieste sono gestite tramite la pagina Supporto con numero di pratica tracciabile.`,
                 },
+              },
+              {
+                "@type": "Question",
+                name: "Se elimino l'account ho diritto a un rimborso?",
+                acceptedAnswer: { "@type": "Answer", text: NO_REFUND_DELETION_IT },
               },
             ],
           },

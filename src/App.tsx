@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import Layout from "@/components/Layout";
 import { ShoppingProvider } from "@/hooks/useShopping";
 import ShoppingPanel from "@/components/ShoppingPanel";
+import ConsentGate from "@/components/ConsentGate";
 import Index from "./pages/Index";
 import StorePage from "./pages/StorePage";
 import LoginPage from "./pages/LoginPage";
@@ -46,6 +47,7 @@ const App = () => (
           <BrowserRouter>
             <ShoppingProvider>
             <ShoppingPanel />
+            <ConsentGate />
             <Layout>
               <Routes>
                 <Route path="/" element={<Index />} />

@@ -23,3 +23,6 @@
 - Agente Compliance (agente-compliance, admin/manager only) reviews text against DB-editable rules with one Qwen call; code forces "respinto" on any critical issue; rules self-seed from the function.
 - Staff and vendors must pass TOTP MFA (aal2) via MfaGate in ProtectedRoute; login lockout is enforced server-side by login_lock_minutes/record_login_failure RPCs, because client-only limits are bypassable.
 - scan-file treats every executable as manual_review unless a sandbox is wired (SANDBOX_API_KEY only toggles intent), and blocks name/description mismatches via a fixed red-flag rule plus one Qwen check; the server, not the client, writes file_scan_status and file_url.
+- First-login consent and tutorial live in ConsentGate (profiles.terms_* / tutorial_seen_at, TERMS_VERSION in src/lib/consent.ts); bump the version to force re-acceptance.
+- delete-account deletes the auth user, or anonymizes and bans it when retained fiscal orders block deletion, because orders must be kept for tax law.
+- Seller plan prices and the free-product rule live only in src/lib/sellerPlans.ts.

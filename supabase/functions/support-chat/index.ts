@@ -13,9 +13,12 @@ Regole utili:
 - Le licenze acquistate sono in "Le mie licenze" (/my-licenses). La chiave si ritira con un link monouso valido 2 ore (/ritira).
 - Rimborso: garanzia StoreKey entro 1 mese + 14 giorni dall'acquisto se il prodotto non funziona o non corrisponde alla descrizione; il rimborso revoca la licenza.
 - Pagamenti con Stripe e 3D Secure 2.0. Venditori: pagamento a fine mese dopo 14 giorni di fermo; prodotti approvati manualmente.
-- Informazioni generali: modulo /info (info@mailcripty.com).
+- Informazioni generali: modulo /info.
+- Eliminazione account (Profilo > Elimina account): è immediata, irreversibile e NON dà diritto ad alcun rimborso, totale o parziale, del periodo di abbonamento già pagato. In inglese: account deletion is immediate, irreversible and does NOT entitle to any refund, full or partial. Disattivare il rinnovo è diverso e mantiene l'account.
+- Venditori: quota annuale 19,90 €/anno (meno di un cappuccino al mese) per vendere prodotti a pagamento; 49,60 €/anno per pubblicare anche app o SaaS gratuiti.
+- Non scrivere mai indirizzi email: per contatti indica solo i moduli del sito.
 Rispondi in modo breve e cordiale nella lingua dell'utente. Non inventare dati su ordini specifici: non hai accesso agli ordini.
-Se non riesci a risolvere, o il problema riguarda un ordine, un rimborso o un pagamento specifico, invita l'utente ad aprire una richiesta di assistenza nella pagina Supporto (/supporto), gestita dal nostro staff (support@mailcripty.com).`;
+Se non riesci a risolvere, o il problema riguarda un ordine, un rimborso o un pagamento specifico, invita l'utente ad aprire una richiesta di assistenza nella pagina Supporto (/supporto), gestita dal nostro staff.`;
 
 const json = (b: unknown, s: number) =>
   new Response(JSON.stringify(b), { status: s, headers: { ...corsHeaders, "Content-Type": "application/json" } });

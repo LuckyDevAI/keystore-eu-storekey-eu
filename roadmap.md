@@ -22,4 +22,6 @@
 - [x] Test mirati, distribuzione funzioni e verifica pagine pubbliche.
 - [ ] Collegare eventi Stripe di fatture/abbonamenti: nell'account test non risultano webhook configurati; richiede configurazione dell'endpoint e relativo segreto di firma.
 - [ ] Verifica autenticata venditore → staff → acquisto → rinnovo → ritiro → disdetta: nessun utente registrato, nessuna sessione autorizzata disponibile.
-- [x] Documentare risultati e limiti di verifica.
+- [x] Documentare risultati e limiti di verifica.# Standard OMNI
+- [x] Consenso bloccante al primo accesso, tutorial, eliminazione account, FAQ no-rimborso IT/EN, 30 lingue (arabo da destra a sinistra), piani venditore mostrati.
+- [ ] Pagamento online dei piani venditore 19,90/49,60 €: serve l'evento Stripe di rinnovo (webhook non configurato) prima di attivarlo.
