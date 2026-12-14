@@ -126,6 +126,14 @@ export default function Index() {
     "Windows", "Linux OS", "Office & Tools", "Cyber Security", "Creative Suite", "Cloud & VPS",
     "DLC & Currency", "Streaming Pass", "Unlimited Access", "Gift Cards", "Voucher & Cash", "Crypto Wallets",
   ];
+  type Tile = { label: string; row?: number; col?: number; icon?: typeof Code2; soon?: boolean };
+  const sprite = (i: number): Tile => ({ label: gridLabels[i], row: Math.floor(i / 6), col: i % 6 });
+  const gridTiles: Tile[] = [
+    ...Array.from({ length: 17 }, (_, i) => sprite(i)),
+    { label: "Corsi Digitali", icon: GraduationCap },
+    { label: "Dev & API Tools", icon: Code2 },
+    { ...sprite(17), soon: true },
+  ];
 
   const buyCategories = [
     { label: "Giochi", icon: Gamepad2 },
@@ -250,28 +258,6 @@ export default function Index() {
                 </h1>
               </RevealSection>
 
-              <RevealSection className="mt-8" delay={100}>
-                <div className="relative max-w-lg overflow-hidden rounded-2xl" aria-label="Categorie acquistabili">
-                  <img
-                    src={categoriesGrid.url}
-                    alt="Categorie: PC game keys, PlayStation, console keys, Apple World, MacOS World, Play Store, Windows, Linux, Office, cybersecurity, creative suite, cloud e VPS, DLC e valute, streaming, gift card, voucher, crypto wallet (in arrivo)"
-                    className="w-full h-auto block"
-                    loading="eager"
-                  />
-                  <div className="absolute inset-0 grid grid-cols-6 grid-rows-3">
-                    {gridLabels.map((label, i) =>
-                      i === 17 ? (
-                        <span key={label} title="In arrivo" className="cursor-not-allowed" aria-label={`${label} (in arrivo)`} />
-                      ) : (
-                        <Link key={label} to="/store" aria-label={label} title={label} className="rounded-xl hover:bg-primary/10 transition-colors" />
-                      ),
-                    )}
-                  </div>
-                </div>
-                <p className="mt-3 max-w-lg text-center text-xs md:text-sm text-primary dark:text-accent font-medium">
-                  Tutti i marchi appartengono ai legittimi proprietari.
-                </p>
-              </RevealSection>
 
               <RevealSection className="mt-6" delay={150}>
                 <p className="text-lg md:text-xl text-muted-foreground leading-relaxed text-pretty max-w-lg">
@@ -319,6 +305,45 @@ export default function Index() {
               <img src={smartphoneMockup} alt="StoreKey app su smartphone" className="absolute -bottom-6 -left-4 w-36 drop-shadow-xl" loading="lazy" />
             </RevealSection>
           </div>
+
+          <RevealSection className="mt-20" delay={100}>
+            <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4 md:gap-6" aria-label="Categorie acquistabili">
+              {gridTiles.map((tile) => {
+                const inner = (
+                  <>
+                    <div className="mx-auto aspect-square w-full max-w-[150px] flex items-center justify-center">
+                      {tile.icon ? (
+                        <div className="flex h-[80%] w-[80%] items-center justify-center rounded-3xl bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-lg">
+                          <tile.icon className="h-1/2 w-1/2" />
+                        </div>
+                      ) : (
+                        <div
+                          role="img"
+                          aria-label={tile.label}
+                          className="h-[92%] w-[92%] bg-no-repeat"
+                          style={{ backgroundImage: `url(${categoriesGrid.url})`, backgroundSize: "600% 300%", backgroundPosition: `${(tile.col! / 5) * 100}% ${(tile.row! / 2) * 100}%` }}
+                        />
+                      )}
+                    </div>
+                    <p className="mt-3 text-center text-sm md:text-base font-semibold">{tile.label}</p>
+                    {tile.soon && <p className="text-center text-xs text-muted-foreground">In arrivo</p>}
+                  </>
+                );
+                return (
+                  <li key={tile.label}>
+                    {tile.soon ? (
+                      <div className="block rounded-2xl p-3 opacity-70 cursor-not-allowed">{inner}</div>
+                    ) : (
+                      <Link to="/store" className="block rounded-2xl p-3 hover:bg-primary/10 transition-colors">{inner}</Link>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-4 text-center text-xs md:text-sm text-primary dark:text-accent font-medium">
+              Tutti i marchi appartengono ai legittimi proprietari.
+            </p>
+          </RevealSection>
         </div>
       </section>
 
