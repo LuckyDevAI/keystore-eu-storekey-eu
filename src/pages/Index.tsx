@@ -5,7 +5,6 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import smartphoneMockup from "@/assets/smartphone-mockup.png";
 import desktopMockup from "@/assets/desktop-mockup.png";
-import categoriesGrid from "@/assets/categories-grid.png.asset.json";
 import Logo from "@/components/Logo";
 import CartButton from "@/components/CartButton";
 import Seo from "@/components/Seo";
@@ -121,18 +120,22 @@ export default function Index() {
     { name: "cat.dev" as const, desc: "catdesc.dev" as const, icon: Code2 },
   ];
 
-  const gridLabels = [
-    "PC Game Keys", "PlayStation", "Console Keys", "Apple World", "MacOS World", "Android Play",
-    "Windows", "Linux OS", "Office & Tools", "Cyber Security", "Creative Suite", "Cloud & VPS",
-    "DLC & Currency", "Streaming Pass", "Unlimited Access", "Gift Cards", "Voucher & Cash", "Crypto Wallets",
+  const badgeFiles = import.meta.glob<{ url: string }>("@/assets/categories/*.png.asset.json", { eager: true, import: "default" });
+  const badge = (slug: string) => badgeFiles[`/src/assets/categories/${slug}.png.asset.json`]?.url;
+  const gridBadges: [string, string][] = [
+    ["PC Game Keys", "pc-game-keys"], ["PlayStation", "playstation"], ["Console Keys", "console-keys"],
+    ["Apple World", "apple-world"], ["MacOS World", "macos-world"], ["Android Play", "android-play"],
+    ["Windows", "windows"], ["Linux OS", "linux-os"], ["Office & Tools", "office-tools"],
+    ["Cyber Security", "cyber-security"], ["Creative Suite", "creative-suite"], ["Cloud & VPS", "cloud-vps"],
+    ["DLC & Currency", "dlc-currency"], ["Streaming Pass", "streaming-pass"], ["Unlimited Access", "unlimited-access"],
+    ["Gift Cards", "gift-cards"], ["Voucher & Cash", "voucher-cash"],
   ];
-  type Tile = { label: string; row?: number; col?: number; icon?: typeof Code2; soon?: boolean };
-  const sprite = (i: number): Tile => ({ label: gridLabels[i], row: Math.floor(i / 6), col: i % 6 });
+  type Tile = { label: string; img?: string; icon?: typeof Code2; soon?: boolean };
   const gridTiles: Tile[] = [
-    ...Array.from({ length: 17 }, (_, i) => sprite(i)),
+    ...gridBadges.map(([label, slug]) => ({ label, img: badge(slug) })),
     { label: "Corsi Digitali", icon: GraduationCap },
     { label: "Dev & API Tools", icon: Code2 },
-    { ...sprite(17), soon: true },
+    { label: "Crypto Wallets", img: badge("crypto-wallets"), soon: true },
   ];
 
   const buyCategories = [
@@ -317,12 +320,7 @@ export default function Index() {
                           <tile.icon className="h-1/2 w-1/2" />
                         </div>
                       ) : (
-                        <div
-                          role="img"
-                          aria-label={tile.label}
-                          className="h-[92%] w-[92%] bg-no-repeat"
-                          style={{ backgroundImage: `url(${categoriesGrid.url})`, backgroundSize: "600% 300%", backgroundPosition: `${(tile.col! / 5) * 100}% ${(tile.row! / 2) * 100}%` }}
-                        />
+                        <img src={tile.img} alt={tile.label} className="h-[92%] w-[92%] object-contain" loading="lazy" />
                       )}
                     </div>
                     <p className="mt-3 text-center text-sm md:text-base font-semibold">{tile.label}</p>
