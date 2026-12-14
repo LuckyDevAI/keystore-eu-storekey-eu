@@ -1376,11 +1376,19 @@ export type Database = {
         Returns: boolean
       }
       login_lock_minutes: { Args: { p_email: string }; Returns: number }
+      my_license_keys: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          id: string
+          license_key: string
+        }[]
+      }
       reconcile_billing_charge: {
         Args: { p_payment_intent: string; p_status: string }
         Returns: undefined
       }
       record_login_failure: { Args: { p_email: string }; Returns: undefined }
+      reset_login_failures: { Args: { p_email: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "manager" | "vendor" | "user"

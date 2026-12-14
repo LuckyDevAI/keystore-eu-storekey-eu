@@ -113,6 +113,20 @@
       "when": 1797177874189,
       "tag": "0015_security_hardening_marketplace",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797209944398,
+      "tag": "0016_security_warnings_hardening",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797209967781,
+      "tag": "0017_fix_self_unblock_and_hide_order_keys",
+      "breakpoints": true
     }
   ]
 }

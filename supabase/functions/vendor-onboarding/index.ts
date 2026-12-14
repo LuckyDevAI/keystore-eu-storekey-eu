@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
+import { trustedOrigin } from "../_shared/billing-rules.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
@@ -120,7 +121,7 @@ serve(async (req) => {
     }
 
     // Generate onboarding link
-    const origin = req.headers.get("origin") || "https://storekey.eu";
+    const origin = trustedOrigin(req);
     const accountLink = await stripe.accountLinks.create({
       account: stripeAccountId,
       refresh_url: `${origin}/dashboard?stripe_refresh=1`,

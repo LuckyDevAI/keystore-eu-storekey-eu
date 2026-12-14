@@ -45,6 +45,13 @@ Deno.serve(async (req) => {
   const { error: insErr } = await admin.from("support_chat_messages").insert({ user_id: user.id, role: "user", message: last });
   if (insErr) console.error("save user msg", insErr.message);
 
+  // Server-authoritative history: only messages saved by this function are sent to the model.
+  const { data: stored } = await admin.from("support_chat_messages").select("role, message")
+    .eq("user_id", user.id).order("created_at", { ascending: false }).limit(30);
+  const history = (stored ?? []).reverse()
+    .filter((r) => r.role === "user" || r.role === "assistant")
+    .map((r) => ({ ...(r.message as UIMessage), role: r.role as "user" | "assistant" }));
+
   const lovable = createOpenAI({
     baseURL: "https://ai.gateway.lovable.dev/v1",
     apiKey: key,
@@ -54,7 +61,7 @@ Deno.serve(async (req) => {
   const result = streamText({
     model: lovable.responses("openai/gpt-6-astra"),
     system: SYSTEM,
-    messages: await convertToModelMessages(messages.slice(-30)),
+    messages: await convertToModelMessages(history),
     providerOptions: {
       openai: {
         forceReasoning: true,

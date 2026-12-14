@@ -1,3 +1,4 @@
+import { LICENSE_COLUMNS, fetchLicenseKeys } from "@/lib/licenseKeys";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import Logo from "@/components/Logo";
@@ -56,13 +57,14 @@ export default function VendorLicensesPage() {
     if (!user) return;
     const { data, error } = await supabase
       .from("licenses")
-      .select("*")
+      .select(LICENSE_COLUMNS)
       .eq("vendor_id", user.id)
       .order("created_at", { ascending: false });
 
     if (error) { toast.error("Errore"); setLoading(false); return; }
 
-    const list = data || [];
+    const keys = await fetchLicenseKeys();
+    const list = (data || []).map((l) => ({ ...l, license_key: keys[l.id] ?? "" }));
     setLicenses(list);
 
     const pids = [...new Set(list.map((l) => l.product_id))];

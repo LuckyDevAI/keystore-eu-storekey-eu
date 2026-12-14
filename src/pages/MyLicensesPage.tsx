@@ -1,3 +1,4 @@
+import { LICENSE_COLUMNS, fetchLicenseKeys } from "@/lib/licenseKeys";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserRole } from "@/hooks/useUserRole";
@@ -104,7 +105,7 @@ export default function MyLicensesPage() {
     if (!user) return;
     const { data, error } = await supabase
       .from("licenses")
-      .select("*")
+      .select(LICENSE_COLUMNS)
       .eq("buyer_id", user.id)
       .order("created_at", { ascending: false });
 
@@ -114,7 +115,8 @@ export default function MyLicensesPage() {
       return;
     }
 
-    const licenseList = (data || []).map(l => ({ ...l, status: effectiveLicenseStatus(l) }));
+    const keys = await fetchLicenseKeys();
+    const licenseList = (data || []).map(l => ({ ...l, license_key: keys[l.id] ?? "", status: effectiveLicenseStatus(l) }));
     setLicenses(licenseList);
     const { data: subs } = await supabase.from("subscriptions").select("*").eq("buyer_id", user.id);
     setSubscriptions(Object.fromEntries((subs ?? []).map(s => [s.id, s])));
@@ -341,9 +343,9 @@ export default function MyLicensesPage() {
                       <TableCell>
                         <div className="flex items-center gap-1">
                           <code className="text-xs bg-muted px-1.5 py-0.5 rounded font-mono">
-                            {l.license_key.slice(0, 8)}...
+                            {l.license_key ? `${l.license_key.slice(0, 8)}...` : "Non disponibile"}
                           </code>
-                          <button onClick={() => copyKey(l.license_key)} className="text-muted-foreground hover:text-foreground transition-colors">
+                          <button onClick={() => copyKey(l.license_key)} disabled={!l.license_key} className="text-muted-foreground hover:text-foreground transition-colors">
                             <Copy className="h-3 w-3" />
                           </button>
                         </div>
@@ -439,9 +441,9 @@ export default function MyLicensesPage() {
                   <p className="text-sm font-medium text-muted-foreground mb-1">Chiave di licenza</p>
                   <div className="flex items-center gap-2">
                     <code className="flex-1 text-sm bg-muted px-3 py-2 rounded font-mono break-all">
-                      {selectedLicense.license_key}
+                      {selectedLicense.license_key || "Chiave non disponibile: licenza non attiva"}
                     </code>
-                    <Button size="icon" variant="outline" className="h-9 w-9 shrink-0" onClick={() => copyKey(selectedLicense.license_key)}>
+                    <Button size="icon" variant="outline" className="h-9 w-9 shrink-0" onClick={() => copyKey(selectedLicense.license_key)} disabled={!selectedLicense.license_key}>
                       <Copy className="h-4 w-4" />
                     </Button>
                   </div>

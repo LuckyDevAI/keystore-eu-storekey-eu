@@ -60,17 +60,23 @@ export default function LoginPage() {
     }
 
     setLoading(true);
-    // Blocco lato server: 5 errori in 15 minuti per indirizzo email.
-    const { data: lockMinutes } = await supabase.rpc("login_lock_minutes", { p_email: email });
-    if (typeof lockMinutes === "number" && lockMinutes > 0) {
+    // Blocco lato server: la funzione "login-guard" verifica la password e conta gli errori.
+    const { data: guard, error: guardErr } = await supabase.functions.invoke("login-guard", { body: { email, password } });
+    let error: { message: string } | null = null;
+    if (guard?.locked_minutes > 0) {
       setLoading(false);
-      toast.error(`Troppi tentativi non riusciti. Riprova tra ${lockMinutes} minut${lockMinutes === 1 ? "o" : "i"}.`);
+      const m = guard.locked_minutes;
+      toast.error(`Troppi tentativi non riusciti. Riprova tra ${m} minut${m === 1 ? "o" : "i"}.`);
       return;
     }
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (guard?.session) {
+      const { error: sErr } = await supabase.auth.setSession(guard.session);
+      if (sErr) error = sErr;
+    } else {
+      error = { message: guard?.error ?? guardErr?.message ?? "Credenziali non valide" };
+    }
     setLoading(false);
     if (error) {
-      await supabase.rpc("record_login_failure", { p_email: email });
       const count = (attempts.count ?? 0) + 1;
       if (count >= MAX_ATTEMPTS) {
         writeAttempts({ count: 0, lockedUntil: Date.now() + LOCK_MINUTES * 60000 });
@@ -83,7 +89,6 @@ export default function LoginPage() {
       }
     } else {
       writeAttempts({ count: 0, lockedUntil: 0 });
-      await supabase.rpc("clear_login_failures", { p_email: email });
       toast.success("Accesso effettuato!");
       await redirectToDashboard(navigate);
     }

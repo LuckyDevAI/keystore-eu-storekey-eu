@@ -28,3 +28,6 @@
 - Seller plan prices and the free-product rule live only in src/lib/sellerPlans.ts.
 - Staff role checks (has_role admin/manager) require an aal2 session; new sign-ups always get the user role and staff grant vendor; billing profile fields, product publishing and license status are guarded by DB triggers, so the browser cannot self-grant money or access.
 - restore-order requires the original account's password as proof of ownership, never an email match alone.
+- License keys are column-hidden on licenses and orders; clients read them only via my_license_keys() (vendor, staff, or buyer with active paid unexpired license), so revoked or expired keys never reach the browser.
+- Password sign-in goes through the login-guard function, which alone records/clears lockout failures, so nobody can lock or probe another account directly.
+- support-chat sends the model only server-saved history, never client-supplied roles.
