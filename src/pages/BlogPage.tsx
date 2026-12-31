@@ -48,6 +48,7 @@ export default function BlogPage() {
           <header>
             <p className="mb-2 text-xs font-semibold tracking-wide text-primary">{article.label}</p>
             <h2 className="!text-2xl">{article.title}</h2>
+            <p className="my-2 text-sm text-muted-foreground">{article.lang === "it" ? "Tempo di lettura stimato: 3 / 5 minuti" : "Estimated reading time: 3 / 5 minutes"}</p>
             <p className="text-base leading-7">{article.intro}</p>
           </header>
           {article.sections.map(([heading, text]) => (
