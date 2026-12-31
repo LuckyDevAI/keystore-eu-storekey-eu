@@ -34,6 +34,7 @@ import InfoPage from "./pages/InfoPage";
 import AgentsPage from "./pages/AgentsPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
+import BlogPage from "./pages/BlogPage";
 
 const queryClient = new QueryClient();
 
@@ -52,6 +53,7 @@ const App = () => (
               <Routes>
                 <Route path="/" element={<Index />} />
                 <Route path="/store" element={<StorePage />} />
+                <Route path="/blog" element={<BlogPage />} />
                 <Route path="/pagamenti-sicuri" element={<SecurePaymentsPage />} />
                 <Route path="/chi-siamo" element={<AboutPage />} />
                 <Route path="/privacy" element={<PrivacyPage />} />
