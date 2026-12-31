@@ -1,4 +1,8 @@
 # SaaS e abbonamenti
+# Controlli pre-pubblicazione venditore
+- [x] Aggiungere la scheda interna con lettura aggiornata delle proprie bozze, esiti e azioni correttive, senza pubblicazione automatica.
+- [x] Verificare regole ed errori di lettura (46 test superati) e schermata desktop/telefono con dati simulati.
+- Accesso con un venditore reale non verificato: la sessione disponibile è di un cliente, senza permessi venditore.
 # Passkey
 - [x] Verificato il supporto: la documentazione Lovable Cloud non conferma l'accesso Passkey nativo; le API WebAuthn del client installato riguardano MFA, non l'accesso primario.
 - [ ] Aggiungere l'accesso Passkey solo quando Lovable Cloud ne consente l'abilitazione verificabile; blocco attuale: metodo non documentato né configurabile con gli strumenti Cloud disponibili. Login e TOTP esistenti invariati.

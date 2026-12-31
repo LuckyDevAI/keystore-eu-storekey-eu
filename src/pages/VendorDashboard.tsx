@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SellerPlans from "@/components/SellerPlans";
 import VendorEarnings from "@/components/VendorEarnings";
 import ComplianceChecker from "@/components/ComplianceChecker";
+import VendorSecurityChecks from "@/components/VendorSecurityChecks";
 
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -26,7 +27,7 @@ import {
 } from "lucide-react";
 import { useFileUpload } from "@/hooks/useFileUpload";
 import { Progress } from "@/components/ui/progress";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
 import { productSchema } from "@/lib/validation";
 import { billingSuffix } from "@/lib/billing";
@@ -80,6 +81,13 @@ const mockChartData = [
 export default function VendorDashboard() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = searchParams.get("tab") || "overview";
+  const changeTab = (value: string) => setSearchParams(prev => {
+    const next = new URLSearchParams(prev);
+    next.set("tab", value);
+    return next;
+  });
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string; slug: string }[]>([]);
   const [loading, setLoading] = useState(true);
@@ -538,13 +546,20 @@ export default function VendorDashboard() {
           </Dialog>
         </div>
 
-        <Tabs defaultValue="overview">
-          <TabsList>
+        <Tabs value={tab} onValueChange={changeTab}>
+          <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
             <TabsTrigger value="overview"><BarChart3 className="mr-1.5 h-3.5 w-3.5" />Panoramica</TabsTrigger>
             <TabsTrigger value="products"><Package className="mr-1.5 h-3.5 w-3.5" />Prodotti</TabsTrigger>
             <TabsTrigger value="earnings"><Euro className="mr-1.5 h-3.5 w-3.5" />Guadagni</TabsTrigger>
             <TabsTrigger value="compliance"><ShieldCheck className="mr-1.5 h-3.5 w-3.5" />Conformità AI</TabsTrigger>
+            <TabsTrigger value="security"><ShieldCheck className="mr-1.5 h-3.5 w-3.5" />Controlli di sicurezza</TabsTrigger>
           </TabsList>
+
+          <TabsContent value="security" className="mt-6">
+            <VendorSecurityChecks products={products} loading={loading}
+              onEdit={id => { const product = products.find(p => p.id === id); if (product) openEdit(product); }}
+              onCompliance={() => changeTab("compliance")} onPayments={() => changeTab("earnings")} />
+          </TabsContent>
 
           <TabsContent value="compliance" className="mt-6">
             <ComplianceChecker />
